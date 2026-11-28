@@ -1,11 +1,18 @@
 package com.khanh.job.common;
 
-import com.khanh.job.dto.response.BaseResponse;
+import com.khanh.job.dto.response.ApiResponse;
 import org.jspecify.annotations.Nullable;
+import org.springframework.http.HttpStatus;
 
 public abstract class BaseController {
+  protected <T> ApiResponse<T> createSuccessResponse(
+      @Nullable T data, @Nullable HttpStatus status) {
+    HttpStatus responseStatus = status != null ? status : HttpStatus.OK;
 
-  protected <T> BaseResponse<T> createSuccessResponse(@Nullable T data) {
-    return BaseResponse.success(data);
+    return ApiResponse.build(data, responseStatus);
+  }
+
+  protected <T> ApiResponse<T> createSuccessResponse(@Nullable T data) {
+    return createSuccessResponse(data, HttpStatus.OK);
   }
 }

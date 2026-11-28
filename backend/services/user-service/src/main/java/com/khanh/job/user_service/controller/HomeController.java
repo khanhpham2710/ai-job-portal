@@ -4,7 +4,7 @@ import com.khanh.job.common.BaseController;
 import com.khanh.job.common.BaseQueryModel;
 import com.khanh.job.common.QueryModel;
 import com.khanh.job.domain.SortOrder;
-import com.khanh.job.dto.response.BaseResponse;
+import com.khanh.job.dto.response.ApiResponse;
 import com.khanh.job.dto.response.PaginationResponse;
 import java.util.ArrayList;
 import java.util.List;
@@ -17,12 +17,12 @@ import org.springframework.web.bind.annotation.RestController;
 public class HomeController extends BaseController {
 
   @GetMapping
-  public BaseResponse<String> Home() {
+  public ApiResponse<String> Home() {
     return createSuccessResponse("Hello World");
   }
 
   @GetMapping("/list")
-  public BaseResponse<List<String>> HomeList() {
+  public ApiResponse<List<String>> HomeList() {
     return createSuccessResponse(
         new ArrayList<>() {
           {
