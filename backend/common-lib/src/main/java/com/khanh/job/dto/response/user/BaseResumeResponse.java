@@ -1,7 +1,7 @@
 package com.khanh.job.dto.response.user;
 
-import com.khanh.job.domain.enums.ResumeTemplate;
-import com.khanh.job.domain.enums.ResumeVisibility;
+import com.khanh.job.domain.enums.user.ResumeTemplate;
+import com.khanh.job.domain.enums.user.ResumeVisibility;
 import java.time.LocalDateTime;
 import java.util.UUID;
 import lombok.*;

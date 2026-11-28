@@ -1,7 +1,7 @@
 package com.khanh.job.user_service.dto.request;
 
-import com.khanh.job.domain.enums.ResumeTemplate;
-import com.khanh.job.domain.enums.ResumeVisibility;
+import com.khanh.job.domain.enums.user.ResumeTemplate;
+import com.khanh.job.domain.enums.user.ResumeVisibility;
 import jakarta.validation.constraints.NotBlank;
 import java.util.List;
 import lombok.*;

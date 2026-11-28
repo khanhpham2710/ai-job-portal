@@ -1,7 +1,7 @@
 package com.khanh.job.user_service.service.impl;
 
-import com.khanh.job.domain.enums.UserRole;
-import com.khanh.job.domain.enums.UserStatus;
+import com.khanh.job.domain.enums.user.UserRole;
+import com.khanh.job.domain.enums.user.UserStatus;
 import com.khanh.job.exception.ErrorMessage;
 import com.khanh.job.exception.NotFoundException;
 import com.khanh.job.user_service.dto.request.LoginRequest;

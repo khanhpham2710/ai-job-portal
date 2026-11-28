@@ -22,8 +22,7 @@ public class UserQueryServiceImpl implements UserQueryService {
   private final UserRepository userRepository;
 
   public Optional<UserEntity> findByEmail(String email) {
-    return userRepository.findOne(
-        UserSpecification.hasEmail(email).and(UserSpecification.active()));
+    return userRepository.findOneActive(UserSpecification.hasEmail(email));
   }
 
   public boolean existsByEmail(String email) {

@@ -1,7 +1,7 @@
 package com.khanh.job.user_service.entity;
 
 import com.khanh.job.domain.BaseEntity;
-import com.khanh.job.domain.enums.ProficiencyLevel;
+import com.khanh.job.domain.enums.user.ProficiencyLevel;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.ColumnDefault;

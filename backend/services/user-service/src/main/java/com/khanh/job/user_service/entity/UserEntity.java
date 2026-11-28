@@ -1,8 +1,8 @@
 package com.khanh.job.user_service.entity;
 
 import com.khanh.job.domain.BaseEntity;
-import com.khanh.job.domain.enums.UserRole;
-import com.khanh.job.domain.enums.UserStatus;
+import com.khanh.job.domain.enums.user.UserRole;
+import com.khanh.job.domain.enums.user.UserStatus;
 import jakarta.persistence.*;
 import java.time.Instant;
 import java.util.ArrayList;

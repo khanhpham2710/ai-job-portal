@@ -1,4 +1,4 @@
-package com.khanh.job.domain.enums;
+package com.khanh.job.domain.enums.user;
 
 public enum LanguageProficiency {
   BASIC, // can understand simple phrases

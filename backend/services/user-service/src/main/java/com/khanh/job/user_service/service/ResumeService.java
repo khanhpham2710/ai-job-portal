@@ -10,15 +10,15 @@ import java.util.UUID;
 public interface ResumeService {
   BaseResumeResponse createResume(CRUDResumeRequest req);
 
-  BaseResumeResponse updateResume(UUID resumeId, CRUDResumeRequest req) throws Exception;
+  BaseResumeResponse updateResume(UUID resumeId, CRUDResumeRequest req);
 
-  ResumeResponse getResumeById(UUID resumeId) throws Exception;
+  ResumeResponse getResumeById(UUID resumeId);
 
   List<BaseResumeResponse> getMyResumes();
 
-  BaseResumeResponse updatePersonalInfo(UUID resumeId, PersonalInfoRequest req) throws Exception;
+  BaseResumeResponse updatePersonalInfo(UUID resumeId, PersonalInfoRequest req);
 
-  BaseResumeResponse setDefaultResume(UUID resumeId) throws Exception;
+  BaseResumeResponse setDefaultResume(UUID resumeId);
 
-  void deleteResume(UUID resumeId) throws Exception;
+  void deleteResume(UUID resumeId);
 }

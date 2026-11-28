@@ -1,8 +1,8 @@
 package com.khanh.job.user_service.entity;
 
 import com.khanh.job.domain.BaseEntity;
-import com.khanh.job.domain.enums.ResumeTemplate;
-import com.khanh.job.domain.enums.ResumeVisibility;
+import com.khanh.job.domain.enums.user.ResumeTemplate;
+import com.khanh.job.domain.enums.user.ResumeVisibility;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.ColumnDefault;

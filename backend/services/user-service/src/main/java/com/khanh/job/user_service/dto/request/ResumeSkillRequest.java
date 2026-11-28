@@ -1,6 +1,6 @@
 package com.khanh.job.user_service.dto.request;
 
-import com.khanh.job.domain.enums.ProficiencyLevel;
+import com.khanh.job.domain.enums.user.ProficiencyLevel;
 import java.util.UUID;
 import lombok.AllArgsConstructor;
 import lombok.Builder;

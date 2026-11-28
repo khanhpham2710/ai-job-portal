@@ -1,7 +1,7 @@
 package com.khanh.job.user_service.dto.response;
 
-import com.khanh.job.domain.enums.UserRole;
-import com.khanh.job.domain.enums.UserStatus;
+import com.khanh.job.domain.enums.user.UserRole;
+import com.khanh.job.domain.enums.user.UserStatus;
 import java.time.Instant;
 import java.util.UUID;
 import lombok.AllArgsConstructor;

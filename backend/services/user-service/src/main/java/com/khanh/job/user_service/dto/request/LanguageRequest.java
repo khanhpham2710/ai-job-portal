@@ -1,6 +1,6 @@
 package com.khanh.job.user_service.dto.request;
 
-import com.khanh.job.domain.enums.LanguageProficiency;
+import com.khanh.job.domain.enums.user.LanguageProficiency;
 import java.util.UUID;
 import lombok.*;
 

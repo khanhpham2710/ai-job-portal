@@ -1,4 +1,4 @@
-package com.khanh.job.domain.enums;
+package com.khanh.job.domain.enums.user;
 
 public enum ResumeVisibility {
   PUBLIC, // discoverable by any employer in the talent pool

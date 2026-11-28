@@ -1,4 +1,4 @@
-package com.khanh.job.domain.enums;
+package com.khanh.job.domain.enums.user;
 
 public enum ResumeTemplate {
   CLASSIC, // traditional single-column layout

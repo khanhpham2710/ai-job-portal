@@ -32,6 +32,8 @@ public interface BaseRepository<T extends BaseEntity>
 
   Optional<T> findOneActive(UUID id);
 
+  Optional<T> findOneActive(Specification<T> spec);
+
   boolean existsActive(UUID id);
 
   List<T> findAllDeleted();

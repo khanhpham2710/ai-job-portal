@@ -81,6 +81,11 @@ public class BaseRepositoryImpl<T extends BaseEntity> extends SimpleJpaRepositor
   }
 
   @Override
+  public Optional<T> findOneActive(Specification<T> spec) {
+    return findOne(spec.and(BaseSpecification.active()));
+  }
+
+  @Override
   public boolean existsActive(UUID id) {
     return findOneActive(id).isPresent();
   }

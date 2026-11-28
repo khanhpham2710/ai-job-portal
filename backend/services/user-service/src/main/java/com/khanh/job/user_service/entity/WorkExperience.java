@@ -2,7 +2,7 @@ package com.khanh.job.user_service.entity;
 
 import com.khanh.job.domain.BaseEntity;
 import com.khanh.job.domain.DisplayOrder;
-import com.khanh.job.domain.enums.JobType;
+import com.khanh.job.domain.enums.user.JobType;
 import jakarta.persistence.*;
 import java.util.ArrayList;
 import java.util.List;

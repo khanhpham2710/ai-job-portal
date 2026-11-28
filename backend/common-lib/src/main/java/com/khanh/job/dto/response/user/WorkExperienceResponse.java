@@ -1,6 +1,6 @@
 package com.khanh.job.dto.response.user;
 
-import com.khanh.job.domain.enums.JobType;
+import com.khanh.job.domain.enums.user.JobType;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;

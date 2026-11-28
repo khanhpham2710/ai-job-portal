@@ -19,13 +19,11 @@ public class ResumeQueryServiceImpl implements ResumeQueryService {
 
   @Override
   public Optional<Resume> findByCandidateIdAndIsDefault(UUID candidateId, Boolean isDefault) {
-    return resumeRepository.findOne(
-        ResumeSpecification.byDefault(isDefault).and(ResumeSpecification.active()));
+    return resumeRepository.findOneActive(ResumeSpecification.byDefault(isDefault));
   }
 
   @Override
   public List<Resume> findByCandidateId(UUID candidateId) {
-    return resumeRepository.findAllActive(
-        ResumeSpecification.byCandidateId(candidateId).and(ResumeSpecification.active()));
+    return resumeRepository.findAllActive(ResumeSpecification.byCandidateId(candidateId));
   }
 }

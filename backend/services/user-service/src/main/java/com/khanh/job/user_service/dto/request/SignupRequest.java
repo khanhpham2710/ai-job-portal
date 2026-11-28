@@ -1,6 +1,6 @@
 package com.khanh.job.user_service.dto.request;
 
-import com.khanh.job.domain.enums.UserRole;
+import com.khanh.job.domain.enums.user.UserRole;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;

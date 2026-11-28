@@ -2,6 +2,7 @@ package com.khanh.job.user_service.service.impl;
 
 import com.khanh.job.dto.dao.CheckDeletedListDAO;
 import com.khanh.job.dto.response.user.*;
+import com.khanh.job.exception.ForbiddenException;
 import com.khanh.job.exception.NotFoundException;
 import com.khanh.job.user_service.dto.dao.ResumeDAO;
 import com.khanh.job.user_service.dto.request.*;
@@ -101,7 +102,7 @@ public class ResumeServiceImpl implements ResumeService {
 
   @Override
   @Transactional
-  public BaseResumeResponse updateResume(UUID resumeId, CRUDResumeRequest req) throws Exception {
+  public BaseResumeResponse updateResume(UUID resumeId, CRUDResumeRequest req) {
 
     UserEntity userEntity = userQueryService.findCurrentUser();
     UUID candidateId = userEntity.getId();
@@ -235,8 +236,7 @@ public class ResumeServiceImpl implements ResumeService {
   }
 
   @Override
-  public BaseResumeResponse updatePersonalInfo(UUID resumeId, PersonalInfoRequest req)
-      throws Exception {
+  public BaseResumeResponse updatePersonalInfo(UUID resumeId, PersonalInfoRequest req) {
 
     Resume resume = getResumeEntity(resumeId);
 
@@ -251,7 +251,7 @@ public class ResumeServiceImpl implements ResumeService {
   }
 
   @Override
-  public BaseResumeResponse setDefaultResume(UUID resumeId) throws Exception {
+  public BaseResumeResponse setDefaultResume(UUID resumeId) {
     Resume resume = getResumeEntity(resumeId);
     UserEntity userEntity = userQueryService.findCurrentUser();
     assertOwner(resume, userEntity);
@@ -269,7 +269,7 @@ public class ResumeServiceImpl implements ResumeService {
   }
 
   @Override
-  public void deleteResume(UUID resumeId) throws Exception {
+  public void deleteResume(UUID resumeId) {
     Resume resume = getResumeEntity(resumeId);
     assertOwner(resume);
     resume.setIsDefault(false);
@@ -325,22 +325,17 @@ public class ResumeServiceImpl implements ResumeService {
         resume, workExperienceResponses, educationResponses, skills, projects, languageResponses);
   }
 
-  private void assertOwner(Resume resume) throws Exception {
+  private void assertOwner(Resume resume) {
     UserEntity userEntity = userQueryService.findCurrentUser();
 
-    UUID candidateId = userEntity.getId();
-
-    if (!resume.getCandidate().getId().equals(candidateId)) {
-      throw new Exception("resume candidate id not match");
-    }
-    ;
+    assertOwner(resume, userEntity);
   }
 
-  private void assertOwner(Resume resume, UserEntity userEntity) throws Exception {
+  private void assertOwner(Resume resume, UserEntity userEntity) throws ForbiddenException {
     UUID candidateId = userEntity.getId();
 
     if (!resume.getCandidate().getId().equals(candidateId)) {
-      throw new Exception("resume candidate id not match");
+      throw new ForbiddenException("resume candidate id not match");
     }
     ;
   }
