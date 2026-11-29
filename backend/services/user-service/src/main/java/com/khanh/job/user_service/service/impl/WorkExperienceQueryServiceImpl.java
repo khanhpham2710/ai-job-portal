@@ -21,7 +21,7 @@ public class WorkExperienceQueryServiceImpl implements WorkExperienceQueryServic
   @Override
   public List<WorkExperience> findByResumeIdOrderByDisplayOrderAsc(UUID resumeId) {
     return workExperienceRepository.findAllActive(
-        WorkSpecification.byResumeId(resumeId),
+        WorkSpecification.byResumeId(resumeId).and(WorkSpecification.fetchTechnologies()),
         Sort.by(Sort.Direction.ASC, WorkExperience_.DISPLAY_ORDER));
   }
 }

@@ -1,8 +1,12 @@
 package com.khanh.job.mapper;
 
 import com.khanh.job.domain.DisplayOrder;
+import org.hibernate.Hibernate;
 import org.jspecify.annotations.Nullable;
+import org.mapstruct.Condition;
 import org.mapstruct.Mapper;
+
+import java.util.Collection;
 
 @Mapper(componentModel = "spring")
 public interface GlobalEmbeddableMapper {
@@ -12,5 +16,10 @@ public interface GlobalEmbeddableMapper {
 
   default @Nullable DisplayOrder map(@Nullable Integer value) {
     return value == null ? null : new DisplayOrder(value);
+  }
+
+  @Condition
+  default boolean isLoaded(@Nullable Collection<?> source) {
+    return Hibernate.isInitialized(source);
   }
 }

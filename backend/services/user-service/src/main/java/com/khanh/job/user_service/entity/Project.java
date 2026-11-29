@@ -28,7 +28,7 @@ public class Project extends BaseEntity {
 
   private @Nullable String description;
 
-  @ElementCollection(fetch = FetchType.EAGER)
+  @ElementCollection(fetch = FetchType.LAZY)
   @Builder.Default
   private List<String> technologies = new ArrayList<>();
 
