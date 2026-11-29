@@ -1,0 +1,149 @@
+databaseChangeLog:
+- changeSet:
+    id: 1795886484087-1
+    author: MIS (generated)
+    changes:
+    - createTable:
+        columns:
+        - column:
+            constraints:
+              nullable: false
+              primaryKey: true
+              primaryKeyName: companiesPK
+            name: id
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: created_at
+            type: TIMESTAMP(6) WITH TIME ZONE
+        - column:
+            constraints:
+              nullable: false
+            name: created_by
+            type: VARCHAR(255)
+        - column:
+            name: deleted_at
+            type: TIMESTAMP(6) WITH TIME ZONE
+        - column:
+            constraints:
+              nullable: false
+            name: updated_at
+            type: TIMESTAMP(6) WITH TIME ZONE
+        - column:
+            constraints:
+              nullable: false
+            name: updated_by
+            type: VARCHAR(255)
+        - column:
+            name: company_size
+            type: VARCHAR(255)
+        - column:
+            name: company_type
+            type: VARCHAR(255)
+        - column:
+            name: cover_image_url
+            type: VARCHAR(255)
+        - column:
+            name: description
+            type: VARCHAR(255)
+        - column:
+            name: email
+            type: VARCHAR(255)
+        - column:
+            name: founded_year
+            type: INTEGER
+        - column:
+            name: industry_type
+            type: VARCHAR(255)
+        - column:
+            constraints:
+              nullable: false
+            defaultValueBoolean: false
+            name: is_verified
+            type: BOOLEAN
+        - column:
+            name: logo_url
+            type: VARCHAR(255)
+        - column:
+            constraints:
+              nullable: false
+            name: name
+            type: VARCHAR(255)
+        - column:
+            constraints:
+              nullable: false
+            name: owner_id
+            type: UUID
+        - column:
+            name: phone
+            type: VARCHAR(255)
+        - column:
+            name: registration_number
+            type: VARCHAR(255)
+        - column:
+            name: status
+            type: VARCHAR(255)
+        - column:
+            name: tagline
+            type: VARCHAR(255)
+        - column:
+            name: website
+            type: VARCHAR(255)
+        tableName: companies
+- changeSet:
+    id: 1795886484087-2
+    author: MIS (generated)
+    changes:
+    - createTable:
+        columns:
+        - column:
+            constraints:
+              nullable: false
+            name: company_entity_id
+            type: UUID
+        - column:
+            name: platform
+            type: SMALLINT
+        - column:
+            name: url
+            type: VARCHAR(255)
+        tableName: company_entity_social_links
+- changeSet:
+    id: 1795886484087-3
+    author: MIS (generated)
+    changes:
+    - addUniqueConstraint:
+        columnNames: name
+        constraintName: UC_COMPANIESNAME_COL
+        tableName: companies
+- changeSet:
+    id: 1795886484087-4
+    author: MIS (generated)
+    changes:
+    - addUniqueConstraint:
+        columnNames: owner_id
+        constraintName: UC_COMPANIESOWNER_ID_COL
+        tableName: companies
+- changeSet:
+    id: 1795886484087-5
+    author: MIS (generated)
+    changes:
+    - addUniqueConstraint:
+        columnNames: registration_number
+        constraintName: UC_COMPANIESREGISTRATION_NUMBER_COL
+        tableName: companies
+- changeSet:
+    id: 1795886484087-6
+    author: MIS (generated)
+    changes:
+    - addForeignKeyConstraint:
+        baseColumnNames: company_entity_id
+        baseTableName: company_entity_social_links
+        constraintName: FK2b19c5iwv80pa08o4jatg5ega
+        deferrable: false
+        initiallyDeferred: false
+        referencedColumnNames: id
+        referencedTableName: companies
+        validate: true
+

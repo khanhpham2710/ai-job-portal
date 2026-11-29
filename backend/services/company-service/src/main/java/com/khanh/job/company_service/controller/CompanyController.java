@@ -1,0 +1,69 @@
+package com.khanh.job.company_service.controller;
+
+import com.khanh.job.common.BaseController;
+import com.khanh.job.common.BaseQueryModel;
+import com.khanh.job.common.QueryModel;
+import com.khanh.job.company_service.dto.request.CRUDCompanyRequest;
+import com.khanh.job.company_service.service.CompanyService;
+import com.khanh.job.dto.response.ApiResponse;
+import com.khanh.job.dto.response.company.BaseCompanyResponse;
+import com.khanh.job.dto.response.company.CompanyResponse;
+import jakarta.validation.Valid;
+import java.util.List;
+import java.util.UUID;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/v1/companies")
+@RequiredArgsConstructor
+public class CompanyController extends BaseController {
+
+  private final CompanyService companyService;
+
+  @PostMapping
+  public ApiResponse<BaseCompanyResponse> createCompany(
+      @RequestBody @Valid CRUDCompanyRequest companyRequest) throws Exception {
+    return createSuccessResponse(companyService.createCompany(companyRequest), HttpStatus.CREATED);
+  }
+
+  @GetMapping("/{id}")
+  public ApiResponse<CompanyResponse> getCompanyById(@PathVariable UUID id) throws Exception {
+    return createSuccessResponse(companyService.getCompanyById(id));
+  }
+
+  @GetMapping("/my")
+  public ApiResponse<List<BaseCompanyResponse>> getMyCompany() throws Exception {
+    return createSuccessResponse(companyService.getMyCompanies());
+  }
+
+  @GetMapping
+  public ApiResponse<List<BaseCompanyResponse>> getAllCompanies(
+      @QueryModel BaseQueryModel queryModel) {
+    return createSuccessResponse(companyService.getAllCompanies(queryModel));
+  }
+
+  @PutMapping("/{id}")
+  public ApiResponse<BaseCompanyResponse> updateCompany(
+      @PathVariable UUID id, @RequestBody @Valid CRUDCompanyRequest req) throws Exception {
+    return createSuccessResponse(companyService.updateCompany(id, req));
+  }
+
+  @PatchMapping("/{id}/verify")
+  public ApiResponse<BaseCompanyResponse> verifyCompany(@PathVariable UUID id) throws Exception {
+    return createSuccessResponse(companyService.verifyCompany(id));
+  }
+
+  @PatchMapping("/{id}/deactivate")
+  public ApiResponse<BaseCompanyResponse> deactivateCompany(@PathVariable UUID id)
+      throws Exception {
+    return createSuccessResponse(companyService.deactivateCompany(id));
+  }
+
+  @DeleteMapping("/{id}")
+  public ApiResponse<String> deleteCompany(@PathVariable UUID id) throws Exception {
+    companyService.deleteCompany(id);
+    return createSuccessResponse("Company deleted successfully", HttpStatus.OK);
+  }
+}

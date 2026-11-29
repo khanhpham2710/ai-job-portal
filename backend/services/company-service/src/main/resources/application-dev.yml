@@ -1,5 +1,9 @@
-server:
-  port: 5001
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/company-data
+    username: postgres
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
 application:
   security:
     jwt:
@@ -8,5 +12,5 @@ application:
         - /api/auth/**
       access:
         secret: ${JWT_ACCESS_SECRET:ZGV2LWFjY2Vzcy1zZWNyZXQta2V5LWNoYW5nZS1tZS0wMTIzNDU2Nzg5}
-        expiration: 10m
+        expiration: 1h
         issuer: job-portal

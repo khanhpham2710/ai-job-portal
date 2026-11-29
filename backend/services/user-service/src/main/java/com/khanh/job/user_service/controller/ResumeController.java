@@ -28,12 +28,12 @@ public class ResumeController extends BaseController {
 
   @PutMapping("/{resumeId}")
   public ApiResponse<BaseResumeResponse> updateResume(
-      @PathVariable UUID resumeId, @RequestBody @Valid CRUDResumeRequest req) throws Exception {
+      @PathVariable UUID resumeId, @RequestBody @Valid CRUDResumeRequest req) {
     return createSuccessResponse(resumeService.updateResume(resumeId, req));
   }
 
   @GetMapping("/{resumeId}")
-  public ApiResponse<ResumeResponse> getResumeById(@PathVariable UUID resumeId) throws Exception {
+  public ApiResponse<ResumeResponse> getResumeById(@PathVariable UUID resumeId) {
     return createSuccessResponse(resumeService.getResumeById(resumeId));
   }
 
@@ -44,18 +44,17 @@ public class ResumeController extends BaseController {
 
   @PutMapping("/{resumeId}/personal-info")
   public ApiResponse<BaseResumeResponse> updatePersonalInfo(
-      @PathVariable UUID resumeId, @RequestBody @Valid PersonalInfoRequest req) throws Exception {
+      @PathVariable UUID resumeId, @RequestBody @Valid PersonalInfoRequest req) {
     return createSuccessResponse(resumeService.updatePersonalInfo(resumeId, req));
   }
 
   @PatchMapping("/{resumeId}/set-default")
-  public ApiResponse<BaseResumeResponse> setDefaultResume(@PathVariable UUID resumeId)
-      throws Exception {
+  public ApiResponse<BaseResumeResponse> setDefaultResume(@PathVariable UUID resumeId) {
     return createSuccessResponse(resumeService.setDefaultResume(resumeId));
   }
 
   @DeleteMapping("/{resumeId}")
-  public ApiResponse<String> deleteResume(@PathVariable UUID resumeId) throws Exception {
+  public ApiResponse<String> deleteResume(@PathVariable UUID resumeId) {
     resumeService.deleteResume(resumeId);
     return createSuccessResponse("Resume deleted successfully");
   }
