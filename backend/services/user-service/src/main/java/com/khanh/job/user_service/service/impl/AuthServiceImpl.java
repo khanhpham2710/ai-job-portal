@@ -2,6 +2,7 @@ package com.khanh.job.user_service.service.impl;
 
 import com.khanh.job.domain.enums.user.UserRole;
 import com.khanh.job.domain.enums.user.UserStatus;
+import com.khanh.job.exception.ConflictException;
 import com.khanh.job.exception.ErrorMessage;
 import com.khanh.job.exception.NotFoundException;
 import com.khanh.job.user_service.dto.request.LoginRequest;
@@ -43,14 +44,14 @@ public class AuthServiceImpl implements AuthService {
 
   @Override
   @Transactional
-  public AuthResponse signup(SignupRequest req) throws Exception {
+  public AuthResponse signup(SignupRequest req) {
 
     if (userQueryService.existsByEmail(req.getEmail())) {
-      throw new Exception(ErrorMessage.USER_ALREADY_EXISTS);
+      throw new ConflictException(ErrorMessage.USER_ALREADY_EXISTS);
     }
 
     if (req.getRole() == UserRole.ROLE_ADMIN) {
-      throw new Exception("cannot self-register as role admin");
+      throw new ConflictException("cannot self-register as role admin");
     }
 
     String encodedPassword =
@@ -81,13 +82,18 @@ public class AuthServiceImpl implements AuthService {
 
   @Override
   @Transactional
-  public LoginResponse login(LoginRequest req) throws Exception {
+  public LoginResponse login(LoginRequest req) {
     UserEntity user =
         userQueryService
             .findByEmail(req.getEmail())
             .orElseThrow(() -> new NotFoundException(ErrorMessage.USER_NOT_FOUND));
 
-    Authentication authentication = authenticate(req.getEmail(), req.getPassword());
+    if (!passwordEncoder.matches(req.getPassword(), user.getPassword())) {
+      throw new ConflictException("Invalid email or password");
+    }
+    UserDetails userDetails = user.toUserDetail();
+
+    Authentication authentication = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
 
     SecurityContextHolder.getContext().setAuthentication(authentication);
 
@@ -106,15 +112,6 @@ public class AuthServiceImpl implements AuthService {
   }
 
   public void logout() {}
-
-  private Authentication authenticate(String email, String password) throws Exception {
-    UserDetails userDetails = customUserDetailsService.loadUserByUsername(email);
-
-    if (!passwordEncoder.matches(password, userDetails.getPassword())) {
-      throw new Exception("Invalid password");
-    }
-    return new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
-  }
 
   private void setUserIdToRequestContext(UUID userId) {
     var requestAttributes = RequestContextHolder.getRequestAttributes();

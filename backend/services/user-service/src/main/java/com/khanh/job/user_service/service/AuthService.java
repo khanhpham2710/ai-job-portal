@@ -6,9 +6,9 @@ import com.khanh.job.user_service.dto.response.AuthResponse;
 import com.khanh.job.user_service.dto.response.LoginResponse;
 
 public interface AuthService {
-  AuthResponse signup(SignupRequest req) throws Exception;
+  AuthResponse signup(SignupRequest req);
 
-  LoginResponse login(LoginRequest req) throws Exception;
+  LoginResponse login(LoginRequest req);
 
   void logout();
 }
