@@ -4,13 +4,26 @@ spring:
     username: postgres
     password: ${DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
+  jpa:
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+        highlight_sql: true
+        generate_statistics: true   # đếm số query mỗi session, dùng để phát hiện N+1
 application:
   security:
     jwt:
       public-paths:
         - /actuator/health
-        - /api/auth/**
       access:
         secret: ${JWT_ACCESS_SECRET:ZGV2LWFjY2Vzcy1zZWNyZXQta2V5LWNoYW5nZS1tZS0wMTIzNDU2Nzg5}
         expiration: 1h
         issuer: job-portal
+
+logging:
+  level:
+    org.hibernate.SQL: DEBUG                  # câu SQL
+    org.hibernate.orm.jdbc.bind: TRACE        # giá trị tham số
+    org.hibernate.stat: DEBUG                 # thống kê (tùy chọn)
+    org.hibernate.engine.internal.StatisticalLoggingSessionEventListener: INFO

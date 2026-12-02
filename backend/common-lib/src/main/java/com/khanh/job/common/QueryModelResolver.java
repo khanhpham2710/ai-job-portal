@@ -6,6 +6,7 @@ import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.springframework.beans.BeanUtils;
 import org.springframework.core.MethodParameter;
+import org.springframework.web.bind.ServletRequestParameterPropertyValues;
 import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.support.WebDataBinderFactory;
 import org.springframework.web.context.request.NativeWebRequest;
@@ -21,23 +22,20 @@ public class QueryModelResolver implements HandlerMethodArgumentResolver {
 
   @Override
   public Object resolveArgument(
-      MethodParameter parameter,
-      @Nullable ModelAndViewContainer mavContainer,
-      @NonNull NativeWebRequest webRequest,
-      @Nullable WebDataBinderFactory binderFactory)
-      throws Exception {
-    Class<?> parameterType = parameter.getParameterType();
+          MethodParameter parameter,
+          @Nullable ModelAndViewContainer mavContainer,
+          @NonNull NativeWebRequest webRequest,
+          @Nullable WebDataBinderFactory binderFactory)
+          throws Exception {
 
-    Object queryModel = BeanUtils.instantiateClass(parameterType);
+    Object queryModel = BeanUtils.instantiateClass(parameter.getParameterType());
 
     WebDataBinder binder =
-        Objects.requireNonNull(binderFactory)
-            .createBinder(
-                webRequest, queryModel, Objects.requireNonNull(parameter.getParameterName()));
+            Objects.requireNonNull(binderFactory).createBinder(webRequest, queryModel, "queryModel");
 
     binder.bind(
-        new org.springframework.web.bind.ServletRequestParameterPropertyValues(
-            Objects.requireNonNull(webRequest.getNativeRequest(HttpServletRequest.class))));
+            new ServletRequestParameterPropertyValues(
+                    Objects.requireNonNull(webRequest.getNativeRequest(HttpServletRequest.class))));
 
     return queryModel;
   }

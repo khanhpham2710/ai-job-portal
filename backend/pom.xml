@@ -37,6 +37,7 @@
         <liquibase.version>5.0.4</liquibase.version>
         <validator.version>4.1.0</validator.version>
         <jspecify.version>1.0.1</jspecify.version>
+        <querydsl.version>7.1</querydsl.version>
 
         <!-- Liquibase diff: module con có thể ghi đè -->
         <entity.package>com.khanh.job</entity.package>
@@ -102,6 +103,11 @@
                 <groupId>org.jspecify</groupId>
                 <artifactId>jspecify</artifactId>
                 <version>${jspecify.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.openfeign.querydsl</groupId>
+                <artifactId>querydsl-jpa</artifactId>
+                <version>${querydsl.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>
@@ -231,6 +237,23 @@
                             <artifactId>mapstruct-processor</artifactId>
                             <version>${mapstruct.version}</version>
                         </path>
+
+                        <path>
+                            <groupId>io.github.openfeign.querydsl</groupId>
+                            <artifactId>querydsl-apt</artifactId>
+                            <version>${querydsl.version}</version>
+                            <classifier>jpa</classifier>
+                        </path>
+                        <path>
+                            <groupId>jakarta.persistence</groupId>
+                            <artifactId>jakarta.persistence-api</artifactId>
+                            <version>${jakarta-persistence.version}</version>
+                        </path>
+                        <path>
+                            <groupId>jakarta.annotation</groupId>
+                            <artifactId>jakarta.annotation-api</artifactId>
+                            <version>${jakarta-annotation.version}</version>
+                        </path>
                         <path>
                             <groupId>org.hibernate.orm</groupId>
                             <artifactId>hibernate-processor</artifactId>
@@ -250,8 +273,7 @@
                     <checking>main</checking>
                     <jspecifyMode>true</jspecifyMode>
                     <nullAwaySeverity>error</nullAwaySeverity>
-                    <excludedPaths>.*test/java/.*|.*target/generated-sources/annotations/.*|.*target/generated-sources/(?!nullability/).*</excludedPaths>
-
+                    <excludedPaths>.*test[/\\]java[/\\].*|.*target[/\\]generated-sources[/\\]annotations[/\\].*|.*target[/\\]generated-sources[/\\](?!nullability[/\\]).*</excludedPaths>
                 </configuration>
                 <executions>
                     <execution>

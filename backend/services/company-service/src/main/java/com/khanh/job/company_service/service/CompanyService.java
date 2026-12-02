@@ -2,8 +2,11 @@ package com.khanh.job.company_service.service;
 
 import com.khanh.job.common.BaseQueryModel;
 import com.khanh.job.company_service.dto.request.CRUDCompanyRequest;
+import com.khanh.job.dto.response.PaginationResponse;
 import com.khanh.job.dto.response.company.BaseCompanyResponse;
 import com.khanh.job.dto.response.company.CompanyResponse;
+import org.jspecify.annotations.NonNull;
+
 import java.util.List;
 import java.util.UUID;
 
@@ -14,7 +17,7 @@ public interface CompanyService {
 
   List<BaseCompanyResponse> getMyCompanies();
 
-  List<BaseCompanyResponse> getAllCompanies(BaseQueryModel queryModel);
+  PaginationResponse<BaseCompanyResponse> getAllCompanies(BaseQueryModel queryModel, @NonNull Integer version);
 
   BaseCompanyResponse updateCompany(UUID companyId, CRUDCompanyRequest req);
 

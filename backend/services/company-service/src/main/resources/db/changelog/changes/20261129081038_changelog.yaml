@@ -1,0 +1,104 @@
+databaseChangeLog:
+    - changeSet:
+          id: 20261202000000-1-enable-pg-trgm
+          author: khanh
+          changes:
+              - sql:
+                    sql: CREATE EXTENSION IF NOT EXISTS pg_trgm
+
+    # Hàm trigger: nối mọi cột của dòng trừ cột BaseEntity và UUID
+    - changeSet:
+          id: 20261202000000-2-set-search-text-function
+          author: khanh
+          changes:
+              - sql:
+                    splitStatements: false
+                    sql: |
+                        CREATE OR REPLACE FUNCTION set_search_text() RETURNS trigger AS $$
+                        BEGIN
+                          NEW.search_text := lower(coalesce((
+                            SELECT string_agg(t.v, ' ' ORDER BY t.k)
+                            FROM (
+                              SELECT e.key AS k, e.value #>> '{}' AS v
+                              FROM jsonb_each(
+                                     to_jsonb(NEW) - ARRAY[
+                                       -- cột của BaseEntity
+                                       'id', 'created_at', 'updated_at',
+                                       'created_by', 'updated_by', 'deleted_at',
+                                       -- chính cột này
+                                       'search_text'
+                                     ]) AS e
+                              WHERE jsonb_typeof(e.value) IN ('string', 'number')
+                            ) t
+                            WHERE t.v !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+                          ), ''));
+                          RETURN NEW;
+                        END $$ LANGUAGE plpgsql;
+          rollback:
+              - sql:
+                    sql: DROP FUNCTION IF EXISTS set_search_text()
+
+    # Hàm tiện ích: bật search cho 1 bảng (idempotent, chạy lại không lỗi)
+    - changeSet:
+          id: 20261202000000-3-enable-search-text-function
+          author: khanh
+          changes:
+              - sql:
+                    splitStatements: false
+                    sql: |
+                        CREATE OR REPLACE FUNCTION enable_search_text(p_table regclass) RETURNS void AS $$
+                        DECLARE
+                          v_name text;
+                        BEGIN
+                          SELECT relname INTO v_name FROM pg_class WHERE oid = p_table;
+                        
+                          EXECUTE format('ALTER TABLE %s ADD COLUMN IF NOT EXISTS search_text text', p_table);
+                        
+                          EXECUTE format('DROP TRIGGER IF EXISTS trg_search_text ON %s', p_table);
+                          EXECUTE format(
+                            'CREATE TRIGGER trg_search_text BEFORE INSERT OR UPDATE ON %s '
+                            'FOR EACH ROW EXECUTE FUNCTION set_search_text()', p_table);
+                        
+                          EXECUTE format(
+                            'CREATE INDEX IF NOT EXISTS %I ON %s USING gin (search_text gin_trgm_ops)',
+                            'idx_' || v_name || '_search_text', p_table);
+                        
+                          -- backfill các dòng chưa có search_text (trigger sẽ tính giá trị)
+                          EXECUTE format('UPDATE %s SET search_text = NULL WHERE search_text IS NULL', p_table);
+                        END $$ LANGUAGE plpgsql;
+          rollback:
+              - sql:
+                    sql: DROP FUNCTION IF EXISTS enable_search_text(regclass)
+
+    - changeSet:
+          id: 20261202000000-4-disable-search-text-function
+          author: khanh
+          changes:
+              - sql:
+                    splitStatements: false
+                    sql: |
+                        CREATE OR REPLACE FUNCTION disable_search_text(p_table regclass) RETURNS void AS $$
+                        DECLARE
+                          v_name text;
+                        BEGIN
+                          SELECT relname INTO v_name FROM pg_class WHERE oid = p_table;
+                          EXECUTE format('DROP TRIGGER IF EXISTS trg_search_text ON %s', p_table);
+                          EXECUTE format('DROP INDEX IF EXISTS %I', 'idx_' || v_name || '_search_text');
+                          EXECUTE format('ALTER TABLE %s DROP COLUMN IF EXISTS search_text', p_table);
+                        END $$ LANGUAGE plpgsql;
+          rollback:
+              - sql:
+                    sql: DROP FUNCTION IF EXISTS disable_search_text(regclass)
+
+    # ---------------------------------------------------------------
+    # Mỗi bảng chỉ cần 1 changeSet như dưới (đổi id và tên bảng)
+    # ---------------------------------------------------------------
+    - changeSet:
+          id: 20261202000000-5-companies-search-text
+          author: khanh
+          changes:
+              - sql:
+                    sql: SELECT enable_search_text('companies')
+          rollback:
+              - sql:
+                    sql: SELECT disable_search_text('companies')

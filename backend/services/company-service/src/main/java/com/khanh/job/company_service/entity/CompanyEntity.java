@@ -1,6 +1,7 @@
 package com.khanh.job.company_service.entity;
 
 import com.khanh.job.domain.BaseEntity;
+import com.khanh.job.domain.SearchText;
 import com.khanh.job.domain.enums.company.CompanySize;
 import com.khanh.job.domain.enums.company.CompanyStatus;
 import com.khanh.job.domain.enums.company.CompanyType;
@@ -59,10 +60,13 @@ public class CompanyEntity extends BaseEntity {
   @Column(unique = true)
   private @Nullable String registrationNumber;
 
-  @Column(nullable = false, unique = true)
+  @Column(nullable = false)
   private UUID ownerId;
 
-  @ElementCollection(fetch = FetchType.EAGER)
+  @ElementCollection(fetch = FetchType.LAZY)
   @Builder.Default
   private List<SocialLink> socialLinks = new ArrayList<>();
+
+  @Embedded
+  private SearchText searchText;
 }

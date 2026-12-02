@@ -1,14 +1,15 @@
 package com.khanh.job.common;
 
 import com.khanh.job.domain.FilterOperator;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 import org.jspecify.annotations.NonNull;
 
 @Data
-@NoArgsConstructor
+@AllArgsConstructor
 public class FilterDescription {
     @NonNull private String field;
     @NonNull private String value;
     @NonNull private FilterOperator operator;
+
+    public final static String SEARCH_ALL_FIELD = "searchAll";
 }

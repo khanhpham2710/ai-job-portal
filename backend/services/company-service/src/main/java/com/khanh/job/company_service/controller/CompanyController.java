@@ -6,6 +6,7 @@ import com.khanh.job.common.QueryModel;
 import com.khanh.job.company_service.dto.request.CRUDCompanyRequest;
 import com.khanh.job.company_service.service.CompanyService;
 import com.khanh.job.dto.response.ApiResponse;
+import com.khanh.job.dto.response.PaginationResponse;
 import com.khanh.job.dto.response.company.BaseCompanyResponse;
 import com.khanh.job.dto.response.company.CompanyResponse;
 import jakarta.validation.Valid;
@@ -39,9 +40,9 @@ public class CompanyController extends BaseController {
   }
 
   @GetMapping
-  public ApiResponse<List<BaseCompanyResponse>> getAllCompanies(
-      @QueryModel BaseQueryModel queryModel) {
-    return createSuccessResponse(companyService.getAllCompanies(queryModel));
+  public ApiResponse<PaginationResponse<BaseCompanyResponse>> getAllCompanies(
+      @QueryModel BaseQueryModel queryModel, @RequestParam(name = "version", defaultValue = "1") Integer version) {
+    return createSuccessResponse(companyService.getAllCompanies(queryModel, version));
   }
 
   @PutMapping("/{id}")

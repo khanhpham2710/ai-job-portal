@@ -2,12 +2,26 @@ package com.khanh.job.company_service.service.impl;
 
 import com.khanh.job.common.BaseQueryModel;
 import com.khanh.job.company_service.entity.CompanyEntity;
+import com.khanh.job.company_service.entity.QCompanyEntity;
 import com.khanh.job.company_service.entity.specifications.CompanySpecification;
 import com.khanh.job.company_service.repository.CompanyRepository;
 import com.khanh.job.company_service.service.CompanyQueryService;
+
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+
+import com.khanh.job.domain.enums.company.CompanyStatus;
+import com.khanh.job.dto.response.PaginationResponse;
+import com.khanh.job.dto.response.company.BaseCompanyResponse;
+import com.khanh.job.common.CommonProjection;
+import com.khanh.job.utils.BaseBooleanBuilder;
+import com.khanh.job.utils.QueryModelUtils;
+import com.querydsl.core.types.FactoryExpression;
+import com.querydsl.core.types.Predicate;
+import com.querydsl.core.types.dsl.CaseBuilder;
+import com.querydsl.jpa.impl.JPAQuery;
+import com.querydsl.jpa.impl.JPAQueryFactory;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
@@ -21,6 +35,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class CompanyQueryServiceImpl implements CompanyQueryService {
 
   private final CompanyRepository companyRepository;
+  private final JPAQueryFactory jpaQueryFactory;
 
   @Override
   public Optional<CompanyEntity> getCompanyById(@NonNull UUID id) {
@@ -62,7 +77,59 @@ public class CompanyQueryServiceImpl implements CompanyQueryService {
   }
 
   @Override
-  public List<CompanyEntity> getAllCompanies(BaseQueryModel queryModel) {
-    return List.of();
+  public PaginationResponse<CompanyEntity> getAllCompanies(BaseQueryModel queryModel) {
+    QCompanyEntity company = QCompanyEntity.companyEntity;
+
+    JPAQuery<CompanyEntity> query = jpaQueryFactory
+            .selectFrom(company)
+            .where(BaseBooleanBuilder.active(company));
+
+    List<Predicate> predicates =
+            QueryModelUtils.applyFilters(queryModel, company, company.searchText.value);
+    query.where(predicates.toArray(new Predicate[0]));
+
+    Long total = QueryModelUtils.count(query, company.id.countDistinct());
+
+    QueryModelUtils.applySorting(query, queryModel, company);
+    QueryModelUtils.applyPagination(query, queryModel);
+
+    List<CompanyEntity> data = query.fetch();
+    return QueryModelUtils.toPaginationResponse(data, queryModel, total);
+  }
+
+  @Override
+  public PaginationResponse<BaseCompanyResponse> getAllCompanies2(BaseQueryModel queryModel) {
+    QCompanyEntity company = QCompanyEntity.companyEntity;
+
+    FactoryExpression<BaseCompanyResponse> expression = CommonProjection.of(
+            BaseCompanyResponse.class,
+            company.id,
+            company.name,
+            company.name.as("companyName"),
+            company.status,
+            company.ownerId,
+            company.createdAt,
+            company.updatedAt,
+            new CaseBuilder().when(company.deletedAt.isNotNull()).then(true).otherwise(false)
+                    .as("isDeleted"),
+            new CaseBuilder().when(company.status.eq(CompanyStatus.ACTIVE)).then(true).otherwise(false)
+                    .as("isActive"));
+
+    JPAQuery<BaseCompanyResponse> query = jpaQueryFactory
+            .select(expression)
+            .from(company)
+            .where(BaseBooleanBuilder.active(company));
+
+    List<Predicate> predicates =
+            QueryModelUtils.applyFilters(queryModel, expression, company.searchText.value);
+    query.where(predicates.toArray(new Predicate[0]));
+
+    Long total = QueryModelUtils.count(query, company.id.countDistinct());
+
+    QueryModelUtils.applySorting(query, queryModel, expression);
+    QueryModelUtils.applyPagination(query, queryModel);
+
+    List<BaseCompanyResponse> data = query.fetch();
+    return QueryModelUtils.toPaginationResponse(data, queryModel, total);
   }
 }
