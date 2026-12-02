@@ -2,7 +2,6 @@ package com.khanh.job.user_service.service.impl;
 
 import com.khanh.job.domain.enums.user.UserRole;
 import com.khanh.job.domain.enums.user.UserStatus;
-import com.khanh.job.exception.ConflictException;
 import com.khanh.job.exception.ErrorMessage;
 import com.khanh.job.exception.NotFoundException;
 import com.khanh.job.user_service.dto.request.LoginRequest;
@@ -47,11 +46,11 @@ public class AuthServiceImpl implements AuthService {
   public AuthResponse signup(SignupRequest req) {
 
     if (userQueryService.existsByEmail(req.getEmail())) {
-      throw new ConflictException(ErrorMessage.USER_ALREADY_EXISTS);
+      throw new IllegalArgumentException(ErrorMessage.USER_ALREADY_EXISTS);
     }
 
     if (req.getRole() == UserRole.ROLE_ADMIN) {
-      throw new ConflictException("cannot self-register as role admin");
+      throw new IllegalArgumentException("cannot self-register as role admin");
     }
 
     String encodedPassword =
@@ -89,7 +88,7 @@ public class AuthServiceImpl implements AuthService {
             .orElseThrow(() -> new NotFoundException(ErrorMessage.USER_NOT_FOUND));
 
     if (!passwordEncoder.matches(req.getPassword(), user.getPassword())) {
-      throw new ConflictException("Invalid email or password");
+      throw new IllegalArgumentException("Invalid email or password");
     }
     UserDetails userDetails = user.toUserDetail();
 

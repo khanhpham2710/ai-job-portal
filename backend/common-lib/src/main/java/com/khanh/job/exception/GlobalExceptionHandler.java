@@ -93,15 +93,15 @@ public class GlobalExceptionHandler {
     return ErrorResponse.error(Objects.requireNonNullElse(ex.getMessage(), "Resource not found"));
   }
 
-  @ExceptionHandler(ConflictException.class)
+  @ExceptionHandler({IllegalArgumentException.class})
   @ResponseStatus(HttpStatus.CONFLICT)
-  public ErrorResponse<String> handleConflict(ConflictException ex) {
+  public ErrorResponse<String> handleConflict(IllegalArgumentException ex) {
     return ErrorResponse.error(Objects.requireNonNullElse(ex.getMessage(), "Resource conflicted"));
   }
 
-  @ExceptionHandler(ForbiddenException.class)
+  @ExceptionHandler(IllegalAccessError.class)
   @ResponseStatus(HttpStatus.FORBIDDEN)
-  public ErrorResponse<String> handleConflict(ForbiddenException ex) {
+  public ErrorResponse<String> handleConflict(IllegalAccessError ex) {
     return ErrorResponse.error(
         Objects.requireNonNullElse(ex.getMessage(), "Resource access denied"));
   }

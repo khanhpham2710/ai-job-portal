@@ -2,7 +2,6 @@ package com.khanh.job.user_service.service.impl;
 
 import com.khanh.job.dto.dao.CheckDeletedListDAO;
 import com.khanh.job.dto.response.user.*;
-import com.khanh.job.exception.ForbiddenException;
 import com.khanh.job.exception.NotFoundException;
 import com.khanh.job.user_service.dto.dao.ResumeDAO;
 import com.khanh.job.user_service.dto.request.*;
@@ -331,11 +330,11 @@ public class ResumeServiceImpl implements ResumeService {
     assertOwner(resume, userEntity);
   }
 
-  private void assertOwner(Resume resume, UserEntity userEntity) throws ForbiddenException {
+  private void assertOwner(Resume resume, UserEntity userEntity) throws IllegalAccessError {
     UUID candidateId = userEntity.getId();
 
     if (!resume.getCandidate().getId().equals(candidateId)) {
-      throw new ForbiddenException("resume candidate id not match");
+      throw new IllegalAccessError("resume candidate id not match");
     }
     ;
   }

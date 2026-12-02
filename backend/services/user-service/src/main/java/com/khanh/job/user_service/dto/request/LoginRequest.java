@@ -4,10 +4,11 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.NonNull;
+import org.jspecify.annotations.NonNull;
 
 @Data
 @NoArgsConstructor
+@SuppressWarnings("NullAway.Init")
 public class LoginRequest {
 
   @Email(message = "Email should be valid")
