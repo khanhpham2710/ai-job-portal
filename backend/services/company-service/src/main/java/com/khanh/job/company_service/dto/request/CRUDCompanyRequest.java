@@ -14,8 +14,6 @@ import lombok.*;
 @AllArgsConstructor
 @Builder
 public class CRUDCompanyRequest {
-  private UUID id;
-
   @NotBlank(message = "company name is required")
   private String name;
 

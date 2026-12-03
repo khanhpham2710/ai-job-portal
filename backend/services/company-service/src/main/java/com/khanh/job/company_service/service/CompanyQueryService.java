@@ -23,4 +23,6 @@ public interface CompanyQueryService {
   PaginationResponse<CompanyEntity> getAllCompanies(BaseQueryModel queryModel);
 
   PaginationResponse<BaseCompanyResponse> getAllCompanies2(BaseQueryModel queryModel);
+
+  List<CompanyEntity> getMyCompanies();
 }

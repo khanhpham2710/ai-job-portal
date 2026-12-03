@@ -1,0 +1,223 @@
+databaseChangeLog:
+- changeSet:
+    id: 1796334408318-1
+    author: MIS (generated)
+    changes:
+    - createTable:
+        columns:
+        - column:
+            constraints:
+              nullable: false
+              primaryKey: true
+              primaryKeyName: job_categoriesPK
+            name: id
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: created_at
+            type: TIMESTAMP(6) WITH TIME ZONE
+        - column:
+            constraints:
+              nullable: false
+            name: created_by
+            type: VARCHAR(255)
+        - column:
+            name: deleted_at
+            type: TIMESTAMP(6) WITH TIME ZONE
+        - column:
+            constraints:
+              nullable: false
+            name: updated_at
+            type: TIMESTAMP(6) WITH TIME ZONE
+        - column:
+            constraints:
+              nullable: false
+            name: updated_by
+            type: VARCHAR(255)
+        - column:
+            name: description
+            type: VARCHAR(255)
+        - column:
+            name: icon_url
+            type: VARCHAR(255)
+        - column:
+            constraints:
+              nullable: false
+            name: name
+            type: VARCHAR(255)
+        - column:
+            name: parent_id
+            type: UUID
+        tableName: job_categories
+- changeSet:
+    id: 1796334408318-2
+    author: MIS (generated)
+    changes:
+    - createTable:
+        columns:
+        - column:
+            constraints:
+              nullable: false
+              primaryKey: true
+              primaryKeyName: jobsPK
+            name: id
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: created_at
+            type: TIMESTAMP(6) WITH TIME ZONE
+        - column:
+            constraints:
+              nullable: false
+            name: created_by
+            type: VARCHAR(255)
+        - column:
+            name: deleted_at
+            type: TIMESTAMP(6) WITH TIME ZONE
+        - column:
+            constraints:
+              nullable: false
+            name: updated_at
+            type: TIMESTAMP(6) WITH TIME ZONE
+        - column:
+            constraints:
+              nullable: false
+            name: updated_by
+            type: VARCHAR(255)
+        - column:
+            name: application_deadline
+            type: date
+        - column:
+            name: benefits
+            type: VARCHAR(255)
+        - column:
+            name: closed_at
+            type: TIMESTAMP(6) WITHOUT TIME ZONE
+        - column:
+            constraints:
+              nullable: false
+            name: description
+            type: VARCHAR(255)
+        - column:
+            constraints:
+              nullable: false
+            name: experience_level
+            type: VARCHAR(255)
+        - column:
+            name: expires_at
+            type: date
+        - column:
+            constraints:
+              nullable: false
+            name: job_type
+            type: VARCHAR(255)
+        - column:
+            name: address
+            type: VARCHAR(255)
+        - column:
+            name: city
+            type: VARCHAR(255)
+        - column:
+            name: country
+            type: VARCHAR(255)
+        - column:
+            name: state
+            type: VARCHAR(255)
+        - column:
+            name: zip_code
+            type: VARCHAR(255)
+        - column:
+            defaultValueNumeric: 1
+            name: openings
+            type: INTEGER
+        - column:
+            name: published_at
+            type: TIMESTAMP(6) WITHOUT TIME ZONE
+        - column:
+            constraints:
+              nullable: false
+            name: requirements
+            type: VARCHAR(255)
+        - column:
+            name: responsibilities
+            type: VARCHAR(255)
+        - column:
+            name: max_salary
+            type: numeric(38, 2)
+        - column:
+            name: min_salary
+            type: numeric(38, 2)
+        - column:
+            constraints:
+              nullable: false
+            name: status
+            type: VARCHAR(255)
+        - column:
+            constraints:
+              nullable: false
+            name: title
+            type: VARCHAR(255)
+        - column:
+            constraints:
+              nullable: false
+            name: work_mode
+            type: VARCHAR(255)
+        - column:
+            name: category_id
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: company_id
+            type: UUID
+        tableName: jobs
+- changeSet:
+    id: 1796334408318-3
+    author: MIS (generated)
+    changes:
+    - addUniqueConstraint:
+        columnNames: name
+        constraintName: UC_JOB_CATEGORIESNAME_COL
+        tableName: job_categories
+- changeSet:
+    id: 1796334408318-4
+    author: MIS (generated)
+    changes:
+    - addForeignKeyConstraint:
+        baseColumnNames: parent_id
+        baseTableName: job_categories
+        constraintName: FK26xw2sib4cyebfsglum0b3t89
+        deferrable: false
+        initiallyDeferred: false
+        referencedColumnNames: id
+        referencedTableName: job_categories
+        validate: true
+- changeSet:
+    id: 1796334408318-5
+    author: MIS (generated)
+    changes:
+    - addForeignKeyConstraint:
+        baseColumnNames: category_id
+        baseTableName: jobs
+        constraintName: FK6ix1ytp71kdj9g3l6guhqk54d
+        deferrable: false
+        initiallyDeferred: false
+        referencedColumnNames: id
+        referencedTableName: job_categories
+        validate: true
+- changeSet:
+    id: 1796334408318-6
+    author: MIS (generated)
+    changes:
+    - addForeignKeyConstraint:
+        baseColumnNames: company_id
+        baseTableName: jobs
+        constraintName: FKrtmqcrktb6s7xq8djbs2a2war
+        deferrable: false
+        initiallyDeferred: false
+        referencedColumnNames: id
+        referencedTableName: companies
+        validate: true
+

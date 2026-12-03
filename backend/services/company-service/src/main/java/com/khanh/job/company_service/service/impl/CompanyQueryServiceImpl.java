@@ -1,5 +1,6 @@
 package com.khanh.job.company_service.service.impl;
 
+import com.khanh.job.common.AppUserPrincipal;
 import com.khanh.job.common.BaseQueryModel;
 import com.khanh.job.company_service.entity.CompanyEntity;
 import com.khanh.job.company_service.entity.QCompanyEntity;
@@ -16,6 +17,7 @@ import com.khanh.job.dto.response.PaginationResponse;
 import com.khanh.job.dto.response.company.BaseCompanyResponse;
 import com.khanh.job.common.CommonProjection;
 import com.khanh.job.utils.BaseBooleanBuilder;
+import com.khanh.job.utils.CurrentUser;
 import com.khanh.job.utils.QueryModelUtils;
 import com.querydsl.core.types.FactoryExpression;
 import com.querydsl.core.types.Predicate;
@@ -26,6 +28,7 @@ import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -45,6 +48,12 @@ public class CompanyQueryServiceImpl implements CompanyQueryService {
   @Override
   public List<CompanyEntity> getCompaniesByOwnerId(@NonNull UUID ownerId) {
     return companyRepository.findAllActive(CompanySpecification.hasOwnerId(ownerId));
+  }
+
+  @Override
+  public List<CompanyEntity> getMyCompanies() {
+    AppUserPrincipal  principal = CurrentUser.getLoginUser();
+    return getCompaniesByOwnerId(principal.userId());
   }
 
   @Override

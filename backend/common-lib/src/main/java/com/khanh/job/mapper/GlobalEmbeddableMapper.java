@@ -19,7 +19,7 @@ public interface GlobalEmbeddableMapper {
   }
 
   @Condition
-  default boolean isLoaded(@Nullable Collection<?> source) {
-    return Hibernate.isInitialized(source);
+  default boolean isLoaded(Object source) {
+    return source == null || Hibernate.isInitialized(source);
   }
 }

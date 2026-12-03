@@ -195,7 +195,8 @@ public final class QueryModelUtils {
         List<Predicate> predicates = new ArrayList<>();
         for (FilterDescription filter : filters) {
             if (FilterDescription.SEARCH_ALL_FIELD.equals(filter.getField())) {
-                predicates.add(toSearchAllPredicate(filter, searchColumns, computedColumns));
+                var predicate = toSearchAllPredicate(filter, searchColumns, computedColumns);
+                if (predicate != null) predicates.add(toSearchAllPredicate(filter, searchColumns, computedColumns));
             } else {
                 predicates.add(toPredicate(filter, fieldResolver.apply(filter.getField())));
             }
@@ -261,7 +262,7 @@ public final class QueryModelUtils {
      * <p>search_text đã lưu chữ thường nên dùng {@code like} thường để index pg_trgm được dùng.
      * Cột tính toán không có index nên dùng like không phân biệt hoa thường.
      */
-    private static Predicate toSearchAllPredicate(
+    private static @Nullable Predicate toSearchAllPredicate(
             FilterDescription filter,
             List<StringExpression> searchColumns,
             List<Expression<String>> computedColumns) {
