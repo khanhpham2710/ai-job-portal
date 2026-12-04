@@ -16,12 +16,12 @@ import org.jspecify.annotations.Nullable;
 @AllArgsConstructor
 public class UserResponse {
 
-  private UUID id;
-  private String fullName;
-  private String email;
-  private @Nullable String phone;
-  private @Nullable String profileImage;
-  private UserRole role;
-  private UserStatus status;
-  private @Nullable Instant lastLogin;
+    private UUID id;
+    private String fullName;
+    private String email;
+    private @Nullable String phone;
+    private @Nullable String profileImage;
+    private UserRole role;
+    private UserStatus status;
+    private @Nullable Instant lastLogin;
 }

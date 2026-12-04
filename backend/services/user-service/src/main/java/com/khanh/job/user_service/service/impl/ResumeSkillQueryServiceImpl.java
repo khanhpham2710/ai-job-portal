@@ -16,12 +16,11 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class ResumeSkillQueryServiceImpl implements ResumeSkillQueryService {
-  private final ResumeSkillRepository resumeSkillRepository;
+    private final ResumeSkillRepository resumeSkillRepository;
 
-  @Override
-  public List<ResumeSkill> findByResumeIdOrderByDisplayOrderAsc(UUID resumeId) {
-    return resumeSkillRepository.findAllActive(
-        ResumeSkillSpecification.byResumeId(resumeId),
-        Sort.by(Sort.Direction.ASC, ResumeSkill_.DISPLAY_ORDER));
-  }
+    @Override
+    public List<ResumeSkill> findByResumeIdOrderByDisplayOrderAsc(UUID resumeId) {
+        return resumeSkillRepository.findAllActive(
+                ResumeSkillSpecification.byResumeId(resumeId), Sort.by(Sort.Direction.ASC, ResumeSkill_.DISPLAY_ORDER));
+    }
 }

@@ -10,19 +10,19 @@ import org.mapstruct.Mapper;
 @Mapper(componentModel = "spring")
 public interface GlobalDateTimeMapper {
 
-  default @Nullable LocalDateTime mapInstantToLocalDateTime(Instant value) {
-    return value == null ? null : LocalDateTime.ofInstant(value, ZoneOffset.UTC);
-  }
+    default @Nullable LocalDateTime mapInstantToLocalDateTime(Instant value) {
+        return value == null ? null : LocalDateTime.ofInstant(value, ZoneOffset.UTC);
+    }
 
-  default @Nullable Instant mapLocalDateTimeToInstant(LocalDateTime value) {
-    return value == null ? null : value.toInstant(ZoneOffset.UTC);
-  }
+    default @Nullable Instant mapLocalDateTimeToInstant(LocalDateTime value) {
+        return value == null ? null : value.toInstant(ZoneOffset.UTC);
+    }
 
-  default @Nullable LocalDate mapToLocalDateTimeToLocalDate(LocalDateTime value) {
-    return value == null ? null : value.toLocalDate();
-  }
+    default @Nullable LocalDate mapToLocalDateTimeToLocalDate(LocalDateTime value) {
+        return value == null ? null : value.toLocalDate();
+    }
 
-  default @Nullable LocalDateTime mapLocalDateToLocalDateTime(LocalDate value) {
-    return value == null ? null : value.atStartOfDay();
-  }
+    default @Nullable LocalDateTime mapLocalDateToLocalDateTime(LocalDate value) {
+        return value == null ? null : value.atStartOfDay();
+    }
 }

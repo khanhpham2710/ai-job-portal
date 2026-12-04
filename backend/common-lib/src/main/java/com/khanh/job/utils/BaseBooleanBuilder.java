@@ -5,17 +5,14 @@ import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.core.types.dsl.DateTimePath;
 import com.querydsl.core.types.dsl.EntityPathBase;
 import com.querydsl.core.types.dsl.PathBuilder;
-
 import java.time.Instant;
 
 public final class BaseBooleanBuilder {
 
     private BaseBooleanBuilder() {}
 
-    private static <T extends BaseEntity> DateTimePath<Instant> getDeletedAt(
-            EntityPathBase<T> entity) {
-        return new PathBuilder<>(entity.getType(), entity.getMetadata())
-                .getDateTime("deletedAt", Instant.class);
+    private static <T extends BaseEntity> DateTimePath<Instant> getDeletedAt(EntityPathBase<T> entity) {
+        return new PathBuilder<>(entity.getType(), entity.getMetadata()).getDateTime("deletedAt", Instant.class);
     }
 
     public static BooleanExpression active(DateTimePath<Instant> deletedAt) {

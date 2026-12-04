@@ -6,11 +6,11 @@ import java.util.UUID;
 import org.jspecify.annotations.NonNull;
 
 public interface UserQueryService {
-  Optional<UserEntity> findByEmail(String email);
+    Optional<UserEntity> findByEmail(String email);
 
-  boolean existsByEmail(String email);
+    boolean existsByEmail(String email);
 
-  Optional<UserEntity> findById(UUID id);
+    Optional<UserEntity> findById(UUID id);
 
-  @NonNull UserEntity findCurrentUser();
+    @NonNull UserEntity findCurrentUser();
 }

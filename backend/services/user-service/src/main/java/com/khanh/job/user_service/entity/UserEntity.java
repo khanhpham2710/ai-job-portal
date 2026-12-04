@@ -25,46 +25,45 @@ import org.springframework.security.core.userdetails.UserDetails;
 @Entity
 @Table(name = UserEntity.TABLE)
 public class UserEntity extends BaseEntity {
-  public static final String TABLE = "users";
+    public static final String TABLE = "users";
 
-  @Column(nullable = false)
-  private String fullName;
+    @Column(nullable = false)
+    private String fullName;
 
-  @Column(nullable = false)
-  private String password;
+    @Column(nullable = false)
+    private String password;
 
-  @Column(nullable = false, unique = true)
-  private String email;
+    @Column(nullable = false, unique = true)
+    private String email;
 
-  private @Nullable String phone;
+    private @Nullable String phone;
 
-  private @Nullable String profileImage;
+    private @Nullable String profileImage;
 
-  @Enumerated(EnumType.STRING)
-  @Column(nullable = false)
-  @Builder.Default
-  private UserRole role = UserRole.ROLE_JOB_SEEKER;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    @Builder.Default
+    private UserRole role = UserRole.ROLE_JOB_SEEKER;
 
-  @Enumerated(EnumType.STRING)
-  @Column(nullable = false)
-  @Builder.Default
-  private UserStatus status = UserStatus.ACTIVE;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    @Builder.Default
+    private UserStatus status = UserStatus.ACTIVE;
 
-  @JdbcTypeCode(SqlTypes.TIMESTAMP_UTC)
-  private @Nullable Instant lastLogin;
+    @JdbcTypeCode(SqlTypes.TIMESTAMP_UTC)
+    private @Nullable Instant lastLogin;
 
-  @JdbcTypeCode(SqlTypes.TIMESTAMP_UTC)
-  private @Nullable Instant suspendedAt;
+    @JdbcTypeCode(SqlTypes.TIMESTAMP_UTC)
+    private @Nullable Instant suspendedAt;
 
-  @OneToMany(mappedBy = "candidate")
-  @Builder.Default
-  private List<Resume> resumes = new ArrayList<>();
+    @OneToMany(mappedBy = "candidate")
+    @Builder.Default
+    private List<Resume> resumes = new ArrayList<>();
 
-  public UserDetails toUserDetail() {
-    GrantedAuthority authority = new SimpleGrantedAuthority(role.toString());
-    Collection<GrantedAuthority> grantedAuthorities = Collections.singletonList(authority);
+    public UserDetails toUserDetail() {
+        GrantedAuthority authority = new SimpleGrantedAuthority(role.toString());
+        Collection<GrantedAuthority> grantedAuthorities = Collections.singletonList(authority);
 
-    return new org.springframework.security.core.userdetails.User(
-        email, password, grantedAuthorities);
-  }
+        return new org.springframework.security.core.userdetails.User(email, password, grantedAuthorities);
+    }
 }

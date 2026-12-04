@@ -12,6 +12,6 @@ import org.jspecify.annotations.Nullable;
 @NoArgsConstructor
 @AllArgsConstructor
 public class SocialLinkResponse {
-  private @Nullable SocialPlatform platform;
-  private @Nullable String url;
+    private @Nullable SocialPlatform platform;
+    private @Nullable String url;
 }

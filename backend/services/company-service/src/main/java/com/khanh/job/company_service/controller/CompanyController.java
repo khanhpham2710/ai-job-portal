@@ -21,50 +21,50 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class CompanyController extends BaseController {
 
-  private final CompanyService companyService;
+    private final CompanyService companyService;
 
-  @PostMapping
-  public ApiResponse<BaseCompanyResponse> createCompany(
-      @RequestBody @Valid CRUDCompanyRequest companyRequest) throws Exception {
-    return createSuccessResponse(companyService.createCompany(companyRequest), HttpStatus.CREATED);
-  }
+    @PostMapping
+    public ApiResponse<BaseCompanyResponse> createCompany(@RequestBody @Valid CRUDCompanyRequest companyRequest)
+            throws Exception {
+        return createSuccessResponse(companyService.createCompany(companyRequest), HttpStatus.CREATED);
+    }
 
-  @GetMapping("/{id}")
-  public ApiResponse<CompanyResponse> getCompanyById(@PathVariable UUID id) throws Exception {
-    return createSuccessResponse(companyService.getCompanyById(id));
-  }
+    @GetMapping("/{id}")
+    public ApiResponse<CompanyResponse> getCompanyById(@PathVariable UUID id) throws Exception {
+        return createSuccessResponse(companyService.getCompanyById(id));
+    }
 
-  @GetMapping("/my")
-  public ApiResponse<List<BaseCompanyResponse>> getMyCompany() throws Exception {
-    return createSuccessResponse(companyService.getMyCompanies());
-  }
+    @GetMapping("/my")
+    public ApiResponse<List<BaseCompanyResponse>> getMyCompany() throws Exception {
+        return createSuccessResponse(companyService.getMyCompanies());
+    }
 
-  @GetMapping
-  public ApiResponse<PaginationResponse<BaseCompanyResponse>> getAllCompanies(
-      @QueryModel BaseQueryModel queryModel, @RequestParam(name = "version", defaultValue = "1") Integer version) {
-    return createSuccessResponse(companyService.getAllCompanies(queryModel, version));
-  }
+    @GetMapping
+    public ApiResponse<PaginationResponse<BaseCompanyResponse>> getAllCompanies(
+            @QueryModel BaseQueryModel queryModel,
+            @RequestParam(name = "version", defaultValue = "1") Integer version) {
+        return createSuccessResponse(companyService.getAllCompanies(queryModel, version));
+    }
 
-  @PutMapping("/{id}")
-  public ApiResponse<BaseCompanyResponse> updateCompany(
-      @PathVariable UUID id, @RequestBody @Valid CRUDCompanyRequest req) throws Exception {
-    return createSuccessResponse(companyService.updateCompany(id, req));
-  }
+    @PutMapping("/{id}")
+    public ApiResponse<BaseCompanyResponse> updateCompany(
+            @PathVariable UUID id, @RequestBody @Valid CRUDCompanyRequest req) throws Exception {
+        return createSuccessResponse(companyService.updateCompany(id, req));
+    }
 
-  @PatchMapping("/{id}/verify")
-  public ApiResponse<BaseCompanyResponse> verifyCompany(@PathVariable UUID id) throws Exception {
-    return createSuccessResponse(companyService.verifyCompany(id));
-  }
+    @PatchMapping("/{id}/verify")
+    public ApiResponse<BaseCompanyResponse> verifyCompany(@PathVariable UUID id) throws Exception {
+        return createSuccessResponse(companyService.verifyCompany(id));
+    }
 
-  @PatchMapping("/{id}/deactivate")
-  public ApiResponse<BaseCompanyResponse> deactivateCompany(@PathVariable UUID id)
-      throws Exception {
-    return createSuccessResponse(companyService.deactivateCompany(id));
-  }
+    @PatchMapping("/{id}/deactivate")
+    public ApiResponse<BaseCompanyResponse> deactivateCompany(@PathVariable UUID id) throws Exception {
+        return createSuccessResponse(companyService.deactivateCompany(id));
+    }
 
-  @DeleteMapping("/{id}")
-  public ApiResponse<String> deleteCompany(@PathVariable UUID id) throws Exception {
-    companyService.deleteCompany(id);
-    return createSuccessResponse("Company deleted successfully", HttpStatus.OK);
-  }
+    @DeleteMapping("/{id}")
+    public ApiResponse<String> deleteCompany(@PathVariable UUID id) throws Exception {
+        companyService.deleteCompany(id);
+        return createSuccessResponse("Company deleted successfully", HttpStatus.OK);
+    }
 }

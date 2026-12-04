@@ -13,17 +13,17 @@ import org.springframework.stereotype.Component;
 @ConfigurationProperties(prefix = "application")
 public class UserAppProperties extends CommonAppProperties {
 
-  private Refresh refresh = new Refresh();
+    private Refresh refresh = new Refresh();
 
-  @Getter
-  @Setter
-  public static class Refresh {
-    private CommonAppProperties.Token token = defaultToken();
+    @Getter
+    @Setter
+    public static class Refresh {
+        private CommonAppProperties.Token token = defaultToken();
 
-    private static CommonAppProperties.Token defaultToken() {
-      CommonAppProperties.Token t = new CommonAppProperties.Token();
-      t.setExpiration(Duration.ofDays(7));
-      return t;
+        private static CommonAppProperties.Token defaultToken() {
+            CommonAppProperties.Token t = new CommonAppProperties.Token();
+            t.setExpiration(Duration.ofDays(7));
+            return t;
+        }
     }
-  }
 }

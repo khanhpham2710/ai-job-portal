@@ -17,36 +17,33 @@ import org.springframework.web.filter.OncePerRequestFilter;
 @RequiredArgsConstructor
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
-  private static final String BEARER = "Bearer ";
+    private static final String BEARER = "Bearer ";
 
-  private final JwtAuthenticator jwtAuthenticator;
+    private final JwtAuthenticator jwtAuthenticator;
 
-  @Override
-  protected void doFilterInternal(
-      HttpServletRequest request,
-      @NonNull HttpServletResponse response,
-      @NonNull FilterChain filterChain)
-      throws ServletException, IOException {
+    @Override
+    protected void doFilterInternal(
+            HttpServletRequest request, @NonNull HttpServletResponse response, @NonNull FilterChain filterChain)
+            throws ServletException, IOException {
 
-    String authorization = request.getHeader(HttpHeaders.AUTHORIZATION);
+        String authorization = request.getHeader(HttpHeaders.AUTHORIZATION);
 
-    if (authorization == null || !authorization.startsWith(BEARER)) {
-      filterChain.doFilter(request, response);
-      return;
+        if (authorization == null || !authorization.startsWith(BEARER)) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+
+        try {
+            Authentication authentication = jwtAuthenticator.authenticate(authorization.substring(BEARER.length()));
+            SecurityContext context = SecurityContextHolder.createEmptyContext();
+            context.setAuthentication(authentication);
+            SecurityContextHolder.setContext(context);
+        } catch (AuthenticationException ex) {
+            SecurityContextHolder.clearContext();
+            response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Invalid or expired token");
+            return;
+        }
+
+        filterChain.doFilter(request, response);
     }
-
-    try {
-      Authentication authentication =
-          jwtAuthenticator.authenticate(authorization.substring(BEARER.length()));
-      SecurityContext context = SecurityContextHolder.createEmptyContext();
-      context.setAuthentication(authentication);
-      SecurityContextHolder.setContext(context);
-    } catch (AuthenticationException ex) {
-      SecurityContextHolder.clearContext();
-      response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Invalid or expired token");
-      return;
-    }
-
-    filterChain.doFilter(request, response);
-  }
 }

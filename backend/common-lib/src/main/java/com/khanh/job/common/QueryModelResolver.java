@@ -15,28 +15,26 @@ import org.springframework.web.method.support.ModelAndViewContainer;
 
 public class QueryModelResolver implements HandlerMethodArgumentResolver {
 
-  @Override
-  public boolean supportsParameter(MethodParameter parameter) {
-    return parameter.hasParameterAnnotation(QueryModel.class);
-  }
+    @Override
+    public boolean supportsParameter(MethodParameter parameter) {
+        return parameter.hasParameterAnnotation(QueryModel.class);
+    }
 
-  @Override
-  public Object resolveArgument(
-          MethodParameter parameter,
-          @Nullable ModelAndViewContainer mavContainer,
-          @NonNull NativeWebRequest webRequest,
-          @Nullable WebDataBinderFactory binderFactory)
-          throws Exception {
+    @Override
+    public Object resolveArgument(
+            MethodParameter parameter,
+            @Nullable ModelAndViewContainer mavContainer,
+            @NonNull NativeWebRequest webRequest,
+            @Nullable WebDataBinderFactory binderFactory)
+            throws Exception {
 
-    Object queryModel = BeanUtils.instantiateClass(parameter.getParameterType());
+        Object queryModel = BeanUtils.instantiateClass(parameter.getParameterType());
 
-    WebDataBinder binder =
-            Objects.requireNonNull(binderFactory).createBinder(webRequest, queryModel, "queryModel");
+        WebDataBinder binder = Objects.requireNonNull(binderFactory).createBinder(webRequest, queryModel, "queryModel");
 
-    binder.bind(
-            new ServletRequestParameterPropertyValues(
-                    Objects.requireNonNull(webRequest.getNativeRequest(HttpServletRequest.class))));
+        binder.bind(new ServletRequestParameterPropertyValues(
+                Objects.requireNonNull(webRequest.getNativeRequest(HttpServletRequest.class))));
 
-    return queryModel;
-  }
+        return queryModel;
+    }
 }

@@ -1,10 +1,9 @@
 package com.khanh.job.company_service.entity.embeddable;
 
 import jakarta.persistence.Embeddable;
+import java.math.BigDecimal;
 import lombok.*;
 import org.jspecify.annotations.Nullable;
-
-import java.math.BigDecimal;
 
 @Embeddable
 @Getter

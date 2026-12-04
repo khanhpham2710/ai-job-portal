@@ -12,15 +12,15 @@ import org.jspecify.annotations.Nullable;
 @Getter
 @Setter
 public class BaseResumeResponse {
-  private @Nullable UUID id;
-  private @Nullable UUID candidateId;
-  private @Nullable String title;
-  private @Nullable ResumeTemplate template;
-  private @Nullable ResumeVisibility visibility;
-  private @Nullable Boolean isDefault;
-  private @Nullable PersonalInfoResponse personalInfo;
-  private @Nullable String summary;
-  private @Nullable Integer completionScore;
-  private @Nullable LocalDateTime createdAt;
-  private @Nullable LocalDateTime updatedAt;
+    private @Nullable UUID id;
+    private @Nullable UUID candidateId;
+    private @Nullable String title;
+    private @Nullable ResumeTemplate template;
+    private @Nullable ResumeVisibility visibility;
+    private @Nullable Boolean isDefault;
+    private @Nullable PersonalInfoResponse personalInfo;
+    private @Nullable String summary;
+    private @Nullable Integer completionScore;
+    private @Nullable LocalDateTime createdAt;
+    private @Nullable LocalDateTime updatedAt;
 }

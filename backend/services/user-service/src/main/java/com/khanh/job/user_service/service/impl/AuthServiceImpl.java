@@ -33,90 +33,88 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 @Service
 @RequiredArgsConstructor
 public class AuthServiceImpl implements AuthService {
-  private final UserRepository userRepository;
-  private final PasswordEncoder passwordEncoder;
-  private final JwtService jwtService;
-  private final CustomUserDetailsService customUserDetailsService;
-  private final UserQueryService userQueryService;
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final JwtService jwtService;
+    private final CustomUserDetailsService customUserDetailsService;
+    private final UserQueryService userQueryService;
 
-  private final UserMapper userMapper;
+    private final UserMapper userMapper;
 
-  @Override
-  @Transactional
-  public AuthResponse signup(SignupRequest req) {
+    @Override
+    @Transactional
+    public AuthResponse signup(SignupRequest req) {
 
-    if (userQueryService.existsByEmail(req.getEmail())) {
-      throw new IllegalArgumentException(ErrorMessage.USER_ALREADY_EXISTS);
+        if (userQueryService.existsByEmail(req.getEmail())) {
+            throw new IllegalArgumentException(ErrorMessage.USER_ALREADY_EXISTS);
+        }
+
+        if (req.getRole() == UserRole.ROLE_ADMIN) {
+            throw new IllegalArgumentException("cannot self-register as role admin");
+        }
+
+        String encodedPassword =
+                Objects.requireNonNull(passwordEncoder.encode(req.getPassword()), "Encoded password must not be null");
+
+        UUID userId = UUIDGenerator.generateUUID();
+
+        setUserIdToRequestContext(userId);
+
+        UserEntity user = UserEntity.builder()
+                .fullName(req.getFullName())
+                .email(req.getEmail())
+                .password(encodedPassword)
+                .role(req.getRole())
+                .phone(req.getPhone())
+                .lastLogin(Instant.now())
+                .status(UserStatus.ACTIVE)
+                .build();
+
+        user.setId(userId);
+
+        UserEntity savedUser = userRepository.add(user);
+
+        return AuthResponse.builder().user(userMapper.toResponse(savedUser)).build();
     }
 
-    if (req.getRole() == UserRole.ROLE_ADMIN) {
-      throw new IllegalArgumentException("cannot self-register as role admin");
+    @Override
+    @Transactional
+    public LoginResponse login(LoginRequest req) {
+        UserEntity user = userQueryService
+                .findByEmail(req.getEmail())
+                .orElseThrow(() -> new NotFoundException(ErrorMessage.USER_NOT_FOUND));
+
+        if (!passwordEncoder.matches(req.getPassword(), user.getPassword())) {
+            throw new IllegalArgumentException("Invalid email or password");
+        }
+        UserDetails userDetails = user.toUserDetail();
+
+        Authentication authentication =
+                new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+
+        SecurityContextHolder.getContext().setAuthentication(authentication);
+
+        String accessToken = jwtService.generateAccessToken(user.getId(), user.toUserDetail());
+        String refreshToken = jwtService.generateRefreshToken(user.getId());
+
+        user.setLastLogin(Instant.now());
+        setUserIdToRequestContext(user.getId());
+        userRepository.update(user);
+
+        return LoginResponse.builder()
+                .accessToken(accessToken)
+                .refreshToken(refreshToken)
+                .user(userMapper.toResponse(user))
+                .build();
     }
 
-    String encodedPassword =
-        Objects.requireNonNull(
-            passwordEncoder.encode(req.getPassword()), "Encoded password must not be null");
+    public void logout() {}
 
-    UUID userId = UUIDGenerator.generateUUID();
+    private void setUserIdToRequestContext(UUID userId) {
+        var requestAttributes = RequestContextHolder.getRequestAttributes();
 
-    setUserIdToRequestContext(userId);
-
-    UserEntity user =
-        UserEntity.builder()
-            .fullName(req.getFullName())
-            .email(req.getEmail())
-            .password(encodedPassword)
-            .role(req.getRole())
-            .phone(req.getPhone())
-            .lastLogin(Instant.now())
-            .status(UserStatus.ACTIVE)
-            .build();
-
-    user.setId(userId);
-
-    UserEntity savedUser = userRepository.add(user);
-
-    return AuthResponse.builder().user(userMapper.toResponse(savedUser)).build();
-  }
-
-  @Override
-  @Transactional
-  public LoginResponse login(LoginRequest req) {
-    UserEntity user =
-        userQueryService
-            .findByEmail(req.getEmail())
-            .orElseThrow(() -> new NotFoundException(ErrorMessage.USER_NOT_FOUND));
-
-    if (!passwordEncoder.matches(req.getPassword(), user.getPassword())) {
-      throw new IllegalArgumentException("Invalid email or password");
+        if (requestAttributes instanceof ServletRequestAttributes attributes) {
+            attributes.getRequest().setAttribute("userId", userId.toString());
+        }
     }
-    UserDetails userDetails = user.toUserDetail();
-
-    Authentication authentication = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
-
-    SecurityContextHolder.getContext().setAuthentication(authentication);
-
-    String accessToken = jwtService.generateAccessToken(user.getId(), user.toUserDetail());
-    String refreshToken = jwtService.generateRefreshToken(user.getId());
-
-    user.setLastLogin(Instant.now());
-    setUserIdToRequestContext(user.getId());
-    userRepository.update(user);
-
-    return LoginResponse.builder()
-        .accessToken(accessToken)
-        .refreshToken(refreshToken)
-        .user(userMapper.toResponse(user))
-        .build();
-  }
-
-  public void logout() {}
-
-  private void setUserIdToRequestContext(UUID userId) {
-    var requestAttributes = RequestContextHolder.getRequestAttributes();
-
-    if (requestAttributes instanceof ServletRequestAttributes attributes) {
-      attributes.getRequest().setAttribute("userId", userId.toString());
-    }
-  }
 }

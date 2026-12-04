@@ -5,25 +5,24 @@ import com.khanh.job.company_service.dto.request.CRUDCompanyRequest;
 import com.khanh.job.dto.response.PaginationResponse;
 import com.khanh.job.dto.response.company.BaseCompanyResponse;
 import com.khanh.job.dto.response.company.CompanyResponse;
-import org.jspecify.annotations.NonNull;
-
 import java.util.List;
 import java.util.UUID;
+import org.jspecify.annotations.NonNull;
 
 public interface CompanyService {
-  BaseCompanyResponse createCompany(CRUDCompanyRequest req);
+    BaseCompanyResponse createCompany(CRUDCompanyRequest req);
 
-  CompanyResponse getCompanyById(UUID id);
+    CompanyResponse getCompanyById(UUID id);
 
-  List<BaseCompanyResponse> getMyCompanies();
+    List<BaseCompanyResponse> getMyCompanies();
 
-  PaginationResponse<BaseCompanyResponse> getAllCompanies(BaseQueryModel queryModel, @NonNull Integer version);
+    PaginationResponse<BaseCompanyResponse> getAllCompanies(BaseQueryModel queryModel, @NonNull Integer version);
 
-  BaseCompanyResponse updateCompany(UUID companyId, CRUDCompanyRequest req);
+    BaseCompanyResponse updateCompany(UUID companyId, CRUDCompanyRequest req);
 
-  BaseCompanyResponse verifyCompany(UUID companyId);
+    BaseCompanyResponse verifyCompany(UUID companyId);
 
-  void deleteCompany(UUID companyId) throws Exception;
+    void deleteCompany(UUID companyId) throws Exception;
 
-  BaseCompanyResponse deactivateCompany(UUID companyId);
+    BaseCompanyResponse deactivateCompany(UUID companyId);
 }

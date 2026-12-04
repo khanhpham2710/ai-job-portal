@@ -8,9 +8,9 @@ import org.jspecify.annotations.Nullable;
 @Setter
 @NoArgsConstructor
 public class ResumeResponse extends BaseResumeResponse {
-  private @Nullable List<WorkExperienceResponse> workExperiences;
-  private @Nullable List<EducationResponse> educations;
-  private @Nullable List<ResumeSkillResponse> skills;
-  private @Nullable List<ProjectResponse> projects;
-  private @Nullable List<LanguageResponse> languages;
+    private @Nullable List<WorkExperienceResponse> workExperiences;
+    private @Nullable List<EducationResponse> educations;
+    private @Nullable List<ResumeSkillResponse> skills;
+    private @Nullable List<ProjectResponse> projects;
+    private @Nullable List<LanguageResponse> languages;
 }

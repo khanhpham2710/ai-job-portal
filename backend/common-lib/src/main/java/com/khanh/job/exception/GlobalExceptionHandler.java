@@ -22,94 +22,89 @@ import tools.jackson.databind.exc.InvalidFormatException;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-  @ExceptionHandler(MethodArgumentNotValidException.class)
-  @ResponseStatus(HttpStatus.BAD_REQUEST)
-  public ErrorResponse<Set<String>> handleBodyValidation(MethodArgumentNotValidException ex) {
-    Set<String> errors = new LinkedHashSet<>();
-    for (FieldError error : ex.getBindingResult().getFieldErrors()) {
-      errors.add(
-          error.getField()
-              + ": "
-              + Objects.requireNonNullElse(error.getDefaultMessage(), "Invalid value"));
-    }
-    return ErrorResponse.error(errors);
-  }
-
-  @ExceptionHandler(ConstraintViolationException.class)
-  @ResponseStatus(HttpStatus.BAD_REQUEST)
-  public ErrorResponse<Set<String>> handleConstraintViolation(ConstraintViolationException ex) {
-    Set<String> errors = new LinkedHashSet<>();
-    for (ConstraintViolation<?> v : ex.getConstraintViolations()) {
-      errors.add(v.getPropertyPath() + ": " + v.getMessage());
-    }
-    return ErrorResponse.error(errors);
-  }
-
-  @ExceptionHandler(MissingServletRequestParameterException.class)
-  @ResponseStatus(HttpStatus.BAD_REQUEST)
-  public ErrorResponse<String> handleMissingParam(MissingServletRequestParameterException ex) {
-    return ErrorResponse.error(ex.getMessage());
-  }
-
-  @ExceptionHandler(HttpMessageNotReadableException.class)
-  @ResponseStatus(HttpStatus.BAD_REQUEST)
-  public ErrorResponse<Set<String>> handleUnreadable(HttpMessageNotReadableException ex) {
-    Set<String> errors = new LinkedHashSet<>();
-    for (Throwable t = ex; t != null; t = t.getCause()) {
-      if (t instanceof InvalidFormatException ife
-          && ife.getTargetType() != null
-          && ife.getTargetType().isEnum()) {
-        String field = ife.getPath().isEmpty() ? "" : ife.getPath().getLast().getPropertyName();
-        errors.add(
-            field
-                + ": "
-                + EnumHelper.invalidValue(
-                    ife.getValue(), ife.getTargetType(), EnumValidationType.NAME));
-      }
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ErrorResponse<Set<String>> handleBodyValidation(MethodArgumentNotValidException ex) {
+        Set<String> errors = new LinkedHashSet<>();
+        for (FieldError error : ex.getBindingResult().getFieldErrors()) {
+            errors.add(
+                    error.getField() + ": " + Objects.requireNonNullElse(error.getDefaultMessage(), "Invalid value"));
+        }
+        return ErrorResponse.error(errors);
     }
 
-    if (errors.isEmpty()) {
-      errors.add("Malformed request body");
+    @ExceptionHandler(ConstraintViolationException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ErrorResponse<Set<String>> handleConstraintViolation(ConstraintViolationException ex) {
+        Set<String> errors = new LinkedHashSet<>();
+        for (ConstraintViolation<?> v : ex.getConstraintViolations()) {
+            errors.add(v.getPropertyPath() + ": " + v.getMessage());
+        }
+        return ErrorResponse.error(errors);
     }
 
-    return ErrorResponse.error(errors);
-  }
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ErrorResponse<String> handleMissingParam(MissingServletRequestParameterException ex) {
+        return ErrorResponse.error(ex.getMessage());
+    }
 
-  @ExceptionHandler(AuthenticationException.class)
-  @ResponseStatus(HttpStatus.UNAUTHORIZED)
-  public ErrorResponse<String> handleAuthentication(AuthenticationException ex) {
-    return ErrorResponse.error("Unauthenticated");
-  }
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ErrorResponse<Set<String>> handleUnreadable(HttpMessageNotReadableException ex) {
+        Set<String> errors = new LinkedHashSet<>();
+        for (Throwable t = ex; t != null; t = t.getCause()) {
+            if (t instanceof InvalidFormatException ife
+                    && ife.getTargetType() != null
+                    && ife.getTargetType().isEnum()) {
+                String field =
+                        ife.getPath().isEmpty() ? "" : ife.getPath().getLast().getPropertyName();
+                errors.add(field
+                        + ": "
+                        + EnumHelper.invalidValue(ife.getValue(), ife.getTargetType(), EnumValidationType.NAME));
+            }
+        }
 
-  @ExceptionHandler(AccessDeniedException.class)
-  @ResponseStatus(HttpStatus.FORBIDDEN)
-  public ErrorResponse<String> handleAccessDenied(AccessDeniedException ex) {
-    return ErrorResponse.error("Forbidden");
-  }
+        if (errors.isEmpty()) {
+            errors.add("Malformed request body");
+        }
 
-  @ExceptionHandler(NotFoundException.class)
-  @ResponseStatus(HttpStatus.NOT_FOUND)
-  public ErrorResponse<String> handleNotFound(NotFoundException ex) {
-    return ErrorResponse.error(Objects.requireNonNullElse(ex.getMessage(), "Resource not found"));
-  }
+        return ErrorResponse.error(errors);
+    }
 
-  @ExceptionHandler({IllegalArgumentException.class})
-  @ResponseStatus(HttpStatus.CONFLICT)
-  public ErrorResponse<String> handleConflict(IllegalArgumentException ex) {
-    return ErrorResponse.error(Objects.requireNonNullElse(ex.getMessage(), "Resource conflicted"));
-  }
+    @ExceptionHandler(AuthenticationException.class)
+    @ResponseStatus(HttpStatus.UNAUTHORIZED)
+    public ErrorResponse<String> handleAuthentication(AuthenticationException ex) {
+        return ErrorResponse.error("Unauthenticated");
+    }
 
-  @ExceptionHandler(IllegalAccessError.class)
-  @ResponseStatus(HttpStatus.FORBIDDEN)
-  public ErrorResponse<String> handleConflict(IllegalAccessError ex) {
-    return ErrorResponse.error(
-        Objects.requireNonNullElse(ex.getMessage(), "Resource access denied"));
-  }
+    @ExceptionHandler(AccessDeniedException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    public ErrorResponse<String> handleAccessDenied(AccessDeniedException ex) {
+        return ErrorResponse.error("Forbidden");
+    }
 
-  @ExceptionHandler(Exception.class)
-  @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
-  public ErrorResponse<String> handleException(Exception ex) {
-    return ErrorResponse.error(
-        Objects.requireNonNullElse(ex.getMessage(), "Internal Server Error"));
-  }
+    @ExceptionHandler(NotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public ErrorResponse<String> handleNotFound(NotFoundException ex) {
+        return ErrorResponse.error(Objects.requireNonNullElse(ex.getMessage(), "Resource not found"));
+    }
+
+    @ExceptionHandler({IllegalArgumentException.class})
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ErrorResponse<String> handleConflict(IllegalArgumentException ex) {
+        return ErrorResponse.error(Objects.requireNonNullElse(ex.getMessage(), "Resource conflicted"));
+    }
+
+    @ExceptionHandler(IllegalAccessError.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    public ErrorResponse<String> handleConflict(IllegalAccessError ex) {
+        return ErrorResponse.error(Objects.requireNonNullElse(ex.getMessage(), "Resource access denied"));
+    }
+
+    @ExceptionHandler(Exception.class)
+    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+    public ErrorResponse<String> handleException(Exception ex) {
+        return ErrorResponse.error(Objects.requireNonNullElse(ex.getMessage(), "Internal Server Error"));
+    }
 }

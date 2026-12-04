@@ -6,11 +6,11 @@ import org.springframework.http.ResponseEntity;
 
 public class ApiResponse<T> extends ResponseEntity<BaseResponse<T>> {
 
-  public ApiResponse(BaseResponse<T> body, HttpStatus status) {
-    super(body, status);
-  }
+    public ApiResponse(BaseResponse<T> body, HttpStatus status) {
+        super(body, status);
+    }
 
-  public static <T> ApiResponse<T> build(@Nullable T data, HttpStatus status) {
-    return new ApiResponse<>(BaseResponse.success(data), status);
-  }
+    public static <T> ApiResponse<T> build(@Nullable T data, HttpStatus status) {
+        return new ApiResponse<>(BaseResponse.success(data), status);
+    }
 }

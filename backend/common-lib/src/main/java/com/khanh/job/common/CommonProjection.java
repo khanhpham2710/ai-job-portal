@@ -1,13 +1,12 @@
 package com.khanh.job.common;
 
-import java.time.*;
-
 import com.querydsl.core.Tuple;
 import com.querydsl.core.types.Expression;
 import com.querydsl.core.types.MappingProjection;
 import com.querydsl.core.types.Operation;
 import com.querydsl.core.types.Ops;
 import com.querydsl.core.types.Path;
+import java.time.*;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.BeanWrapper;
 import org.springframework.beans.PropertyAccessorFactory;
@@ -51,8 +50,7 @@ public final class CommonProjection<T> extends MappingProjection<T> {
         if (expression instanceof Path<?> path) {
             return path.getMetadata().getName();
         }
-        throw new IllegalArgumentException(
-                "Unknown field, add .as(\"tên\"): " + expression);
+        throw new IllegalArgumentException("Unknown field, add .as(\"tên\"): " + expression);
     }
 
     public static final ZoneId ZONE = ZoneOffset.UTC;
@@ -60,8 +58,7 @@ public final class CommonProjection<T> extends MappingProjection<T> {
     public static final DefaultConversionService SERVICE = new DefaultConversionService();
 
     static {
-        SERVICE.addConverter(
-                Instant.class, LocalDateTime.class, instant -> LocalDateTime.ofInstant(instant, ZONE));
+        SERVICE.addConverter(Instant.class, LocalDateTime.class, instant -> LocalDateTime.ofInstant(instant, ZONE));
         SERVICE.addConverter(
                 LocalDateTime.class, Instant.class, local -> local.atZone(ZONE).toInstant());
         SERVICE.addConverter(String.class, Instant.class, Instant::parse);

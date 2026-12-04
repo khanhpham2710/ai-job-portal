@@ -23,70 +23,70 @@ import org.springframework.stereotype.Service;
 @Service
 public class JwtServiceImpl implements JwtService {
 
-  private final CommonAppProperties.Token access;
-  private final CommonAppProperties.Token refresh;
-  private final SecretKey accessKey;
-  private final SecretKey refreshKey;
+    private final CommonAppProperties.Token access;
+    private final CommonAppProperties.Token refresh;
+    private final SecretKey accessKey;
+    private final SecretKey refreshKey;
 
-  public JwtServiceImpl(UserAppProperties props) {
-    this.access = props.getSecurity().getJwt().getAccess();
-    this.refresh = props.getRefresh().getToken();
-    this.accessKey = Keys.hmacShaKeyFor(Decoders.BASE64.decode(access.getSecret()));
-    this.refreshKey = Keys.hmacShaKeyFor(Decoders.BASE64.decode(refresh.getSecret()));
-  }
-
-  @Override
-  public String generateAccessToken(UUID userId, UserDetails userDetails) {
-    String email = userDetails.getUsername();
-
-    List<String> roles =
-        userDetails.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList();
-
-    return base(userId, access, accessKey)
-        .claim(JwtClaims.EMAIL, email)
-        .claim(JwtClaims.ROLES, roles)
-        .compact();
-  }
-
-  @Override
-  public String generateRefreshToken(UUID userId) {
-    return base(userId, refresh, refreshKey)
-        .claim(JwtClaims.TYPE, JwtClaims.TYPE_REFRESH)
-        .compact();
-  }
-
-  @Override
-  public UUID parseRefreshToken(String token) {
-    try {
-      Claims claims =
-          Jwts.parser()
-              .verifyWith(refreshKey)
-              .requireIssuer(refresh.getIssuer())
-              .build()
-              .parseSignedClaims(token)
-              .getPayload();
-
-      if (!JwtClaims.TYPE_REFRESH.equals(claims.get(JwtClaims.TYPE, String.class))) {
-        throw new BadCredentialsException("Not a refresh token");
-      }
-      String userId = claims.get(JwtClaims.USER_ID, String.class);
-      if (userId == null || userId.isBlank()) {
-        throw new BadCredentialsException("Token has no userId");
-      }
-      return UUID.fromString(userId);
-    } catch (JwtException | IllegalArgumentException ex) {
-      throw new BadCredentialsException("Invalid or expired refresh token", ex);
+    public JwtServiceImpl(UserAppProperties props) {
+        this.access = props.getSecurity().getJwt().getAccess();
+        this.refresh = props.getRefresh().getToken();
+        this.accessKey = Keys.hmacShaKeyFor(Decoders.BASE64.decode(access.getSecret()));
+        this.refreshKey = Keys.hmacShaKeyFor(Decoders.BASE64.decode(refresh.getSecret()));
     }
-  }
 
-  private JwtBuilder base(UUID userId, CommonAppProperties.Token cfg, SecretKey key) {
-    Instant now = Instant.now();
-    return Jwts.builder()
-        .issuer(cfg.getIssuer())
-        .subject(userId.toString())
-        .claim(JwtClaims.USER_ID, userId.toString())
-        .issuedAt(Date.from(now))
-        .expiration(Date.from(now.plus(cfg.getExpiration())))
-        .signWith(key);
-  }
+    @Override
+    public String generateAccessToken(UUID userId, UserDetails userDetails) {
+        String email = userDetails.getUsername();
+
+        List<String> roles = userDetails.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .toList();
+
+        return base(userId, access, accessKey)
+                .claim(JwtClaims.EMAIL, email)
+                .claim(JwtClaims.ROLES, roles)
+                .compact();
+    }
+
+    @Override
+    public String generateRefreshToken(UUID userId) {
+        return base(userId, refresh, refreshKey)
+                .claim(JwtClaims.TYPE, JwtClaims.TYPE_REFRESH)
+                .compact();
+    }
+
+    @Override
+    public UUID parseRefreshToken(String token) {
+        try {
+            Claims claims = Jwts.parser()
+                    .verifyWith(refreshKey)
+                    .requireIssuer(refresh.getIssuer())
+                    .build()
+                    .parseSignedClaims(token)
+                    .getPayload();
+
+            if (!JwtClaims.TYPE_REFRESH.equals(claims.get(JwtClaims.TYPE, String.class))) {
+                throw new BadCredentialsException("Not a refresh token");
+            }
+            String userId = claims.get(JwtClaims.USER_ID, String.class);
+            if (userId == null || userId.isBlank()) {
+                throw new BadCredentialsException("Token has no userId");
+            }
+            return UUID.fromString(userId);
+        } catch (JwtException | IllegalArgumentException ex) {
+            throw new BadCredentialsException("Invalid or expired refresh token", ex);
+        }
+    }
+
+    private JwtBuilder base(UUID userId, CommonAppProperties.Token cfg, SecretKey key) {
+        Instant now = Instant.now();
+        return Jwts.builder()
+                .issuer(cfg.getIssuer())
+                .subject(userId.toString())
+                .claim(JwtClaims.USER_ID, userId.toString())
+                .issuedAt(Date.from(now))
+                .expiration(Date.from(now.plus(cfg.getExpiration())))
+                .signWith(key);
+    }
 }

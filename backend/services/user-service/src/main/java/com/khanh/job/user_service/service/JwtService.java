@@ -5,9 +5,9 @@ import org.springframework.security.core.userdetails.UserDetails;
 
 public interface JwtService {
 
-  String generateAccessToken(UUID userId, UserDetails userDetails);
+    String generateAccessToken(UUID userId, UserDetails userDetails);
 
-  String generateRefreshToken(UUID userId);
+    String generateRefreshToken(UUID userId);
 
-  UUID parseRefreshToken(String token);
+    UUID parseRefreshToken(String token);
 }

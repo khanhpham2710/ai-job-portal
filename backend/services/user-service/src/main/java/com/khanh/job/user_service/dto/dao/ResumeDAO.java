@@ -9,9 +9,9 @@ import lombok.*;
 @AllArgsConstructor
 @Builder
 public class ResumeDAO {
-  private List<ResumeSkill> resumeSkills;
-  private List<Education> educations;
-  private List<Project> projects;
-  private List<Language> languages;
-  private List<WorkExperience> workExperiences;
+    private List<ResumeSkill> resumeSkills;
+    private List<Education> educations;
+    private List<Project> projects;
+    private List<Language> languages;
+    private List<WorkExperience> workExperiences;
 }

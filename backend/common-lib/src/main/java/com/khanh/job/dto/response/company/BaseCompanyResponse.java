@@ -4,13 +4,12 @@ import com.khanh.job.domain.enums.company.CompanySize;
 import com.khanh.job.domain.enums.company.CompanyStatus;
 import com.khanh.job.domain.enums.company.CompanyType;
 import com.khanh.job.domain.enums.company.IndustryType;
+import java.time.LocalDateTime;
+import java.util.UUID;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.jspecify.annotations.Nullable;
-
-import java.time.LocalDateTime;
-import java.util.UUID;
 
 @NoArgsConstructor
 @Getter

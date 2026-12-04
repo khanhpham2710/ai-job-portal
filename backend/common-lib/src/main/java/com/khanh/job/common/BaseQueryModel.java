@@ -2,15 +2,14 @@ package com.khanh.job.common;
 
 import com.khanh.job.domain.FilterOperator;
 import com.khanh.job.domain.SortOrder;
-import lombok.Getter;
-import lombok.Setter;
-import org.jspecify.annotations.NonNull;
-import org.jspecify.annotations.Nullable;
-
 import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import lombok.Getter;
+import lombok.Setter;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 @Setter
 @Getter
@@ -51,15 +50,12 @@ public class BaseQueryModel {
         String[] filters = this.filters.trim().split("\\s+AND\\s+");
 
         Set<String> allCodes = Arrays.stream(FilterOperator.values())
-                .map(FilterOperator::getCode).collect(Collectors.toSet());
+                .map(FilterOperator::getCode)
+                .collect(Collectors.toSet());
 
-        String operators = allCodes.stream()
-                .map(Pattern::quote)
-                .collect(Collectors.joining("|"));
+        String operators = allCodes.stream().map(Pattern::quote).collect(Collectors.joining("|"));
 
-        Pattern pattern = Pattern.compile(
-                "^(\\w+)\\s*(" + operators + ")\\s*'([^']*)'$"
-        );
+        Pattern pattern = Pattern.compile("^(\\w+)\\s*(" + operators + ")\\s*'([^']*)'$");
 
         List<FilterDescription> newFilterDescriptions = new ArrayList<>();
 
@@ -67,7 +63,8 @@ public class BaseQueryModel {
             Matcher matcher = pattern.matcher(filter.trim());
 
             if (matcher.matches() && matcher.group(2) != null && allCodes.contains(matcher.group(2))) {
-                FilterDescription description = new FilterDescription(matcher.group(1), matcher.group(3), FilterOperator.fromCode(matcher.group(2)));
+                FilterDescription description = new FilterDescription(
+                        matcher.group(1), matcher.group(3), FilterOperator.fromCode(matcher.group(2)));
 
                 newFilterDescriptions.add(description);
             }
@@ -77,6 +74,8 @@ public class BaseQueryModel {
     }
 
     public Optional<FilterDescription> getFilterValueByField(@NonNull String field) {
-        return this.filtersDescriptions.stream().filter(f -> f.getField().equals(field)).findFirst();
+        return this.filtersDescriptions.stream()
+                .filter(f -> f.getField().equals(field))
+                .findFirst();
     }
 }

@@ -16,12 +16,11 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class EducationQueryServiceImpl implements EducationQueryService {
-  private final EducationRepository educationRepository;
+    private final EducationRepository educationRepository;
 
-  @Override
-  public List<Education> findByResumeIdOrderByDisplayOrderAsc(UUID resumeId) {
-    return educationRepository.findAllActive(
-        EducationSpecification.byResumeId(resumeId),
-        Sort.by(Sort.Direction.ASC, Language_.DISPLAY_ORDER));
-  }
+    @Override
+    public List<Education> findByResumeIdOrderByDisplayOrderAsc(UUID resumeId) {
+        return educationRepository.findAllActive(
+                EducationSpecification.byResumeId(resumeId), Sort.by(Sort.Direction.ASC, Language_.DISPLAY_ORDER));
+    }
 }

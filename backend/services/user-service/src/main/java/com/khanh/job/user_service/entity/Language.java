@@ -15,20 +15,20 @@ import org.jspecify.annotations.Nullable;
 @AllArgsConstructor
 @Builder
 public class Language extends BaseEntity {
-  public static final String TABLE = "languages";
+    public static final String TABLE = "languages";
 
-  @ManyToOne
-  @JoinColumn(nullable = false)
-  private Resume resume;
+    @ManyToOne
+    @JoinColumn(nullable = false)
+    private Resume resume;
 
-  @Column(nullable = false)
-  private String languageName;
+    @Column(nullable = false)
+    private String languageName;
 
-  @Enumerated(EnumType.STRING)
-  private @Nullable LanguageProficiency proficiency;
+    @Enumerated(EnumType.STRING)
+    private @Nullable LanguageProficiency proficiency;
 
-  @Column(nullable = false)
-  @ColumnDefault("0")
-  @Builder.Default
-  private Integer displayOrder = 0;
+    @Column(nullable = false)
+    @ColumnDefault("0")
+    @Builder.Default
+    private Integer displayOrder = 0;
 }

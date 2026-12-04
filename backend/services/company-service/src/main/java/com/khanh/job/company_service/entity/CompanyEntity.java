@@ -22,51 +22,51 @@ import org.jspecify.annotations.Nullable;
 @Entity
 @Table(name = CompanyEntity.TABLE)
 public class CompanyEntity extends BaseEntity {
-  public static final String TABLE = "companies";
+    public static final String TABLE = "companies";
 
-  @Column(unique = true, nullable = false)
-  private String name;
+    @Column(unique = true, nullable = false)
+    private String name;
 
-  private @Nullable String tagline;
+    private @Nullable String tagline;
 
-  private @Nullable String description;
+    private @Nullable String description;
 
-  private @Nullable String logoUrl;
+    private @Nullable String logoUrl;
 
-  private @Nullable String coverImageUrl;
-  private @Nullable String website;
+    private @Nullable String coverImageUrl;
+    private @Nullable String website;
 
-  private @Nullable String email;
-  private @Nullable String phone;
+    private @Nullable String email;
+    private @Nullable String phone;
 
-  private @Nullable Integer foundedYear;
+    private @Nullable Integer foundedYear;
 
-  @Enumerated(EnumType.STRING)
-  private @Nullable CompanySize companySize;
+    @Enumerated(EnumType.STRING)
+    private @Nullable CompanySize companySize;
 
-  @Enumerated(EnumType.STRING)
-  private @Nullable CompanyType companyType;
+    @Enumerated(EnumType.STRING)
+    private @Nullable CompanyType companyType;
 
-  @Enumerated(EnumType.STRING)
-  private @Nullable IndustryType industryType;
+    @Enumerated(EnumType.STRING)
+    private @Nullable IndustryType industryType;
 
-  @Enumerated(EnumType.STRING)
-  private @Nullable CompanyStatus status;
+    @Enumerated(EnumType.STRING)
+    private @Nullable CompanyStatus status;
 
-  @Builder.Default
-  @ColumnDefault("false")
-  private boolean isVerified = false;
+    @Builder.Default
+    @ColumnDefault("false")
+    private boolean isVerified = false;
 
-  @Column(unique = true)
-  private @Nullable String registrationNumber;
+    @Column(unique = true)
+    private @Nullable String registrationNumber;
 
-  @Column(nullable = false)
-  private UUID ownerId;
+    @Column(nullable = false)
+    private UUID ownerId;
 
-  @ElementCollection(fetch = FetchType.LAZY)
-  @Builder.Default
-  private List<SocialLink> socialLinks = new ArrayList<>();
+    @ElementCollection(fetch = FetchType.LAZY)
+    @Builder.Default
+    private List<SocialLink> socialLinks = new ArrayList<>();
 
-  @Embedded
-  private SearchText searchText;
+    @Embedded
+    private SearchText searchText;
 }

@@ -16,12 +16,12 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class WorkExperienceQueryServiceImpl implements WorkExperienceQueryService {
-  private final WorkExperienceRepository workExperienceRepository;
+    private final WorkExperienceRepository workExperienceRepository;
 
-  @Override
-  public List<WorkExperience> findByResumeIdOrderByDisplayOrderAsc(UUID resumeId) {
-    return workExperienceRepository.findAllActive(
-        WorkSpecification.byResumeId(resumeId).and(WorkSpecification.fetchTechnologies()),
-        Sort.by(Sort.Direction.ASC, WorkExperience_.DISPLAY_ORDER));
-  }
+    @Override
+    public List<WorkExperience> findByResumeIdOrderByDisplayOrderAsc(UUID resumeId) {
+        return workExperienceRepository.findAllActive(
+                WorkSpecification.byResumeId(resumeId).and(WorkSpecification.fetchTechnologies()),
+                Sort.by(Sort.Direction.ASC, WorkExperience_.DISPLAY_ORDER));
+    }
 }

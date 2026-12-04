@@ -13,14 +13,14 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @Builder
 public class ProjectResponse {
-  private UUID id;
-  private String title;
-  private String description;
-  private List<String> technologies;
-  private String projectUrl;
-  private String sourceCodeUrl;
-  private LocalDate startDate;
-  private LocalDate endDate;
-  private Boolean isOngoing;
-  private Integer displayOrder;
+    private UUID id;
+    private String title;
+    private String description;
+    private List<String> technologies;
+    private String projectUrl;
+    private String sourceCodeUrl;
+    private LocalDate startDate;
+    private LocalDate endDate;
+    private Boolean isOngoing;
+    private Integer displayOrder;
 }

@@ -17,36 +17,38 @@ import org.jspecify.annotations.Nullable;
 @Builder
 @Table(name = WorkExperience.TABLE)
 public class WorkExperience extends BaseEntity {
-  public static final String TABLE = "work_experiences";
+    public static final String TABLE = "work_experiences";
 
-  @ManyToOne
-  @JoinColumn(nullable = false)
-  private Resume resume;
+    @ManyToOne
+    @JoinColumn(nullable = false)
+    private Resume resume;
 
-  @Column(nullable = false)
-  private String companyName;
+    @Column(nullable = false)
+    private String companyName;
 
-  private @Nullable String companyLogoUrl;
+    private @Nullable String companyLogoUrl;
 
-  @Column(nullable = false)
-  private String jobTitle;
+    @Column(nullable = false)
+    private String jobTitle;
 
-  @Enumerated(EnumType.STRING)
-  private @Nullable JobType employmentType;
+    @Enumerated(EnumType.STRING)
+    private @Nullable JobType employmentType;
 
-  private @Nullable String location;
+    private @Nullable String location;
 
-  @Column(nullable = false)
-  @Builder.Default
-  private Boolean isCurrentJob = false;
+    @Column(nullable = false)
+    @Builder.Default
+    private Boolean isCurrentJob = false;
 
-  private @Nullable String description;
+    private @Nullable String description;
 
-  @ElementCollection(fetch = FetchType.LAZY)
-  @Builder.Default
-  private List<String> technologies = new ArrayList<>();
+    @ElementCollection(fetch = FetchType.LAZY)
+    @Builder.Default
+    private List<String> technologies = new ArrayList<>();
 
-  @Embedded private RangeInfo rangeInfo;
+    @Embedded
+    private RangeInfo rangeInfo;
 
-  @Embedded private DisplayOrder displayOrder;
+    @Embedded
+    private DisplayOrder displayOrder;
 }

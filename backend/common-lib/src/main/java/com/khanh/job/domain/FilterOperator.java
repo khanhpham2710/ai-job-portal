@@ -1,9 +1,8 @@
 package com.khanh.job.domain;
 
+import java.util.Arrays;
 import lombok.Getter;
 import org.jspecify.annotations.NonNull;
-
-import java.util.Arrays;
 
 @Getter
 public enum FilterOperator {
@@ -17,8 +16,7 @@ public enum FilterOperator {
     IN("@"),
     ;
 
-    @NonNull
-    private final String code;
+    @NonNull private final String code;
 
     FilterOperator(@NonNull String code) {
         this.code = code;
@@ -28,7 +26,6 @@ public enum FilterOperator {
         return Arrays.stream(values())
                 .filter(operator -> operator.getCode().equals(code))
                 .findFirst()
-                .orElseThrow(() ->
-                        new IllegalArgumentException("Unsupported operator: " + code));
+                .orElseThrow(() -> new IllegalArgumentException("Unsupported operator: " + code));
     }
 }

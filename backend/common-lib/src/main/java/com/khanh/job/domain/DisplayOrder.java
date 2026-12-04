@@ -11,7 +11,7 @@ import org.hibernate.annotations.ColumnDefault;
 @NoArgsConstructor
 @AllArgsConstructor
 public class DisplayOrder {
-  @Column(nullable = false)
-  @ColumnDefault("0")
-  private Integer displayOrder = 0;
+    @Column(nullable = false)
+    @ColumnDefault("0")
+    private Integer displayOrder = 0;
 }

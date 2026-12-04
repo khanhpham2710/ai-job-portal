@@ -6,7 +6,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface ResumeQueryService {
-  Optional<Resume> findByCandidateIdAndIsDefault(UUID candidateId, Boolean isDefault);
+    Optional<Resume> findByCandidateIdAndIsDefault(UUID candidateId, Boolean isDefault);
 
-  List<Resume> findByCandidateId(UUID candidateId);
+    List<Resume> findByCandidateId(UUID candidateId);
 }

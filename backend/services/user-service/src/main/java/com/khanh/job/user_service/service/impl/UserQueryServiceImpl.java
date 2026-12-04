@@ -19,29 +19,29 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class UserQueryServiceImpl implements UserQueryService {
-  private final UserRepository userRepository;
+    private final UserRepository userRepository;
 
-  public Optional<UserEntity> findByEmail(String email) {
-    return userRepository.findOneActive(UserSpecification.hasEmail(email));
-  }
-
-  public boolean existsByEmail(String email) {
-    return userRepository.exists(UserSpecification.hasEmail(email));
-  }
-
-  public Optional<UserEntity> findById(UUID id) {
-    return userRepository.findOneActive(id);
-  }
-
-  @Override
-  public @NonNull UserEntity findCurrentUser() throws NotFoundException {
-    AppUserPrincipal currentUser = CurrentUser.getCurrentUser();
-
-    if (currentUser == null) {
-      throw new NotFoundException(ErrorMessage.USER_NOT_FOUND);
+    public Optional<UserEntity> findByEmail(String email) {
+        return userRepository.findOneActive(UserSpecification.hasEmail(email));
     }
 
-    return this.findById(currentUser.userId())
-        .orElseThrow(() -> new NotFoundException(ErrorMessage.USER_NOT_FOUND));
-  }
+    public boolean existsByEmail(String email) {
+        return userRepository.exists(UserSpecification.hasEmail(email));
+    }
+
+    public Optional<UserEntity> findById(UUID id) {
+        return userRepository.findOneActive(id);
+    }
+
+    @Override
+    public @NonNull UserEntity findCurrentUser() throws NotFoundException {
+        AppUserPrincipal currentUser = CurrentUser.getCurrentUser();
+
+        if (currentUser == null) {
+            throw new NotFoundException(ErrorMessage.USER_NOT_FOUND);
+        }
+
+        return this.findById(currentUser.userId())
+                .orElseThrow(() -> new NotFoundException(ErrorMessage.USER_NOT_FOUND));
+    }
 }

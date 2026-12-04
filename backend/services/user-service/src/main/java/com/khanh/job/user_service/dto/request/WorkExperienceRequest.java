@@ -15,16 +15,16 @@ import lombok.NoArgsConstructor;
 @Builder
 public class WorkExperienceRequest {
 
-  private UUID id;
-  private String companyName;
-  private String companyLogoUrl;
-  private String jobTitle;
-  private JobType employmentType;
-  private String location;
-  private LocalDate startDate;
-  private LocalDate endDate;
-  private Boolean isCurrentJob;
-  private String description;
-  private List<String> technologies;
-  private Integer displayOrder;
+    private UUID id;
+    private String companyName;
+    private String companyLogoUrl;
+    private String jobTitle;
+    private JobType employmentType;
+    private String location;
+    private LocalDate startDate;
+    private LocalDate endDate;
+    private Boolean isCurrentJob;
+    private String description;
+    private List<String> technologies;
+    private Integer displayOrder;
 }

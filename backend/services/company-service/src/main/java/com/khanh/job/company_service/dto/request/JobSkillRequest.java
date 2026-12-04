@@ -11,10 +11,7 @@ import lombok.Data;
 @AllArgsConstructor
 public class JobSkillRequest {
 
-    @NotBlank(message = "Skill name is required")
-    @Size(max = 100, message = "Name must not exceed 100 characters")
-    private String name;
+    @NotBlank(message = "Skill name is required") @Size(max = 100, message = "Name must not exceed 100 characters") private String name;
 
-    @NotNull(message = "Skill category is required")
-    private SkillCategory category;
+    @NotNull(message = "Skill category is required") private SkillCategory category;
 }

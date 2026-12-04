@@ -8,8 +8,10 @@ import org.jspecify.annotations.NonNull;
 @AllArgsConstructor
 public class FilterDescription {
     @NonNull private String field;
+
     @NonNull private String value;
+
     @NonNull private FilterOperator operator;
 
-    public final static String SEARCH_ALL_FIELD = "searchAll";
+    public static final String SEARCH_ALL_FIELD = "searchAll";
 }

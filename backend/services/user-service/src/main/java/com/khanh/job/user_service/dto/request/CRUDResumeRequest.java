@@ -12,20 +12,19 @@ import lombok.*;
 @AllArgsConstructor
 @Builder
 public class CRUDResumeRequest {
-  @NotBlank(message = "Resume title is required")
-  private String title;
+    @NotBlank(message = "Resume title is required") private String title;
 
-  private ResumeTemplate template;
+    private ResumeTemplate template;
 
-  private ResumeVisibility visibility;
+    private ResumeVisibility visibility;
 
-  private Boolean isDefault;
+    private Boolean isDefault;
 
-  private String summary;
+    private String summary;
 
-  private List<WorkExperienceRequest> workExperiences;
-  private List<EducationRequest> educations;
-  private List<ResumeSkillRequest> skills;
-  private List<ProjectRequest> projects;
-  private List<LanguageRequest> languages;
+    private List<WorkExperienceRequest> workExperiences;
+    private List<EducationRequest> educations;
+    private List<ResumeSkillRequest> skills;
+    private List<ProjectRequest> projects;
+    private List<LanguageRequest> languages;
 }

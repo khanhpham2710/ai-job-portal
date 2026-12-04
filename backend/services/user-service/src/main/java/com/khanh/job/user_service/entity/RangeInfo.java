@@ -12,7 +12,7 @@ import org.jspecify.annotations.Nullable;
 @AllArgsConstructor
 @Builder
 public class RangeInfo {
-  private @Nullable LocalDate startDate;
+    private @Nullable LocalDate startDate;
 
-  private @Nullable LocalDate endDate;
+    private @Nullable LocalDate endDate;
 }

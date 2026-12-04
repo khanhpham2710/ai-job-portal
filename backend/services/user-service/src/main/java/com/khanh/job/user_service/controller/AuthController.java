@@ -19,21 +19,21 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/auth")
 @RequiredArgsConstructor
 public class AuthController extends BaseController {
-  private final AuthService authService;
+    private final AuthService authService;
 
-  @PostMapping("/signup")
-  public ApiResponse<AuthResponse> signup(@RequestBody @Valid SignupRequest req) throws Exception {
-    return createSuccessResponse(authService.signup(req), HttpStatus.CREATED);
-  }
+    @PostMapping("/signup")
+    public ApiResponse<AuthResponse> signup(@RequestBody @Valid SignupRequest req) throws Exception {
+        return createSuccessResponse(authService.signup(req), HttpStatus.CREATED);
+    }
 
-  @PostMapping("/login")
-  public ApiResponse<LoginResponse> login(@RequestBody @Valid LoginRequest req) throws Exception {
-    return createSuccessResponse(authService.login(req));
-  }
+    @PostMapping("/login")
+    public ApiResponse<LoginResponse> login(@RequestBody @Valid LoginRequest req) throws Exception {
+        return createSuccessResponse(authService.login(req));
+    }
 
-  @PostMapping("/logout")
-  public ApiResponse<Void> logout() {
-    authService.logout();
-    return createSuccessResponse(null);
-  }
+    @PostMapping("/logout")
+    public ApiResponse<Void> logout() {
+        authService.logout();
+        return createSuccessResponse(null);
+    }
 }

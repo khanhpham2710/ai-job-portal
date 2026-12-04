@@ -12,9 +12,9 @@ import lombok.NoArgsConstructor;
 @Data
 @Builder
 public class ResumeSkillRequest {
-  private UUID id;
-  private String skillName;
-  private ProficiencyLevel proficiencyLevel;
-  private Integer yearsOfExperience;
-  private Integer displayOrder;
+    private UUID id;
+    private String skillName;
+    private ProficiencyLevel proficiencyLevel;
+    private Integer yearsOfExperience;
+    private Integer displayOrder;
 }

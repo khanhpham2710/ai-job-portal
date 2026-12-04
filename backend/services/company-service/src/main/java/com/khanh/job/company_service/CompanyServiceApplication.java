@@ -14,7 +14,7 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 @EnableJpaRepositories(repositoryBaseClass = BaseRepositoryImpl.class)
 public class CompanyServiceApplication {
 
-  public static void main(String[] args) {
-    SpringApplication.run(CompanyServiceApplication.class, args);
-  }
+    public static void main(String[] args) {
+        SpringApplication.run(CompanyServiceApplication.class, args);
+    }
 }

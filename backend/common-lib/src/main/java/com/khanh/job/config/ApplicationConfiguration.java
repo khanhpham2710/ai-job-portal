@@ -21,46 +21,45 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 @AutoConfiguration
 public class ApplicationConfiguration implements WebMvcConfigurer {
-  @Override
-  public void addArgumentResolvers(List<HandlerMethodArgumentResolver> resolvers) {
-    resolvers.add(new QueryModelResolver());
-  }
+    @Override
+    public void addArgumentResolvers(List<HandlerMethodArgumentResolver> resolvers) {
+        resolvers.add(new QueryModelResolver());
+    }
 
-  @Bean
-  @ConditionalOnMissingBean(CommonAppProperties.class)
-  CommonAppProperties commonAppProperties() {
-    return new CommonAppProperties();
-  }
+    @Bean
+    @ConditionalOnMissingBean(CommonAppProperties.class)
+    CommonAppProperties commonAppProperties() {
+        return new CommonAppProperties();
+    }
 
-  @Bean
-  @ConditionalOnMissingBean(JwtAuthenticationFilter.class)
-  JwtAuthenticator jwtAuthenticator(CommonAppProperties props) {
-    return new JwtAuthenticator(props.getSecurity().getJwt());
-  }
+    @Bean
+    @ConditionalOnMissingBean(JwtAuthenticationFilter.class)
+    JwtAuthenticator jwtAuthenticator(CommonAppProperties props) {
+        return new JwtAuthenticator(props.getSecurity().getJwt());
+    }
 
-  @Bean
-  @ConditionalOnMissingBean(SecurityFilterChain.class)
-  SecurityFilterChain securityFilterChain(
-      HttpSecurity http, JwtAuthenticator jwtAuthenticator, CommonAppProperties props)
-      throws Exception {
-    String[] publicPaths = props.getSecurity().getJwt().getPublicPaths().toArray(String[]::new);
+    @Bean
+    @ConditionalOnMissingBean(SecurityFilterChain.class)
+    SecurityFilterChain securityFilterChain(
+            HttpSecurity http, JwtAuthenticator jwtAuthenticator, CommonAppProperties props) throws Exception {
+        String[] publicPaths = props.getSecurity().getJwt().getPublicPaths().toArray(String[]::new);
 
-    http.csrf(AbstractHttpConfigurer::disable)
-        .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-        .authorizeHttpRequests(
-            auth -> auth.requestMatchers(publicPaths).permitAll().anyRequest().authenticated())
-        .exceptionHandling(
-            e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
-        .addFilterBefore(
-            new JwtAuthenticationFilter(jwtAuthenticator),
-            UsernamePasswordAuthenticationFilter.class);
+        http.csrf(AbstractHttpConfigurer::disable)
+                .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(auth -> auth.requestMatchers(publicPaths)
+                        .permitAll()
+                        .anyRequest()
+                        .authenticated())
+                .exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
+                .addFilterBefore(
+                        new JwtAuthenticationFilter(jwtAuthenticator), UsernamePasswordAuthenticationFilter.class);
 
-    return http.build();
-  }
+        return http.build();
+    }
 
-  @Bean
-  @ConditionalOnMissingBean(GlobalExceptionHandler.class)
-  GlobalExceptionHandler globalExceptionHandler() {
-    return new GlobalExceptionHandler();
-  }
+    @Bean
+    @ConditionalOnMissingBean(GlobalExceptionHandler.class)
+    GlobalExceptionHandler globalExceptionHandler() {
+        return new GlobalExceptionHandler();
+    }
 }

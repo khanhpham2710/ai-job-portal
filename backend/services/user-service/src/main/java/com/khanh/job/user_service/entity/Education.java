@@ -15,32 +15,34 @@ import org.jspecify.annotations.Nullable;
 @Builder
 @Table(name = Education.TABLE)
 public class Education extends BaseEntity {
-  public static final String TABLE = "educations";
+    public static final String TABLE = "educations";
 
-  @ManyToOne
-  @JoinColumn(nullable = false)
-  private Resume resume;
+    @ManyToOne
+    @JoinColumn(nullable = false)
+    private Resume resume;
 
-  @Column(nullable = false, length = 200)
-  private String institutionName;
+    @Column(nullable = false, length = 200)
+    private String institutionName;
 
-  @Column(nullable = false, length = 150)
-  private String degree;
+    @Column(nullable = false, length = 150)
+    private String degree;
 
-  @Column(length = 150)
-  private @Nullable String fieldOfStudy;
+    @Column(length = 150)
+    private @Nullable String fieldOfStudy;
 
-  @Column(length = 50)
-  private @Nullable String grade;
+    @Column(length = 50)
+    private @Nullable String grade;
 
-  @Column(nullable = false)
-  @Builder.Default
-  @ColumnDefault("false")
-  private Boolean isCurrentlyStudying = false;
+    @Column(nullable = false)
+    @Builder.Default
+    @ColumnDefault("false")
+    private Boolean isCurrentlyStudying = false;
 
-  private @Nullable String description;
+    private @Nullable String description;
 
-  @Embedded private RangeInfo rangeInfo;
+    @Embedded
+    private RangeInfo rangeInfo;
 
-  @Embedded private DisplayOrder displayOrder;
+    @Embedded
+    private DisplayOrder displayOrder;
 }

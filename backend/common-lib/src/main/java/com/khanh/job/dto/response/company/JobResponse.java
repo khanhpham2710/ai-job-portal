@@ -6,13 +6,10 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.jspecify.annotations.Nullable;
 
-import java.util.HashSet;
-import java.util.Set;
-
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class JobResponse extends BaseJobResponse{
+public class JobResponse extends BaseJobResponse {
     private @Nullable CompanyResponse company;
 }

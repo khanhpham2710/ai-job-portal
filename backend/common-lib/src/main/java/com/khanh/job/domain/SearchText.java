@@ -18,10 +18,6 @@ import org.jspecify.annotations.Nullable;
 @Embeddable
 public class SearchText implements Serializable {
 
-    @Column(
-            name = "search_text",
-            columnDefinition = "text",
-            insertable = false,
-            updatable = false)
+    @Column(name = "search_text", columnDefinition = "text", insertable = false, updatable = false)
     private @Nullable String value;
 }

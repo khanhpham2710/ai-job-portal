@@ -9,7 +9,7 @@ import lombok.Setter;
 @Setter
 @Builder
 public class CheckDeletedListDAO<T> {
-  private List<T> newItems;
-  private List<T> updateItems;
-  private List<T> deletedItems;
+    private List<T> newItems;
+    private List<T> updateItems;
+    private List<T> deletedItems;
 }

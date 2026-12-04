@@ -11,8 +11,8 @@ import lombok.*;
 @Builder
 public class LanguageResponse {
 
-  private UUID id;
-  private String languageName;
-  private LanguageProficiency proficiency;
-  private Integer displayOrder;
+    private UUID id;
+    private String languageName;
+    private LanguageProficiency proficiency;
+    private Integer displayOrder;
 }

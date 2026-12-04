@@ -12,20 +12,20 @@ import org.jspecify.annotations.Nullable;
 @Builder
 public class PersonalInfo {
 
-  private @Nullable String firstName;
-  private @Nullable String lastName;
+    private @Nullable String firstName;
+    private @Nullable String lastName;
 
-  private @Nullable String headline;
+    private @Nullable String headline;
 
-  private @Nullable String email;
-  private @Nullable String phone;
-  private @Nullable String city;
-  private @Nullable String country;
+    private @Nullable String email;
+    private @Nullable String phone;
+    private @Nullable String city;
+    private @Nullable String country;
 
-  private @Nullable String profileImage;
+    private @Nullable String profileImage;
 
-  private @Nullable String linkedinUrl;
-  private @Nullable String githubUrl;
-  private @Nullable String portfolioUrl;
-  private @Nullable String websiteUrl;
+    private @Nullable String linkedinUrl;
+    private @Nullable String githubUrl;
+    private @Nullable String portfolioUrl;
+    private @Nullable String websiteUrl;
 }

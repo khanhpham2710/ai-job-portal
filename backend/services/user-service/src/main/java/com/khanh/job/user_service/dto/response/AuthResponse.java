@@ -6,5 +6,5 @@ import lombok.Getter;
 @Builder
 @Getter
 public class AuthResponse {
-  private final UserResponse user;
+    private final UserResponse user;
 }

@@ -14,16 +14,15 @@ import org.mapstruct.Mapper;
 
 @Mapper(config = GlobalMapperConfig.class)
 public interface CompanyMapper {
-  BaseCompanyResponse toBaseResponse(@NonNull CompanyEntity company);
+    BaseCompanyResponse toBaseResponse(@NonNull CompanyEntity company);
 
-  CompanyResponse toResponse(
-      @NonNull CompanyEntity company, @Nullable List<SocialLinkResponse> socialLinks);
+    CompanyResponse toResponse(@NonNull CompanyEntity company, @Nullable List<SocialLinkResponse> socialLinks);
 
-  SocialLinkResponse toResponse(@NonNull SocialLink socialLink);
+    SocialLinkResponse toResponse(@NonNull SocialLink socialLink);
 
-  SocialLink toEntity(@NonNull SocialLinkRequest request);
+    SocialLink toEntity(@NonNull SocialLinkRequest request);
 
-  List<SocialLinkResponse> toResponses(@NonNull List<SocialLink> socialLinks);
+    List<SocialLinkResponse> toResponses(@NonNull List<SocialLink> socialLinks);
 
-  List<SocialLink> toEntities(@NonNull List<SocialLinkRequest> socialLinks);
+    List<SocialLink> toEntities(@NonNull List<SocialLinkRequest> socialLinks);
 }

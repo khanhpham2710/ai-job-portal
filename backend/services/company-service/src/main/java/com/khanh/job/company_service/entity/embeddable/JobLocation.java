@@ -18,4 +18,3 @@ public class JobLocation {
     private @Nullable String state;
     private @Nullable String zipCode;
 }
-

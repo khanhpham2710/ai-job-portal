@@ -5,5 +5,5 @@ import java.util.List;
 import java.util.UUID;
 
 public interface LanguageQueryService {
-  List<Language> findByResumeIdOrderByDisplayOrderAsc(UUID resumeId);
+    List<Language> findByResumeIdOrderByDisplayOrderAsc(UUID resumeId);
 }

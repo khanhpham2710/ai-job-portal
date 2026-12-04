@@ -15,29 +15,27 @@ import org.springframework.stereotype.Service;
 @Service
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
-  private final UserRepository userRepository;
-  private final UserMapper userMapper;
-  private final UserQueryService userQueryService;
+    private final UserRepository userRepository;
+    private final UserMapper userMapper;
+    private final UserQueryService userQueryService;
 
-  @Override
-  public UserResponse getUser() {
-    UserEntity userEntity = userQueryService.findCurrentUser();
+    @Override
+    public UserResponse getUser() {
+        UserEntity userEntity = userQueryService.findCurrentUser();
 
-    return userMapper.toResponse(userEntity);
-  }
+        return userMapper.toResponse(userEntity);
+    }
 
-  @Override
-  public void deleteUser(UUID userId) {
-    UserEntity userEntity =
-        userQueryService
-            .findById(userId)
-            .orElseThrow(() -> new NotFoundException(ErrorMessage.USER_NOT_FOUND));
+    @Override
+    public void deleteUser(UUID userId) {
+        UserEntity userEntity =
+                userQueryService.findById(userId).orElseThrow(() -> new NotFoundException(ErrorMessage.USER_NOT_FOUND));
 
-    userRepository.softDelete(userEntity);
-  }
+        userRepository.softDelete(userEntity);
+    }
 
-  @Override
-  public void restoreUser(UUID userId) {
-    userRepository.restoreById(userId);
-  }
+    @Override
+    public void restoreUser(UUID userId) {
+        userRepository.restoreById(userId);
+    }
 }

@@ -18,29 +18,29 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 @EnableJpaAuditing(auditorAwareRef = "auditorAware")
 public class AuditingConfiguration {
 
-  @Bean(name = "auditorAware")
-  @ConditionalOnMissingBean(name = "auditorAware")
-  public AuditorAware<String> auditorAware() {
-    return () -> {
-      var authentication = SecurityContextHolder.getContext().getAuthentication();
+    @Bean(name = "auditorAware")
+    @ConditionalOnMissingBean(name = "auditorAware")
+    public AuditorAware<String> auditorAware() {
+        return () -> {
+            var authentication = SecurityContextHolder.getContext().getAuthentication();
 
-      if (authentication != null
-          && authentication.isAuthenticated()
-          && authentication.getPrincipal() instanceof AppUserPrincipal principal) {
-        return Optional.of(principal.getName());
-      }
+            if (authentication != null
+                    && authentication.isAuthenticated()
+                    && authentication.getPrincipal() instanceof AppUserPrincipal principal) {
+                return Optional.of(principal.getName());
+            }
 
-      var requestAttributes = RequestContextHolder.getRequestAttributes();
+            var requestAttributes = RequestContextHolder.getRequestAttributes();
 
-      if (requestAttributes instanceof ServletRequestAttributes attributes) {
-        Object userId = attributes.getRequest().getAttribute("userId");
+            if (requestAttributes instanceof ServletRequestAttributes attributes) {
+                Object userId = attributes.getRequest().getAttribute("userId");
 
-        if (userId instanceof String id) {
-          return Optional.of(id);
-        }
-      }
+                if (userId instanceof String id) {
+                    return Optional.of(id);
+                }
+            }
 
-      return Optional.of("system");
-    };
-  }
+            return Optional.of("system");
+        };
+    }
 }

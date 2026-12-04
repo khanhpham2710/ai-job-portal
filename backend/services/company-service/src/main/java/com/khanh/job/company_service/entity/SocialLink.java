@@ -12,6 +12,6 @@ import lombok.*;
 @Builder
 public class SocialLink {
 
-  private SocialPlatform platform;
-  private String url;
+    private SocialPlatform platform;
+    private String url;
 }

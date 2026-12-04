@@ -15,15 +15,15 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class ResumeQueryServiceImpl implements ResumeQueryService {
-  private final ResumeRepository resumeRepository;
+    private final ResumeRepository resumeRepository;
 
-  @Override
-  public Optional<Resume> findByCandidateIdAndIsDefault(UUID candidateId, Boolean isDefault) {
-    return resumeRepository.findOneActive(ResumeSpecification.byDefault(isDefault));
-  }
+    @Override
+    public Optional<Resume> findByCandidateIdAndIsDefault(UUID candidateId, Boolean isDefault) {
+        return resumeRepository.findOneActive(ResumeSpecification.byDefault(isDefault));
+    }
 
-  @Override
-  public List<Resume> findByCandidateId(UUID candidateId) {
-    return resumeRepository.findAllActive(ResumeSpecification.byCandidateId(candidateId));
-  }
+    @Override
+    public List<Resume> findByCandidateId(UUID candidateId) {
+        return resumeRepository.findAllActive(ResumeSpecification.byCandidateId(candidateId));
+    }
 }

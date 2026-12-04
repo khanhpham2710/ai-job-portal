@@ -4,10 +4,8 @@ import com.khanh.job.company_service.entity.JobEntity;
 import com.khanh.job.config.GlobalMapperConfig;
 import com.khanh.job.dto.response.company.BaseJobResponse;
 import com.khanh.job.dto.response.company.JobResponse;
-import org.mapstruct.AfterMapping;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
-import org.mapstruct.MappingTarget;
 
 @Mapper(config = GlobalMapperConfig.class)
 public interface JobMapper {

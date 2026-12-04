@@ -7,7 +7,7 @@ import java.util.UUID;
 import org.springframework.data.jpa.domain.Specification;
 
 public class LanguageSpecification {
-  public static Specification<Language> byResumeId(UUID resumeId) {
-    return (root, query, cb) -> cb.equal(root.get(Language_.RESUME).get(Resume_.ID), resumeId);
-  }
+    public static Specification<Language> byResumeId(UUID resumeId) {
+        return (root, query, cb) -> cb.equal(root.get(Language_.RESUME).get(Resume_.ID), resumeId);
+    }
 }

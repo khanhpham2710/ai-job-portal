@@ -17,25 +17,24 @@ import org.springframework.stereotype.Service;
 @Service
 public class CustomUserDetailsService implements UserDetailsService {
 
-  private final UserQueryService userQueryService;
+    private final UserQueryService userQueryService;
 
-  @Override
-  public @NonNull UserDetails loadUserByUsername(@NonNull String username)
-      throws UsernameNotFoundException {
+    @Override
+    public @NonNull UserDetails loadUserByUsername(@NonNull String username) throws UsernameNotFoundException {
 
-    Optional<UserEntity> user = userQueryService.findByEmail(username);
+        Optional<UserEntity> user = userQueryService.findByEmail(username);
 
-    if (user.isEmpty()) {
-      throw new UsernameNotFoundException("user not found " + username);
+        if (user.isEmpty()) {
+            throw new UsernameNotFoundException("user not found " + username);
+        }
+
+        UserEntity userEntity = user.get();
+
+        return userEntity.toUserDetail();
     }
 
-    UserEntity userEntity = user.get();
-
-    return userEntity.toUserDetail();
-  }
-
-  @Bean
-  public PasswordEncoder passwordEncoder() {
-    return new BCryptPasswordEncoder();
-  }
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
 }

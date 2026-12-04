@@ -14,66 +14,65 @@ import org.springframework.data.repository.NoRepositoryBean;
 import org.springframework.data.repository.Repository;
 
 @NoRepositoryBean
-public interface BaseRepository<T extends BaseEntity>
-    extends Repository<T, UUID>, JpaSpecificationExecutor<T> {
-  List<T> findAllActive();
+public interface BaseRepository<T extends BaseEntity> extends Repository<T, UUID>, JpaSpecificationExecutor<T> {
+    List<T> findAllActive();
 
-  List<T> findAllActive(Sort sort);
+    List<T> findAllActive(Sort sort);
 
-  Page<T> findAllActive(Pageable pageable);
+    Page<T> findAllActive(Pageable pageable);
 
-  List<T> findAllActive(Specification<T> spec);
+    List<T> findAllActive(Specification<T> spec);
 
-  List<T> findAllActive(Specification<T> spec, Sort sort);
+    List<T> findAllActive(Specification<T> spec, Sort sort);
 
-  Page<T> findAllActive(Specification<T> spec, Pageable pageable);
+    Page<T> findAllActive(Specification<T> spec, Pageable pageable);
 
-  List<T> findAllActiveById(Iterable<UUID> ids);
+    List<T> findAllActiveById(Iterable<UUID> ids);
 
-  Optional<T> findOneActive(UUID id);
+    Optional<T> findOneActive(UUID id);
 
-  Optional<T> findOneActive(Specification<T> spec);
+    Optional<T> findOneActive(Specification<T> spec);
 
-  boolean existsActive(UUID id);
+    boolean existsActive(UUID id);
 
-  List<T> findAllDeleted();
+    List<T> findAllDeleted();
 
-  List<T> findAllDeleted(Sort sort);
+    List<T> findAllDeleted(Sort sort);
 
-  Page<T> findAllDeleted(Pageable pageable);
+    Page<T> findAllDeleted(Pageable pageable);
 
-  List<T> findAllDeletedById(Iterable<UUID> ids);
+    List<T> findAllDeletedById(Iterable<UUID> ids);
 
-  Optional<T> findDeletedById(UUID id);
+    Optional<T> findDeletedById(UUID id);
 
-  long countDeleted();
+    long countDeleted();
 
-  boolean existsDeletedById(UUID id);
+    boolean existsDeletedById(UUID id);
 
-  void softDelete(UUID id);
+    void softDelete(UUID id);
 
-  void softDelete(T entity);
+    void softDelete(T entity);
 
-  int softDeleteAll(Iterable<T> entities);
+    int softDeleteAll(Iterable<T> entities);
 
-  int softDeleteAllById(Iterable<UUID> ids);
+    int softDeleteAllById(Iterable<UUID> ids);
 
-  void scheduleSoftDeleteById(UUID id, Instant at);
+    void scheduleSoftDeleteById(UUID id, Instant at);
 
-  void hardDelete(T entity);
+    void hardDelete(T entity);
 
-  void hardDeleteById(UUID id);
+    void hardDeleteById(UUID id);
 
-  void restoreById(UUID id);
+    void restoreById(UUID id);
 
-  /** Trả về số bản ghi thực sự được khôi phục. Cũng huỷ luôn lịch xóa hẹn giờ. */
-  int restoreAllById(Iterable<UUID> ids);
+    /** Trả về số bản ghi thực sự được khôi phục. Cũng huỷ luôn lịch xóa hẹn giờ. */
+    int restoreAllById(Iterable<UUID> ids);
 
-  T add(T entity);
+    T add(T entity);
 
-  List<T> addAll(Iterable<T> entities);
+    List<T> addAll(Iterable<T> entities);
 
-  T update(T entity);
+    T update(T entity);
 
-  List<T> updateAll(Iterable<T> entities);
+    List<T> updateAll(Iterable<T> entities);
 }

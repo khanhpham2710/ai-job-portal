@@ -8,17 +8,17 @@ import java.util.List;
 import java.util.UUID;
 
 public interface ResumeService {
-  BaseResumeResponse createResume(CRUDResumeRequest req);
+    BaseResumeResponse createResume(CRUDResumeRequest req);
 
-  BaseResumeResponse updateResume(UUID resumeId, CRUDResumeRequest req);
+    BaseResumeResponse updateResume(UUID resumeId, CRUDResumeRequest req);
 
-  ResumeResponse getResumeById(UUID resumeId);
+    ResumeResponse getResumeById(UUID resumeId);
 
-  List<BaseResumeResponse> getMyResumes();
+    List<BaseResumeResponse> getMyResumes();
 
-  BaseResumeResponse updatePersonalInfo(UUID resumeId, PersonalInfoRequest req);
+    BaseResumeResponse updatePersonalInfo(UUID resumeId, PersonalInfoRequest req);
 
-  BaseResumeResponse setDefaultResume(UUID resumeId);
+    BaseResumeResponse setDefaultResume(UUID resumeId);
 
-  void deleteResume(UUID resumeId);
+    void deleteResume(UUID resumeId);
 }

@@ -8,12 +8,11 @@ import com.khanh.job.domain.enums.company.JobStatus;
 import com.khanh.job.domain.enums.company.WorkMode;
 import com.khanh.job.domain.enums.user.JobType;
 import jakarta.persistence.*;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import lombok.*;
 import org.hibernate.annotations.ColumnDefault;
 import org.jspecify.annotations.Nullable;
-
-import java.time.LocalDate;
-import java.time.LocalDateTime;
 
 @Getter
 @Setter
@@ -89,9 +88,7 @@ public class JobEntity extends BaseEntity {
                 && publishedAt != null
                 && !publishedAt.isAfter(now)
                 && closedAt == null
-                && (applicationDeadline == null
-                || !applicationDeadline.isBefore(today))
-                && (expiresAt == null
-                || !expiresAt.isBefore(today));
+                && (applicationDeadline == null || !applicationDeadline.isBefore(today))
+                && (expiresAt == null || !expiresAt.isBefore(today));
     }
 }

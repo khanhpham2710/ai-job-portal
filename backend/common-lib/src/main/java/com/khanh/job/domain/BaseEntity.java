@@ -22,41 +22,42 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 @EntityListeners(AuditingEntityListener.class)
 public abstract class BaseEntity implements Serializable {
 
-  @Id private UUID id;
+    @Id
+    private UUID id;
 
-  @PrePersist
-  protected void prePersist() {
-    if (id == null) {
-      id = UUIDGenerator.generateUUID();
+    @PrePersist
+    protected void prePersist() {
+        if (id == null) {
+            id = UUIDGenerator.generateUUID();
+        }
     }
-  }
 
-  @CreatedDate
-  @JdbcTypeCode(SqlTypes.TIMESTAMP_UTC)
-  @Column(name = "created_at", nullable = false, updatable = false)
-  private Instant createdAt;
+    @CreatedDate
+    @JdbcTypeCode(SqlTypes.TIMESTAMP_UTC)
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private Instant createdAt;
 
-  @LastModifiedDate
-  @JdbcTypeCode(SqlTypes.TIMESTAMP_UTC)
-  @Column(name = "updated_at", nullable = false)
-  private Instant updatedAt;
+    @LastModifiedDate
+    @JdbcTypeCode(SqlTypes.TIMESTAMP_UTC)
+    @Column(name = "updated_at", nullable = false)
+    private Instant updatedAt;
 
-  @CreatedBy
-  @Column(name = "created_by", nullable = false, updatable = false)
-  private String createdBy;
+    @CreatedBy
+    @Column(name = "created_by", nullable = false, updatable = false)
+    private String createdBy;
 
-  @LastModifiedBy
-  @Column(name = "updated_by", nullable = false)
-  private String updatedBy;
+    @LastModifiedBy
+    @Column(name = "updated_by", nullable = false)
+    private String updatedBy;
 
-  @Column(name = "deleted_at")
-  private @Nullable Instant deletedAt;
+    @Column(name = "deleted_at")
+    private @Nullable Instant deletedAt;
 
-  public void setDeleted(boolean deleted) {
-    if (deleted) {
-      this.deletedAt = Instant.now();
-    } else {
-      this.deletedAt = null;
+    public void setDeleted(boolean deleted) {
+        if (deleted) {
+            this.deletedAt = Instant.now();
+        } else {
+            this.deletedAt = null;
+        }
     }
-  }
 }

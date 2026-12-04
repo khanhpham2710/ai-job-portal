@@ -13,13 +13,11 @@ import com.querydsl.core.types.dsl.Expressions;
 import com.querydsl.core.types.dsl.PathBuilder;
 import com.querydsl.core.types.dsl.StringExpression;
 import com.querydsl.jpa.impl.JPAQuery;
-
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
-
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.springframework.core.convert.ConversionException;
@@ -53,8 +51,7 @@ import org.springframework.util.ClassUtils;
 public final class QueryModelUtils {
     private QueryModelUtils() {}
 
-    private static final Map<Class<?>, Map<String, Class<?>>> FIELD_TYPES =
-            new ConcurrentHashMap<>();
+    private static final Map<Class<?>, Map<String, Class<?>>> FIELD_TYPES = new ConcurrentHashMap<>();
 
     /** Escape char dùng cho LIKE. */
     private static final char LIKE_ESCAPE = '!';
@@ -76,19 +73,16 @@ public final class QueryModelUtils {
      * Entity: build danh sách predicate từ filter của queryModel. Caller tự gắn vào query: {@code
      * query.where(predicates.toArray(new Predicate[0]))}.
      *
-     * @param searchColumns các cột search_text (đã lưu chữ thường) dùng cho filter {@code
-     *     searchAll}. Truyền cột của mọi bảng đang join muốn tìm. Nếu không truyền mà client gửi
-     *     searchAll thì ném IllegalArgumentException.
+     * @param searchColumns các cột search_text (đã lưu chữ thường) dùng cho filter {@code searchAll}.
+     *     Truyền cột của mọi bảng đang join muốn tìm. Nếu không truyền mà client gửi searchAll thì
+     *     ném IllegalArgumentException.
      */
     public static List<Predicate> applyFilters(
             @NonNull BaseQueryModel queryModel,
             @NonNull EntityPathBase<?> entityPath,
             StringExpression... searchColumns) {
         return buildPredicates(
-                queryModel,
-                field -> entityField(entityPath, field),
-                Arrays.asList(searchColumns),
-                List.of());
+                queryModel, field -> entityField(entityPath, field), Arrays.asList(searchColumns), List.of());
     }
 
     /**
@@ -114,8 +108,7 @@ public final class QueryModelUtils {
      *
      * @param countExpr ví dụ: company.id.countDistinct() khi có join collection / distinct
      */
-    public static @Nullable Long count(
-            @NonNull JPAQuery<?> baseQuery, @NonNull Expression<Long> countExpr) {
+    public static @Nullable Long count(@NonNull JPAQuery<?> baseQuery, @NonNull Expression<Long> countExpr) {
         return baseQuery.clone().select(countExpr).fetchOne();
     }
 
@@ -123,9 +116,7 @@ public final class QueryModelUtils {
 
     /** Sort Entity: thêm orderBy vào query (query bị thay đổi). */
     public static void applySorting(
-            @NonNull JPAQuery<?> query,
-            @NonNull BaseQueryModel queryModel,
-            @NonNull EntityPathBase<?> entityPath) {
+            @NonNull JPAQuery<?> query, @NonNull BaseQueryModel queryModel, @NonNull EntityPathBase<?> entityPath) {
         String sortField = queryModel.getSort();
         if (sortField == null || sortField.isBlank()) {
             return;
@@ -137,16 +128,12 @@ public final class QueryModelUtils {
 
         PathBuilder<?> path = new PathBuilder<>(entityPath.getType(), entityPath.getMetadata());
 
-        query.orderBy(
-                new OrderSpecifier<>(
-                        toOrder(queryModel), path.getComparable(sortField, Comparable.class)));
+        query.orderBy(new OrderSpecifier<>(toOrder(queryModel), path.getComparable(sortField, Comparable.class)));
     }
 
     /** Sort Projection: thêm orderBy vào query (query bị thay đổi). */
     public static void applySorting(
-            @NonNull JPAQuery<?> query,
-            @NonNull BaseQueryModel queryModel,
-            @NonNull FactoryExpression<?> projection) {
+            @NonNull JPAQuery<?> query, @NonNull BaseQueryModel queryModel, @NonNull FactoryExpression<?> projection) {
         String sortField = queryModel.getSort();
         if (sortField == null || sortField.isBlank()) {
             return;
@@ -164,8 +151,7 @@ public final class QueryModelUtils {
     // ---------- Pagination ----------
 
     /** Áp offset + pageSize vào query (query bị thay đổi). Gọi sau applySorting. */
-    public static void applyPagination(
-            @NonNull JPAQuery<?> query, @NonNull BaseQueryModel queryModel) {
+    public static void applyPagination(@NonNull JPAQuery<?> query, @NonNull BaseQueryModel queryModel) {
         query.offset(queryModel.getOffset()).limit(queryModel.getPageSize());
     }
 
@@ -210,10 +196,9 @@ public final class QueryModelUtils {
         FilterOperator operator = filter.getOperator();
 
         return switch (operator) {
-            case EQUAL -> Expressions.booleanOperation(
-                    Ops.EQ, expression, constant(filter, filter.getValue(), type));
-            case NOT_EQUAL -> Expressions.booleanOperation(
-                    Ops.NE, expression, constant(filter, filter.getValue(), type));
+            case EQUAL -> Expressions.booleanOperation(Ops.EQ, expression, constant(filter, filter.getValue(), type));
+            case NOT_EQUAL ->
+                Expressions.booleanOperation(Ops.NE, expression, constant(filter, filter.getValue(), type));
             case MORE -> compare(Ops.GT, filter, expression, type);
             case MORE_OR_EQUAL -> compare(Ops.GOE, filter, expression, type);
             case LESS -> compare(Ops.LT, filter, expression, type);
@@ -222,21 +207,18 @@ public final class QueryModelUtils {
                 // LIKE chạy trên mọi kiểu cơ bản: kiểu không phải String được ép về string.
                 // UUID, collection, quan hệ entity không được hỗ trợ.
                 if (!isSearchableType(type)) {
-                    throw new IllegalArgumentException(
-                            "Operator '%s' is not supported for field '%s'"
-                                    .formatted(operator.getCode(), filter.getField()));
+                    throw new IllegalArgumentException("Operator '%s' is not supported for field '%s'"
+                            .formatted(operator.getCode(), filter.getField()));
                 }
                 yield Expressions.asString(asString(expression))
-                        .likeIgnoreCase(
-                                "%" + escapeLike(filter.getValue()) + "%", LIKE_ESCAPE);
+                        .likeIgnoreCase("%" + escapeLike(filter.getValue()) + "%", LIKE_ESCAPE);
             }
             case IN -> {
-                List<Object> values =
-                        Arrays.stream(filter.getValue().split(","))
-                                .map(String::trim)
-                                .filter(v -> !v.isEmpty())
-                                .map(v -> convert(filter, v, type))
-                                .toList();
+                List<Object> values = Arrays.stream(filter.getValue().split(","))
+                        .map(String::trim)
+                        .filter(v -> !v.isEmpty())
+                        .map(v -> convert(filter, v, type))
+                        .toList();
                 if (values.isEmpty()) {
                     throw new IllegalArgumentException(
                             "Filter '%s' needs at least one value".formatted(filter.getField()));
@@ -247,25 +229,23 @@ public final class QueryModelUtils {
     }
 
     /**
-     * searchAll = OR của ba nhánh, mỗi nhánh chạy trên mọi nguồn text (các cột search_text và các
-     * cột tính toán của projection):
+     * searchAll = OR của ba nhánh, mỗi nhánh chạy trên mọi nguồn text (các cột search_text và các cột
+     * tính toán của projection):
      *
      * <ol>
-     *   <li>{@code to_tsvector('simple', src) @@ plainto_tsquery('simple', value)} — khớp từng
-     *       từ nguyên vẹn, AND các từ.
+     *   <li>{@code to_tsvector('simple', src) @@ plainto_tsquery('simple', value)} — khớp từng từ
+     *       nguyên vẹn, AND các từ.
      *   <li>{@code to_tsvector('simple', src) @@ websearch_to_tsquery('simple', value)} — cú pháp
      *       kiểu Google: "cụm từ", -loại trừ, or.
      *   <li>Chuỗi con: mỗi từ khoá phải xuất hiện (AND) trong ít nhất một nguồn: {@code src like
      *       '%anh%'}. Đây là nhánh giúp "anh" khớp "khanh".
      * </ol>
      *
-     * <p>search_text đã lưu chữ thường nên dùng {@code like} thường để index pg_trgm được dùng.
-     * Cột tính toán không có index nên dùng like không phân biệt hoa thường.
+     * <p>search_text đã lưu chữ thường nên dùng {@code like} thường để index pg_trgm được dùng. Cột
+     * tính toán không có index nên dùng like không phân biệt hoa thường.
      */
     private static @Nullable Predicate toSearchAllPredicate(
-            FilterDescription filter,
-            List<StringExpression> searchColumns,
-            List<Expression<String>> computedColumns) {
+            FilterDescription filter, List<StringExpression> searchColumns, List<Expression<String>> computedColumns) {
         if (searchColumns == null || searchColumns.isEmpty()) {
             throw new IllegalArgumentException("searchAll is not supported for this query");
         }
@@ -281,12 +261,10 @@ public final class QueryModelUtils {
         for (Expression<String> source : sources) {
             // Hibernate 7 không nhận function boolean đứng một mình làm predicate nên phải có "= true".
             // Postgres tự rút gọn "(a @@ b) = true" thành "a @@ b" khi plan nên index vẫn dùng được.
-            plain.add(
-                    Expressions.booleanTemplate(
-                            "function('" + PostgresFtsFunctionContributor.FN_TS_PLAIN + "', {0}, {1}) = true", source, value));
-            web.add(
-                    Expressions.booleanTemplate(
-                            "function('" + PostgresFtsFunctionContributor.FN_TS_WEB + "', {0}, {1}) = true", source, value));
+            plain.add(Expressions.booleanTemplate(
+                    "function('" + PostgresFtsFunctionContributor.FN_TS_PLAIN + "', {0}, {1}) = true", source, value));
+            web.add(Expressions.booleanTemplate(
+                    "function('" + PostgresFtsFunctionContributor.FN_TS_WEB + "', {0}, {1}) = true", source, value));
         }
 
         // Nhánh 3: chuỗi con, AND giữa các từ khoá, OR giữa các nguồn
@@ -304,8 +282,7 @@ public final class QueryModelUtils {
         }
         Predicate substring = ExpressionUtils.allOf(perKeyword);
 
-        return ExpressionUtils.anyOf(
-                ExpressionUtils.anyOf(plain), ExpressionUtils.anyOf(web), substring);
+        return ExpressionUtils.anyOf(ExpressionUtils.anyOf(plain), ExpressionUtils.anyOf(web), substring);
     }
 
     /** Trim + chữ thường; lỗi nếu rỗng. */
@@ -325,19 +302,15 @@ public final class QueryModelUtils {
     // ---------- Computed columns of a projection ----------
 
     /**
-     * Cột tính toán của projection (không phải Path/Constant) có kiểu String hoặc Number, dùng
-     * được trong WHERE. Ví dụ: case when ... then 'A' else 'B' end. Các cột boolean, aggregate,
-     * subquery bị bỏ qua.
+     * Cột tính toán của projection (không phải Path/Constant) có kiểu String hoặc Number, dùng được
+     * trong WHERE. Ví dụ: case when ... then 'A' else 'B' end. Các cột boolean, aggregate, subquery
+     * bị bỏ qua.
      */
-    private static List<Expression<String>> projectionComputedColumns(
-            FactoryExpression<?> projection) {
+    private static List<Expression<String>> projectionComputedColumns(FactoryExpression<?> projection) {
         return projection.getArgs().stream()
                 .map(QueryModelUtils::getSourceExpression)
                 .filter(e -> !(e instanceof Constant<?>))
-                .filter(
-                        e ->
-                                isBaseEntityColumn(e)
-                                        || (!(e instanceof Path<?>) && isTextOrNumber(e.getType())))
+                .filter(e -> isBaseEntityColumn(e) || (!(e instanceof Path<?>) && isTextOrNumber(e.getType())))
                 .filter(QueryModelUtils::isUsableInWhere)
                 .map(QueryModelUtils::asString)
                 .toList();
@@ -380,12 +353,10 @@ public final class QueryModelUtils {
 
     // ---------- Field helpers ----------
 
-    private static Predicate compare(
-            Ops op, FilterDescription filter, Expression<?> expression, Class<?> type) {
+    private static Predicate compare(Ops op, FilterDescription filter, Expression<?> expression, Class<?> type) {
         if (!Comparable.class.isAssignableFrom(type)) {
-            throw new IllegalArgumentException(
-                    "Operator '%s' is not supported for field '%s'"
-                            .formatted(filter.getOperator().getCode(), filter.getField()));
+            throw new IllegalArgumentException("Operator '%s' is not supported for field '%s'"
+                    .formatted(filter.getOperator().getCode(), filter.getField()));
         }
         return Expressions.booleanOperation(op, expression, constant(filter, filter.getValue(), type));
     }
@@ -399,12 +370,10 @@ public final class QueryModelUtils {
         try {
             value = CommonProjection.SERVICE.convert(raw, type);
         } catch (ConversionException e) {
-            throw new IllegalArgumentException(
-                    "Invalid value '%s' for field '%s'".formatted(raw, filter.getField()));
+            throw new IllegalArgumentException("Invalid value '%s' for field '%s'".formatted(raw, filter.getField()));
         }
         if (value == null) {
-            throw new IllegalArgumentException(
-                    "Invalid value '%s' for field '%s'".formatted(raw, filter.getField()));
+            throw new IllegalArgumentException("Invalid value '%s' for field '%s'".formatted(raw, filter.getField()));
         }
         return value;
     }
@@ -428,8 +397,7 @@ public final class QueryModelUtils {
                 .filter(arg -> getAlias(arg).equals(field))
                 .map(QueryModelUtils::getSourceExpression)
                 .findFirst()
-                .orElseThrow(
-                        () -> new IllegalArgumentException("Field '%s' not found".formatted(field)));
+                .orElseThrow(() -> new IllegalArgumentException("Field '%s' not found".formatted(field)));
     }
 
     // ---------- Type helpers ----------
@@ -459,19 +427,17 @@ public final class QueryModelUtils {
     }
 
     private static Map<String, Class<?>> fieldTypes(Class<?> type) {
-        return FIELD_TYPES.computeIfAbsent(
-                type,
-                t -> {
-                    Map<String, Class<?>> types = new HashMap<>();
-                    for (Class<?> c = t; c != null && c != Object.class; c = c.getSuperclass()) {
-                        for (Field field : c.getDeclaredFields()) {
-                            if (!Modifier.isStatic(field.getModifiers()) && !field.isSynthetic()) {
-                                types.putIfAbsent(field.getName(), field.getType());
-                            }
-                        }
+        return FIELD_TYPES.computeIfAbsent(type, t -> {
+            Map<String, Class<?>> types = new HashMap<>();
+            for (Class<?> c = t; c != null && c != Object.class; c = c.getSuperclass()) {
+                for (Field field : c.getDeclaredFields()) {
+                    if (!Modifier.isStatic(field.getModifiers()) && !field.isSynthetic()) {
+                        types.putIfAbsent(field.getName(), field.getType());
                     }
-                    return types;
-                });
+                }
+            }
+            return types;
+        });
     }
 
     // ---------- Sort helpers ----------

@@ -4,7 +4,6 @@ import com.khanh.job.common.BaseQueryModel;
 import com.khanh.job.company_service.dto.request.JobRequest;
 import com.khanh.job.dto.response.company.BaseJobResponse;
 import com.khanh.job.dto.response.company.JobResponse;
-
 import java.util.List;
 import java.util.UUID;
 

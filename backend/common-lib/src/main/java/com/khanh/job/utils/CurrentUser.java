@@ -9,20 +9,20 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.context.SecurityContextHolder;
 
 public class CurrentUser {
-  public static @Nullable AppUserPrincipal getCurrentUser() {
-    Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+    public static @Nullable AppUserPrincipal getCurrentUser() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
-    if (Objects.isNull(authentication)) return null;
-    return (AppUserPrincipal) authentication.getPrincipal();
-  }
-
-  public static @NonNull AppUserPrincipal getLoginUser() {
-    AppUserPrincipal user = getCurrentUser();
-
-    if (user == null) {
-      throw new AuthenticationException(null) {};
+        if (Objects.isNull(authentication)) return null;
+        return (AppUserPrincipal) authentication.getPrincipal();
     }
 
-    return user;
-  }
+    public static @NonNull AppUserPrincipal getLoginUser() {
+        AppUserPrincipal user = getCurrentUser();
+
+        if (user == null) {
+            throw new AuthenticationException(null) {};
+        }
+
+        return user;
+    }
 }

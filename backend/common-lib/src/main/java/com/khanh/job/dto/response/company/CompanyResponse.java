@@ -12,5 +12,5 @@ import org.jspecify.annotations.Nullable;
 @NoArgsConstructor
 @AllArgsConstructor
 public class CompanyResponse extends BaseCompanyResponse {
-  private @Nullable List<SocialLinkResponse> socialLinks;
+    private @Nullable List<SocialLinkResponse> socialLinks;
 }

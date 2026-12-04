@@ -4,16 +4,14 @@ import com.khanh.job.domain.enums.company.ExperienceLevel;
 import com.khanh.job.domain.enums.company.JobStatus;
 import com.khanh.job.domain.enums.company.WorkMode;
 import com.khanh.job.domain.enums.user.JobType;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
-import org.jspecify.annotations.Nullable;
-
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.UUID;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import org.jspecify.annotations.Nullable;
 
 @NoArgsConstructor
 @Getter
@@ -40,7 +38,6 @@ public class BaseJobResponse {
     private @Nullable BigDecimal minSalary;
     private @Nullable BigDecimal maxSalary;
 
-
     // Classification
     private @Nullable JobType jobType;
     private @Nullable WorkMode workMode;
@@ -52,7 +49,6 @@ public class BaseJobResponse {
     private @Nullable LocalDate applicationDeadline;
     private @Nullable LocalDate expiresAt;
     private @Nullable Boolean active;
-
 
     // Timestamps
     private @Nullable LocalDateTime createdAt;

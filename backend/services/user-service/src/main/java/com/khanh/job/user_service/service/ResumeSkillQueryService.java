@@ -5,5 +5,5 @@ import java.util.List;
 import java.util.UUID;
 
 public interface ResumeSkillQueryService {
-  List<ResumeSkill> findByResumeIdOrderByDisplayOrderAsc(UUID resumeId);
+    List<ResumeSkill> findByResumeIdOrderByDisplayOrderAsc(UUID resumeId);
 }

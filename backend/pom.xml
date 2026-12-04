@@ -38,6 +38,8 @@
         <validator.version>4.1.0</validator.version>
         <jspecify.version>1.0.1</jspecify.version>
         <querydsl.version>7.1</querydsl.version>
+        <shedlock.version>7.12.0</shedlock.version>
+        <spotless-maven-plugin.version>3.8.0</spotless-maven-plugin.version>
 
         <!-- Liquibase diff: module con có thể ghi đè -->
         <entity.package>com.khanh.job</entity.package>
@@ -291,12 +293,25 @@
             <plugin>
                 <groupId>com.diffplug.spotless</groupId>
                 <artifactId>spotless-maven-plugin</artifactId>
-                <version>3.10.4</version>
+                <version>${spotless-maven-plugin.version}</version>
                 <configuration>
                     <java>
-                        <googleJavaFormat/>
+                        <importOrder />
+                        <removeUnusedImports />
+                        <palantirJavaFormat>
+                            <version>2.96.0</version>
+                        </palantirJavaFormat>
+                        <formatAnnotations />
                     </java>
                 </configuration>
+                <executions>
+                    <execution>
+                        <phase>compile</phase>
+                        <goals>
+                            <goal>check</goal>
+                        </goals>
+                    </execution>
+                </executions>
             </plugin>
 
         </plugins>

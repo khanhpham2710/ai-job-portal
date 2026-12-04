@@ -1,7 +1,7 @@
 package com.khanh.job.domain.enums;
 
 public interface BaseEnum {
-  String getCode();
+    String getCode();
 
-  String getDescription();
+    String getDescription();
 }

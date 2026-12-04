@@ -2,10 +2,9 @@ package com.khanh.job.company_service.entity;
 
 import com.khanh.job.domain.BaseEntity;
 import jakarta.persistence.*;
-import lombok.*;
-
 import java.util.ArrayList;
 import java.util.List;
+import lombok.*;
 
 @Entity
 @Getter

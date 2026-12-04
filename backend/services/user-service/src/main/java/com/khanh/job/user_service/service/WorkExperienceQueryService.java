@@ -5,5 +5,5 @@ import java.util.List;
 import java.util.UUID;
 
 public interface WorkExperienceQueryService {
-  List<WorkExperience> findByResumeIdOrderByDisplayOrderAsc(UUID resumeId);
+    List<WorkExperience> findByResumeIdOrderByDisplayOrderAsc(UUID resumeId);
 }

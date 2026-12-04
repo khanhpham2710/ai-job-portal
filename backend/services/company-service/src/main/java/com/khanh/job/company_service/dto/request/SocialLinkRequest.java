@@ -9,6 +9,6 @@ import lombok.*;
 @AllArgsConstructor
 @Builder
 public class SocialLinkRequest {
-  private SocialPlatform platform;
-  private String url;
+    private SocialPlatform platform;
+    private String url;
 }

@@ -6,20 +6,18 @@ import org.jspecify.annotations.Nullable;
 import org.mapstruct.Condition;
 import org.mapstruct.Mapper;
 
-import java.util.Collection;
-
 @Mapper(componentModel = "spring")
 public interface GlobalEmbeddableMapper {
-  default @Nullable Integer map(DisplayOrder value) {
-    return value == null ? null : value.getDisplayOrder();
-  }
+    default @Nullable Integer map(DisplayOrder value) {
+        return value == null ? null : value.getDisplayOrder();
+    }
 
-  default @Nullable DisplayOrder map(@Nullable Integer value) {
-    return value == null ? null : new DisplayOrder(value);
-  }
+    default @Nullable DisplayOrder map(@Nullable Integer value) {
+        return value == null ? null : new DisplayOrder(value);
+    }
 
-  @Condition
-  default boolean isLoaded(Object source) {
-    return source == null || Hibernate.isInitialized(source);
-  }
+    @Condition
+    default boolean isLoaded(Object source) {
+        return source == null || Hibernate.isInitialized(source);
+    }
 }

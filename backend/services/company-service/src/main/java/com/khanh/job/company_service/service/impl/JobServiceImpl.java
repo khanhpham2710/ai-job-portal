@@ -11,19 +11,17 @@ import com.khanh.job.company_service.repository.JobRepository;
 import com.khanh.job.company_service.service.CompanyQueryService;
 import com.khanh.job.company_service.service.JobQueryService;
 import com.khanh.job.company_service.service.JobService;
-
 import com.khanh.job.domain.enums.company.JobStatus;
 import com.khanh.job.dto.response.company.BaseJobResponse;
 import com.khanh.job.dto.response.company.JobResponse;
 import com.khanh.job.exception.NotFoundException;
+import java.time.LocalDateTime;
+import java.util.*;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.hibernate.Hibernate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDateTime;
-import java.util.*;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -33,19 +31,21 @@ public class JobServiceImpl implements JobService {
     private final JobQueryService jobQueryService;
 
     private final JobRepository jobRepository;
-//    private final JobCategoryService categoryService;
+    //    private final JobCategoryService categoryService;
 
     private final JobMapper jobMapper;
 
     @Override
     public BaseJobResponse createJob(JobRequest req) {
-//        JobCategory category = categoryService.getCategoryEntityById(req.getCategoryId());
+        //        JobCategory category = categoryService.getCategoryEntityById(req.getCategoryId());
 
         UUID companyId = req.getCompanyId();
 
         List<CompanyEntity> companies = companyQueryService.getMyCompanies();
 
-        Optional<CompanyEntity> company = companies.stream().filter(companyEntity -> companyEntity.getId().equals(companyId)).findFirst();
+        Optional<CompanyEntity> company = companies.stream()
+                .filter(companyEntity -> companyEntity.getId().equals(companyId))
+                .findFirst();
 
         if (company.isEmpty()) {
             throw new NotFoundException("Company not found");
@@ -75,7 +75,6 @@ public class JobServiceImpl implements JobService {
         return jobMapper.toBaseResponse(savedJob);
     }
 
-
     @Override
     public JobResponse getJobById(UUID id) {
         JobEntity job = findJobEntityById(id);
@@ -84,9 +83,7 @@ public class JobServiceImpl implements JobService {
     }
 
     private JobEntity findJobEntityById(UUID id) {
-        return jobQueryService.findById(id).orElseThrow(
-                () -> new NotFoundException("Job not found")
-        );
+        return jobQueryService.findById(id).orElseThrow(() -> new NotFoundException("Job not found"));
     }
 
     @Override
@@ -105,15 +102,15 @@ public class JobServiceImpl implements JobService {
     public BaseJobResponse updateJob(UUID jobId, JobRequest req) {
         JobEntity job = findJobEntityById(jobId);
 
-//        JobCategory category = categoryService.getCategoryEntityById(req.getCategoryId());
+        //        JobCategory category = categoryService.getCategoryEntityById(req.getCategoryId());
 
         job.setTitle(req.getTitle());
         job.setDescription(req.getDescription());
         job.setRequirements(req.getRequirements());
         job.setResponsibilities(req.getResponsibilities());
         job.setBenefits(req.getBenefits());
-//        job.setCategory(category);
-//        job.setSkills(skills);
+        //        job.setCategory(category);
+        //        job.setSkills(skills);
         job.setLocation(buildLocation(req));
         job.setSalaryRange(buildSalaryRange(req));
         job.setJobType(req.getJobType());
@@ -138,7 +135,6 @@ public class JobServiceImpl implements JobService {
         job.setPublishedAt(LocalDateTime.now());
         return jobMapper.toBaseResponse(job);
     }
-
 
     @Override
     public BaseJobResponse closeJob(UUID jobId) {
@@ -165,7 +161,6 @@ public class JobServiceImpl implements JobService {
     public List<BaseJobResponse> getAllJobsAdmin() {
         return List.of();
     }
-
 
     private SalaryRange buildSalaryRange(JobRequest req) {
         return SalaryRange.builder()

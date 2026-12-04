@@ -11,28 +11,28 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 @Target({
-  ElementType.FIELD,
-  ElementType.METHOD,
-  ElementType.ANNOTATION_TYPE,
-  ElementType.CONSTRUCTOR,
-  ElementType.PARAMETER
+    ElementType.FIELD,
+    ElementType.METHOD,
+    ElementType.ANNOTATION_TYPE,
+    ElementType.CONSTRUCTOR,
+    ElementType.PARAMETER
 })
 @Retention(RetentionPolicy.RUNTIME)
 @Documented
 @Constraint(validatedBy = EnumValidatorImpl.class)
 public @interface EnumValidator {
 
-  Class<? extends Enum<?>> enumClass() default Unspecified.class;
+    Class<? extends Enum<?>> enumClass() default Unspecified.class;
 
-  EnumValidationType enumValidationType() default EnumValidationType.NAME;
+    EnumValidationType enumValidationType() default EnumValidationType.NAME;
 
-  boolean nullable() default true;
+    boolean nullable() default true;
 
-  String message() default "";
+    String message() default "";
 
-  Class<?>[] groups() default {};
+    Class<?>[] groups() default {};
 
-  Class<? extends Payload>[] payload() default {};
+    Class<? extends Payload>[] payload() default {};
 
-  enum Unspecified {}
+    enum Unspecified {}
 }

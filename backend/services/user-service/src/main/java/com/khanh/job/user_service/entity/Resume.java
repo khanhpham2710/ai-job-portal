@@ -16,33 +16,35 @@ import org.jspecify.annotations.Nullable;
 @Entity
 @Table(name = Resume.TABLE)
 public class Resume extends BaseEntity {
-  public static final String TABLE = "resumes";
+    public static final String TABLE = "resumes";
 
-  @ManyToOne(fetch = FetchType.LAZY)
-  @JoinColumn(name = "candidate_id", nullable = false)
-  private UserEntity candidate;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "candidate_id", nullable = false)
+    private UserEntity candidate;
 
-  @Column(nullable = false)
-  private String title;
+    @Column(nullable = false)
+    private String title;
 
-  @Enumerated(EnumType.STRING)
-  @Column(nullable = false)
-  @Builder.Default
-  private ResumeTemplate template = ResumeTemplate.PROFESSIONAL;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    @Builder.Default
+    private ResumeTemplate template = ResumeTemplate.PROFESSIONAL;
 
-  @Enumerated(EnumType.STRING)
-  @Column(nullable = false)
-  @Builder.Default
-  private ResumeVisibility visibility = ResumeVisibility.PUBLIC;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    @Builder.Default
+    private ResumeVisibility visibility = ResumeVisibility.PUBLIC;
 
-  @Column(nullable = false)
-  @ColumnDefault("false")
-  @Builder.Default
-  private Boolean isDefault = false;
+    @Column(nullable = false)
+    @ColumnDefault("false")
+    @Builder.Default
+    private Boolean isDefault = false;
 
-  @Embedded private @Nullable PersonalInfo personalInfo;
+    @Embedded
+    private @Nullable PersonalInfo personalInfo;
 
-  private @Nullable String summary;
+    private @Nullable String summary;
 
-  @Builder.Default private @Nullable Integer completionScore = 0;
+    @Builder.Default
+    private @Nullable Integer completionScore = 0;
 }

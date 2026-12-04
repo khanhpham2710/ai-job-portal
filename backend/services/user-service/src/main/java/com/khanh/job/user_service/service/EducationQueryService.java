@@ -5,5 +5,5 @@ import java.util.List;
 import java.util.UUID;
 
 public interface EducationQueryService {
-  List<Education> findByResumeIdOrderByDisplayOrderAsc(UUID resumeId);
+    List<Education> findByResumeIdOrderByDisplayOrderAsc(UUID resumeId);
 }

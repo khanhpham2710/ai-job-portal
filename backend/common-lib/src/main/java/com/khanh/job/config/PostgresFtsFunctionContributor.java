@@ -22,21 +22,14 @@ public class PostgresFtsFunctionContributor implements FunctionContributor {
     @Override
     public void contributeFunctions(FunctionContributions contributions) {
         var booleanType =
-                contributions
-                        .getTypeConfiguration()
-                        .getBasicTypeRegistry()
-                        .resolve(StandardBasicTypes.BOOLEAN);
+                contributions.getTypeConfiguration().getBasicTypeRegistry().resolve(StandardBasicTypes.BOOLEAN);
 
         var registry = contributions.getFunctionRegistry();
 
         registry.registerPattern(
-                FN_TS_PLAIN,
-                "(to_tsvector('simple', ?1) @@ plainto_tsquery('simple', ?2))",
-                booleanType);
+                FN_TS_PLAIN, "(to_tsvector('simple', ?1) @@ plainto_tsquery('simple', ?2))", booleanType);
 
         registry.registerPattern(
-                FN_TS_WEB,
-                "(to_tsvector('simple', ?1) @@ websearch_to_tsquery('simple', ?2))",
-                booleanType);
+                FN_TS_WEB, "(to_tsvector('simple', ?1) @@ websearch_to_tsquery('simple', ?2))", booleanType);
     }
 }

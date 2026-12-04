@@ -9,12 +9,11 @@ import com.khanh.job.dto.response.ApiResponse;
 import com.khanh.job.dto.response.company.BaseJobResponse;
 import com.khanh.job.dto.response.company.JobResponse;
 import jakarta.validation.Valid;
+import java.util.List;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
-import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/jobs")
@@ -23,16 +22,13 @@ public class JobController extends BaseController {
     private final JobService jobService;
 
     @PostMapping
-    public ApiResponse<BaseJobResponse> createJob(
-            @RequestBody @Valid JobRequest jobRequest) {
+    public ApiResponse<BaseJobResponse> createJob(@RequestBody @Valid JobRequest jobRequest) {
 
         return createSuccessResponse(jobService.createJob(jobRequest), HttpStatus.CREATED);
-
     }
 
     @GetMapping("/{id}")
-    public ApiResponse<JobResponse> getJobById(
-            @PathVariable UUID id) {
+    public ApiResponse<JobResponse> getJobById(@PathVariable UUID id) {
 
         return createSuccessResponse(jobService.getJobById(id));
     }
@@ -43,8 +39,7 @@ public class JobController extends BaseController {
     }
 
     @GetMapping("/company/{companyId}")
-    public ApiResponse<List<BaseJobResponse>> getJobsByCompany(
-            @PathVariable UUID companyId) {
+    public ApiResponse<List<BaseJobResponse>> getJobsByCompany(@PathVariable UUID companyId) {
         return createSuccessResponse(jobService.getJobsByCompany(companyId));
     }
 
@@ -54,27 +49,22 @@ public class JobController extends BaseController {
     }
 
     @PutMapping("/{id}")
-    public ApiResponse<BaseJobResponse> updateJob(
-            @PathVariable UUID id,
-            @RequestBody @Valid JobRequest req) {
+    public ApiResponse<BaseJobResponse> updateJob(@PathVariable UUID id, @RequestBody @Valid JobRequest req) {
         return createSuccessResponse(jobService.updateJob(id, req));
     }
 
     @PatchMapping("/{id}/publish")
-    public ApiResponse<BaseJobResponse> publishJob(
-            @PathVariable UUID id) {
+    public ApiResponse<BaseJobResponse> publishJob(@PathVariable UUID id) {
         return createSuccessResponse(jobService.publishJob(id));
     }
 
     @PatchMapping("/{id}/close")
-    public ApiResponse<BaseJobResponse> closeJob(
-            @PathVariable UUID id) {
+    public ApiResponse<BaseJobResponse> closeJob(@PathVariable UUID id) {
         return createSuccessResponse(jobService.closeJob(id));
     }
 
     @DeleteMapping("/{id}")
-    public ApiResponse<String> deleteJob(
-            @PathVariable UUID id) {
+    public ApiResponse<String> deleteJob(@PathVariable UUID id) {
         jobService.deleteJob(id);
         return createSuccessResponse("Job deleted successfully");
     }

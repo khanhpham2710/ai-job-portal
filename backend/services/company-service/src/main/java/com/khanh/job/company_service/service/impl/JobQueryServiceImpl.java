@@ -4,12 +4,11 @@ import com.khanh.job.company_service.entity.JobEntity;
 import com.khanh.job.company_service.entity.specifications.JobSpecification;
 import com.khanh.job.company_service.repository.JobRepository;
 import com.khanh.job.company_service.service.JobQueryService;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
-
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 
 @RequiredArgsConstructor
 @Service

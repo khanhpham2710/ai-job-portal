@@ -5,5 +5,5 @@ import java.util.List;
 import java.util.UUID;
 
 public interface ProjectQueryService {
-  List<Project> findByResumeIdOrderByDisplayOrderAsc(UUID resumeId);
+    List<Project> findByResumeIdOrderByDisplayOrderAsc(UUID resumeId);
 }

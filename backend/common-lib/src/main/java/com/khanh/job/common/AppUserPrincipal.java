@@ -6,8 +6,8 @@ import org.jspecify.annotations.Nullable;
 
 public record AppUserPrincipal(UUID userId, @Nullable String email) implements Principal {
 
-  @Override
-  public String getName() {
-    return userId.toString();
-  }
+    @Override
+    public String getName() {
+        return userId.toString();
+    }
 }
