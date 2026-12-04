@@ -3,6 +3,7 @@ package com.khanh.job.company_service.job;
 import com.khanh.job.company_service.entity.JobEntity;
 import com.khanh.job.company_service.entity.specifications.JobSpecification;
 import com.khanh.job.company_service.repository.JobRepository;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.javacrumbs.shedlock.core.LockAssert;
@@ -10,8 +11,6 @@ import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 @Component
 @RequiredArgsConstructor

@@ -41,6 +41,9 @@
         <shedlock.version>7.12.0</shedlock.version>
         <spotless-maven-plugin.version>3.8.0</spotless-maven-plugin.version>
 
+        <errorprone.version>2.42.0</errorprone.version>
+        <nullaway.version>0.12.10</nullaway.version>
+
         <!-- Liquibase diff: module con có thể ghi đè -->
         <entity.package>com.khanh.job</entity.package>
         <changelog.ext>yaml</changelog.ext>
@@ -215,7 +218,7 @@
 
         <plugins>
 
-            <!-- Maven Compiler -->
+            <!-- Maven Compiler + ErrorProne + NullAway -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
@@ -223,6 +226,11 @@
                 <configuration>
                     <release>${java.version}</release>
                     <encoding>UTF-8</encoding>
+                    <compilerArgs>
+                        <arg>-XDcompilePolicy=simple</arg>
+                        <arg>--should-stop=ifError=FLOW</arg>
+                        <arg>-Xplugin:ErrorProne -XepDisableAllChecks -Xep:NullAway:ERROR -XepOpt:NullAway:OnlyNullMarked=true -XepOpt:NullAway:JSpecifyMode=true -XepOpt:NullAway:TreatGeneratedAsUnannotated=true -XepOpt:NullAway:ExternalInitAnnotations=jakarta.persistence.Entity,jakarta.persistence.MappedSuperclass,jakarta.persistence.Embeddable -XepExcludedPaths:.*/src/test/.*|.*/generated-sources/.*|.*/generated-test-sources/.*</arg>
+                    </compilerArgs>
                     <annotationProcessorPaths>
                         <path>
                             <groupId>org.projectlombok</groupId>
@@ -239,7 +247,6 @@
                             <artifactId>mapstruct-processor</artifactId>
                             <version>${mapstruct.version}</version>
                         </path>
-
                         <path>
                             <groupId>io.github.openfeign.querydsl</groupId>
                             <artifactId>querydsl-apt</artifactId>
@@ -261,28 +268,33 @@
                             <artifactId>hibernate-processor</artifactId>
                             <version>${hibernate.version}</version>
                         </path>
+                        <path>
+                            <groupId>org.springframework.boot</groupId>
+                            <artifactId>spring-boot-configuration-processor</artifactId>
+                        </path>
+                        <!-- ErrorProne + NullAway -->
+                        <path>
+                            <groupId>com.google.errorprone</groupId>
+                            <artifactId>error_prone_core</artifactId>
+                            <version>${errorprone.version}</version>
+                        </path>
+                        <path>
+                            <groupId>com.uber.nullaway</groupId>
+                            <artifactId>nullaway</artifactId>
+                            <version>${nullaway.version}</version>
+                        </path>
                     </annotationProcessorPaths>
                 </configuration>
             </plugin>
 
-            <!-- NullAway + JSpecify -->
+            <!-- Tự generate package-info.java (@NullMarked) -->
             <plugin>
                 <groupId>am.ik.maven</groupId>
                 <artifactId>nullability-maven-plugin</artifactId>
                 <version>0.5.2</version>
-                <extensions>true</extensions>
-                <configuration>
-                    <checking>main</checking>
-                    <jspecifyMode>true</jspecifyMode>
-                    <nullAwaySeverity>error</nullAwaySeverity>
-                    <excludedPaths>
-                        .*generated-sources.*
-                    </excludedPaths>
-                </configuration>
                 <executions>
                     <execution>
                         <goals>
-                            <goal>configure</goal>
                             <goal>generate-package-info</goal>
                         </goals>
                     </execution>
