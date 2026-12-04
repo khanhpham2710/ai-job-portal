@@ -276,7 +276,7 @@
                     <jspecifyMode>true</jspecifyMode>
                     <nullAwaySeverity>error</nullAwaySeverity>
                     <excludedPaths>
-                        .*[/\\]target[/\\]generated-sources[/\\].*
+                        .*generated-sources.*
                     </excludedPaths>
                 </configuration>
                 <executions>

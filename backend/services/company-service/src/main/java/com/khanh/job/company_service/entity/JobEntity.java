@@ -91,4 +91,42 @@ public class JobEntity extends BaseEntity {
                 && (applicationDeadline == null || !applicationDeadline.isBefore(today))
                 && (expiresAt == null || !expiresAt.isBefore(today));
     }
+
+    public void updateStatus() {
+        LocalDate today = LocalDate.now();
+        LocalDateTime now = LocalDateTime.now();
+
+        if (status == JobStatus.CLOSED || status == JobStatus.FILLED) {
+            return;
+        }
+
+        // draft if not publish
+        if (publishedAt == null || publishedAt.isAfter(now)) {
+            status = JobStatus.DRAFT;
+            return;
+        }
+
+        if ((expiresAt != null && expiresAt.isBefore(today))
+                || (applicationDeadline != null && applicationDeadline.isBefore(today))) {
+            status = JobStatus.EXPIRED;
+            return;
+        }
+
+        status = JobStatus.OPEN;
+    }
+
+    public void publish() {
+        this.publishedAt = LocalDateTime.now();
+        this.status = JobStatus.OPEN;
+    }
+
+    public void close() {
+        this.closedAt = LocalDateTime.now();
+        this.status = JobStatus.CLOSED;
+    }
+
+    public void markAsFilled() {
+        this.closedAt = LocalDateTime.now();
+        this.status = JobStatus.FILLED;
+    }
 }
