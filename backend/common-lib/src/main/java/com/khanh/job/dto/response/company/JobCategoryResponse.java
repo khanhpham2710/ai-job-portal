@@ -11,7 +11,7 @@ import org.jspecify.annotations.Nullable;
 @Getter
 @Setter
 @AllArgsConstructor
-public class JobCategoryResponse extends JobResponse {
+public class JobCategoryResponse {
     private UUID id;
     private String name;
     private @Nullable String description;

@@ -3,12 +3,14 @@ package com.khanh.job.company_service.service.impl;
 import com.khanh.job.common.BaseQueryModel;
 import com.khanh.job.company_service.dto.request.JobRequest;
 import com.khanh.job.company_service.entity.CompanyEntity;
+import com.khanh.job.company_service.entity.JobCategory;
 import com.khanh.job.company_service.entity.JobEntity;
 import com.khanh.job.company_service.entity.embeddable.JobLocation;
 import com.khanh.job.company_service.entity.embeddable.SalaryRange;
 import com.khanh.job.company_service.mapper.JobMapper;
 import com.khanh.job.company_service.repository.JobRepository;
 import com.khanh.job.company_service.service.CompanyQueryService;
+import com.khanh.job.company_service.service.JobCategoryQueryService;
 import com.khanh.job.company_service.service.JobQueryService;
 import com.khanh.job.company_service.service.JobService;
 import com.khanh.job.domain.enums.company.JobStatus;
@@ -29,16 +31,14 @@ import org.springframework.transaction.annotation.Transactional;
 public class JobServiceImpl implements JobService {
     private final CompanyQueryService companyQueryService;
     private final JobQueryService jobQueryService;
+    private final JobCategoryQueryService jobCategoryQueryService;
 
     private final JobRepository jobRepository;
-    //    private final JobCategoryService categoryService;
 
     private final JobMapper jobMapper;
 
     @Override
     public BaseJobResponse createJob(JobRequest req) {
-        //        JobCategory category = categoryService.getCategoryEntityById(req.getCategoryId());
-
         UUID companyId = req.getCompanyId();
 
         List<CompanyEntity> companies = companyQueryService.getMyCompanies();
@@ -49,6 +49,12 @@ public class JobServiceImpl implements JobService {
 
         if (company.isEmpty()) {
             throw new NotFoundException("Company not found");
+        }
+
+        Optional<JobCategory> category = jobCategoryQueryService.getJobCategoryById(req.getCategoryId());
+
+        if (category.isEmpty()) {
+            throw new NotFoundException("Category not found");
         }
 
         JobEntity job = JobEntity.builder()
@@ -68,6 +74,7 @@ public class JobServiceImpl implements JobService {
                 .publishedAt(req.getPublishedAt() != null ? req.getPublishedAt().atStartOfDay() : null)
                 .expiresAt(req.getExpiresAt())
                 .status(JobStatus.DRAFT)
+                .category(category.get())
                 .build();
 
         JobEntity savedJob = jobRepository.add(job);
