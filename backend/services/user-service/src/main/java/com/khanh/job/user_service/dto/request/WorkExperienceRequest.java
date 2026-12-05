@@ -8,6 +8,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.hibernate.validator.constraints.URL;
 
 @Data
 @NoArgsConstructor
@@ -17,7 +18,10 @@ public class WorkExperienceRequest {
 
     private UUID id;
     private String companyName;
+
+    @URL
     private String companyLogoUrl;
+
     private String jobTitle;
     private JobType employmentType;
     private String location;

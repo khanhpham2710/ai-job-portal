@@ -8,6 +8,7 @@ import com.khanh.job.security.JwtAuthenticator;
 import java.util.List;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.context.MessageSource;
 import org.springframework.context.annotation.Bean;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -59,7 +60,7 @@ public class ApplicationConfiguration implements WebMvcConfigurer {
 
     @Bean
     @ConditionalOnMissingBean(GlobalExceptionHandler.class)
-    GlobalExceptionHandler globalExceptionHandler() {
-        return new GlobalExceptionHandler();
+    GlobalExceptionHandler globalExceptionHandler(MessageSource messageSource) {
+        return new GlobalExceptionHandler(messageSource);
     }
 }

@@ -3,6 +3,7 @@ package com.khanh.job.exception;
 import com.khanh.job.common.MessageConstant;
 import com.khanh.job.domain.enums.EnumValidationType;
 import com.khanh.job.utils.EnumHelper;
+import com.khanh.job.utils.validator.EnumValidator;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import java.util.ArrayList;
@@ -12,6 +13,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.springframework.context.MessageSource;
@@ -26,8 +28,10 @@ import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import tools.jackson.databind.exc.InvalidFormatException;
 
+@Slf4j
 @RestControllerAdvice
 @RequiredArgsConstructor
 public class GlobalExceptionHandler {
@@ -41,6 +45,20 @@ public class GlobalExceptionHandler {
         for (FieldError error : ex.getBindingResult().getFieldErrors()) {
             errors.add(error.getField() + ": " + validationMessage(error));
         }
+        return ErrorResponse.error(errors);
+    }
+
+    @ExceptionHandler(HandlerMethodValidationException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ErrorResponse<Set<String>> handleMethodValidation(HandlerMethodValidationException ex) {
+        Set<String> errors = new LinkedHashSet<>();
+        ex.getParameterValidationResults().forEach(result -> {
+            String name = Objects.requireNonNullElse(result.getMethodParameter().getParameterName(), "");
+            result.getResolvableErrors()
+                    .forEach(e -> errors.add(name + ": "
+                            + Objects.requireNonNullElse(
+                                    e.getDefaultMessage(), msg(MessageConstant.ERROR_INVALID_VALUE))));
+        });
         return ErrorResponse.error(errors);
     }
 
@@ -72,7 +90,10 @@ public class GlobalExceptionHandler {
                         ife.getPath().isEmpty() ? "" : ife.getPath().getLast().getPropertyName();
                 errors.add(field
                         + ": "
-                        + EnumHelper.invalidValue(ife.getValue(), ife.getTargetType(), EnumValidationType.NAME));
+                        + msg(
+                                MessageConstant.ERROR_ENUM_INVALID,
+                                String.valueOf(ife.getValue()),
+                                EnumHelper.acceptedValues(ife.getTargetType(), EnumValidationType.NAME)));
             }
         }
 
@@ -126,7 +147,7 @@ public class GlobalExceptionHandler {
     private @NonNull String msg(@NonNull String key, Object @Nullable ... args) {
         String message = messageSource.getMessage(stripBraces(key), args, key, LocaleContextHolder.getLocale());
 
-        return message != null ? message : "";
+        return message != null ? message : msg(MessageConstant.ERROR_INVALID_VALUE);
     }
 
     private static String stripBraces(@NonNull String key) {
@@ -150,6 +171,9 @@ public class GlobalExceptionHandler {
             case "Size" -> sizeMessage(field, attrs);
             case "Min" -> msg(MessageConstant.VALIDATION_MIN, field, attr(attrs));
             case "Max" -> msg(MessageConstant.VALIDATION_MAX, field, attr(attrs));
+            case "Positive" -> msg(MessageConstant.VALIDATION_POSITIVE, field);
+            case "Url" -> msg(MessageConstant.VALIDATION_URL_INVALID, field);
+            case "EnumValidator" -> enumMessage(fe, attrs);
             default -> Objects.requireNonNullElse(fe.getDefaultMessage(), msg(MessageConstant.ERROR_INVALID_VALUE));
         };
     }
@@ -167,5 +191,28 @@ public class GlobalExceptionHandler {
             parts.add(msg(MessageConstant.VALIDATION_MAX_LENGTH, field, max));
         }
         return parts.isEmpty() ? msg(MessageConstant.ERROR_INVALID_VALUE) : String.join("; ", parts);
+    }
+
+    private String enumMessage(FieldError fe, Map<String, Object> attrs) {
+        Object rejected = fe.getRejectedValue();
+
+        Class<?> enumType = null;
+        if (attrs.get("enumClass") instanceof Class<?> c && c != EnumValidator.Unspecified.class) {
+            enumType = c;
+        } else if (rejected instanceof Enum<?> e) {
+            enumType = e.getDeclaringClass();
+        }
+
+        if (enumType == null) {
+            return msg(MessageConstant.ERROR_INVALID_VALUE);
+        }
+
+        EnumValidationType type =
+                attrs.get("enumValidationType") instanceof EnumValidationType t ? t : EnumValidationType.NAME;
+
+        return msg(
+                MessageConstant.ERROR_ENUM_INVALID,
+                String.valueOf(rejected),
+                EnumHelper.acceptedValues(enumType, type));
     }
 }

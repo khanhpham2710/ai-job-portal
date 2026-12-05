@@ -4,6 +4,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import java.util.UUID;
 import lombok.*;
+import org.hibernate.validator.constraints.URL;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
@@ -18,6 +19,7 @@ public class JobCategoryRequest {
 
     @Size(max = 500) private String description;
 
+    @URL
     private String iconUrl;
 
     /**

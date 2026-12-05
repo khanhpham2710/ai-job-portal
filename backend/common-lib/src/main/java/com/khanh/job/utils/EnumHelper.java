@@ -4,7 +4,6 @@ import com.khanh.job.domain.enums.BaseEnum;
 import com.khanh.job.domain.enums.EnumValidationType;
 import java.util.LinkedHashSet;
 import java.util.Set;
-import org.jspecify.annotations.NonNull;
 
 public final class EnumHelper {
     private EnumHelper() {}
@@ -31,10 +30,5 @@ public final class EnumHelper {
             }
         }
         return result;
-    }
-
-    public static String invalidValue(@NonNull Object value, Class<?> enumType, EnumValidationType type) {
-        String accepted = String.join(", ", acceptedValues(enumType, type));
-        return "Invalid value '" + value + "'" + ". Accepted values: " + accepted;
     }
 }

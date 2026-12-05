@@ -1,6 +1,7 @@
 package com.khanh.job.user_service.dto.request;
 
 import lombok.*;
+import org.hibernate.validator.constraints.URL;
 
 @Getter
 @Setter
@@ -20,8 +21,15 @@ public class PersonalInfoRequest {
 
     private String profileImage;
 
+    @URL
     private String linkedinUrl;
+
+    @URL
     private String githubUrl;
+
+    @URL
     private String portfolioUrl;
+
+    @URL
     private String websiteUrl;
 }

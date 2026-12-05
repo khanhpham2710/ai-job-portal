@@ -29,6 +29,7 @@ public final class MessageConstant {
     public static final String ERROR_MALFORMED_BODY = "error.malformed_body";
     public static final String ERROR_MISSING_PARAMETER = "error.missing_parameter";
     public static final String ERROR_INVALID_VALUE = "error.invalid_value";
+    public static final String ERROR_ENUM_INVALID = "error.enum.invalid";
     public static final String ERROR_INTERNAL = "error.internal";
 
     // ===== Success =====
@@ -37,12 +38,13 @@ public final class MessageConstant {
     public static final String COMPANY_DELETED_SUCCESS = "company.deleted.success";
     public static final String RESUME_DELETED_SUCCESS = "resume.deleted.success";
 
-    // ===== Validation (đã bọc sẵn {} để dùng trong message của annotation) =====
-    public static final String VALIDATION_EMAIL_INVALID = "{validation.email.invalid}";
-    public static final String VALIDATION_URL_INVALID = "{validation.url.invalid}";
-    public static final String VALIDATION_REQUIRED = "{validation.required}";
-    public static final String VALIDATION_MIN_LENGTH = "{validation.min_length}";
-    public static final String VALIDATION_MAX_LENGTH = "{validation.max_length}";
-    public static final String VALIDATION_MIN = "{validation.min}";
-    public static final String VALIDATION_MAX = "{validation.max}";
+    public static final String VALIDATION_EMAIL_INVALID = "validation.email.invalid";
+    public static final String VALIDATION_URL_INVALID = "validation.url.invalid";
+    public static final String VALIDATION_REQUIRED = "validation.required";
+    public static final String VALIDATION_NOT_NULL = "validation.not_null";
+    public static final String VALIDATION_MIN_LENGTH = "validation.min_length";
+    public static final String VALIDATION_MAX_LENGTH = "validation.max_length";
+    public static final String VALIDATION_MIN = "validation.min";
+    public static final String VALIDATION_MAX = "validation.max";
+    public static final String VALIDATION_POSITIVE = "validation.positive";
 }

@@ -6,6 +6,7 @@ import com.khanh.job.domain.enums.company.IndustryType;
 import jakarta.validation.constraints.*;
 import java.util.List;
 import lombok.*;
+import org.hibernate.validator.constraints.URL;
 
 @Getter
 @Setter
@@ -19,10 +20,12 @@ public class CRUDCompanyRequest {
 
     private String description;
 
+    @URL
     private String logoUrl;
+
+    @URL
     private String coverImageUrl;
 
-    @Pattern(regexp = "^(https?://).*", message = "Website must be a valid URL")
     private String website;
 
     @Email private String email;
