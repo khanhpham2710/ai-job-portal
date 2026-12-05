@@ -1,12 +1,21 @@
 package com.khanh.job.exception;
 
+import com.khanh.job.common.MessageConstant;
 import com.khanh.job.domain.enums.EnumValidationType;
 import com.khanh.job.utils.EnumHelper;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
+import java.util.ArrayList;
 import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
@@ -20,15 +29,17 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import tools.jackson.databind.exc.InvalidFormatException;
 
 @RestControllerAdvice
+@RequiredArgsConstructor
 public class GlobalExceptionHandler {
+
+    private final MessageSource messageSource;
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public ErrorResponse<Set<String>> handleBodyValidation(MethodArgumentNotValidException ex) {
         Set<String> errors = new LinkedHashSet<>();
         for (FieldError error : ex.getBindingResult().getFieldErrors()) {
-            errors.add(
-                    error.getField() + ": " + Objects.requireNonNullElse(error.getDefaultMessage(), "Invalid value"));
+            errors.add(error.getField() + ": " + validationMessage(error));
         }
         return ErrorResponse.error(errors);
     }
@@ -46,7 +57,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MissingServletRequestParameterException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public ErrorResponse<String> handleMissingParam(MissingServletRequestParameterException ex) {
-        return ErrorResponse.error(ex.getMessage());
+        return ErrorResponse.error(msg(MessageConstant.ERROR_MISSING_PARAMETER, ex.getParameterName()));
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
@@ -66,7 +77,7 @@ public class GlobalExceptionHandler {
         }
 
         if (errors.isEmpty()) {
-            errors.add("Malformed request body");
+            errors.add(msg(MessageConstant.ERROR_MALFORMED_BODY));
         }
 
         return ErrorResponse.error(errors);
@@ -75,36 +86,86 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(AuthenticationException.class)
     @ResponseStatus(HttpStatus.UNAUTHORIZED)
     public ErrorResponse<String> handleAuthentication(AuthenticationException ex) {
-        return ErrorResponse.error("Unauthenticated");
+        return ErrorResponse.error(msg(MessageConstant.ERROR_UNAUTHENTICATED));
     }
 
     @ExceptionHandler(AccessDeniedException.class)
     @ResponseStatus(HttpStatus.FORBIDDEN)
     public ErrorResponse<String> handleAccessDenied(AccessDeniedException ex) {
-        return ErrorResponse.error("Forbidden");
+        return ErrorResponse.error(msg(MessageConstant.ERROR_FORBIDDEN));
     }
 
     @ExceptionHandler(NotFoundException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
     public ErrorResponse<String> handleNotFound(NotFoundException ex) {
-        return ErrorResponse.error(Objects.requireNonNullElse(ex.getMessage(), "Resource not found"));
+        // ex.getMessage() có thể là message key (được dịch) hoặc text thường (giữ nguyên)
+        String key = Objects.requireNonNullElse(ex.getMessage(), MessageConstant.ERROR_RESOURCE_NOT_FOUND);
+        return ErrorResponse.error(msg(key));
     }
 
-    @ExceptionHandler({IllegalArgumentException.class})
+    @ExceptionHandler(IllegalArgumentException.class)
     @ResponseStatus(HttpStatus.CONFLICT)
     public ErrorResponse<String> handleConflict(IllegalArgumentException ex) {
-        return ErrorResponse.error(Objects.requireNonNullElse(ex.getMessage(), "Resource conflicted"));
+        String key = Objects.requireNonNullElse(ex.getMessage(), MessageConstant.ERROR_CONFLICT);
+        return ErrorResponse.error(msg(key));
     }
 
     @ExceptionHandler(IllegalAccessError.class)
     @ResponseStatus(HttpStatus.FORBIDDEN)
-    public ErrorResponse<String> handleConflict(IllegalAccessError ex) {
-        return ErrorResponse.error(Objects.requireNonNullElse(ex.getMessage(), "Resource access denied"));
+    public ErrorResponse<String> handleAccessError(IllegalAccessError ex) {
+        return ErrorResponse.error(msg(MessageConstant.ERROR_FORBIDDEN));
     }
 
     @ExceptionHandler(Exception.class)
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     public ErrorResponse<String> handleException(Exception ex) {
-        return ErrorResponse.error(Objects.requireNonNullElse(ex.getMessage(), "Internal Server Error"));
+        return ErrorResponse.error(msg(MessageConstant.ERROR_INTERNAL));
+    }
+
+    /** Dịch key theo locale của request; thiếu key thì trả lại chính chuỗi đó. */
+    private @NonNull String msg(@NonNull String key, Object @Nullable ... args) {
+        String message = messageSource.getMessage(stripBraces(key), args, key, LocaleContextHolder.getLocale());
+
+        return message != null ? message : "";
+    }
+
+    private static String stripBraces(@NonNull String key) {
+        return key.startsWith("{") && key.endsWith("}") ? key.substring(1, key.length() - 1) : key;
+    }
+
+    private String validationMessage(FieldError fe) {
+        String code = fe.getCode();
+        String field = fe.getField();
+        if (code == null) {
+            return Objects.requireNonNullElse(fe.getDefaultMessage(), msg(MessageConstant.ERROR_INVALID_VALUE));
+        }
+
+        Map<String, Object> attrs = fe.contains(ConstraintViolation.class)
+                ? fe.unwrap(ConstraintViolation.class).getConstraintDescriptor().getAttributes()
+                : Map.of();
+
+        return switch (code) {
+            case "NotBlank", "NotNull", "NotEmpty" -> msg(MessageConstant.VALIDATION_REQUIRED, field);
+            case "Email" -> msg(MessageConstant.VALIDATION_EMAIL_INVALID, field);
+            case "Size" -> sizeMessage(field, attrs);
+            case "Min" -> msg(MessageConstant.VALIDATION_MIN, field, attr(attrs));
+            case "Max" -> msg(MessageConstant.VALIDATION_MAX, field, attr(attrs));
+            default -> Objects.requireNonNullElse(fe.getDefaultMessage(), msg(MessageConstant.ERROR_INVALID_VALUE));
+        };
+    }
+
+    private static Object attr(Map<String, Object> attrs) {
+        return Objects.requireNonNullElse(attrs.get("value"), "");
+    }
+
+    private String sizeMessage(String field, Map<String, Object> attrs) {
+        List<String> parts = new ArrayList<>();
+        if (attrs.get("min") instanceof Integer min && min > 0) {
+            parts.add(msg(MessageConstant.VALIDATION_MIN_LENGTH, field, min));
+        }
+        if (attrs.get("max") instanceof Integer max && max < Integer.MAX_VALUE) {
+            parts.add(msg(MessageConstant.VALIDATION_MAX_LENGTH, field, max));
+        }
+        return parts.isEmpty() ? msg(MessageConstant.ERROR_INVALID_VALUE) : String.join("; ", parts);
     }
 }

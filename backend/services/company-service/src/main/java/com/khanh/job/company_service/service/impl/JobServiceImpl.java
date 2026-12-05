@@ -1,6 +1,7 @@
 package com.khanh.job.company_service.service.impl;
 
 import com.khanh.job.common.BaseQueryModel;
+import com.khanh.job.common.MessageConstant;
 import com.khanh.job.company_service.dto.request.JobRequest;
 import com.khanh.job.company_service.entity.CompanyEntity;
 import com.khanh.job.company_service.entity.JobCategory;
@@ -48,13 +49,13 @@ public class JobServiceImpl implements JobService {
                 .findFirst();
 
         if (company.isEmpty()) {
-            throw new NotFoundException("Company not found");
+            throw new NotFoundException(MessageConstant.ERROR_COMPANY_NOT_FOUND);
         }
 
         Optional<JobCategory> category = jobCategoryQueryService.getJobCategoryById(req.getCategoryId());
 
         if (category.isEmpty()) {
-            throw new NotFoundException("Category not found");
+            throw new NotFoundException(MessageConstant.ERROR_JOB_CATEGORY_NOT_FOUND);
         }
 
         JobEntity job = JobEntity.builder()
@@ -90,7 +91,9 @@ public class JobServiceImpl implements JobService {
     }
 
     private JobEntity findJobEntityById(UUID id) {
-        return jobQueryService.findById(id).orElseThrow(() -> new NotFoundException("Job not found"));
+        return jobQueryService
+                .findById(id)
+                .orElseThrow(() -> new NotFoundException(MessageConstant.ERROR_JOB_NOT_FOUND));
     }
 
     @Override
@@ -136,7 +139,7 @@ public class JobServiceImpl implements JobService {
         JobEntity job = findJobEntityById(jobId);
 
         if (job.getStatus() == JobStatus.CLOSED || job.getStatus() == JobStatus.EXPIRED) {
-            throw new IllegalArgumentException("Job is expired");
+            throw new IllegalArgumentException(MessageConstant.JOB_EXPIRED);
         }
         job.setStatus(JobStatus.OPEN);
         job.setPublishedAt(LocalDateTime.now());

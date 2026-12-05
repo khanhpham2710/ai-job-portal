@@ -13,7 +13,7 @@ import lombok.*;
 @AllArgsConstructor
 @Builder
 public class CRUDCompanyRequest {
-    @NotBlank(message = "company name is required") private String name;
+    @NotBlank private String name;
 
     private String tagline;
 
@@ -25,19 +25,21 @@ public class CRUDCompanyRequest {
     @Pattern(regexp = "^(https?://).*", message = "Website must be a valid URL")
     private String website;
 
-    @Email(message = "Company email must be valid") private String email;
+    @Email private String email;
 
     private String phone;
 
-    @Min(value = 1800, message = "Founded year seems too old") @Max(value = 9999, message = "Founded year is invalid") private Integer foundedYear;
+    @Min(value = 1800) @Max(value = 9999) private Integer foundedYear;
 
-    @NotNull(message = "Company size is required") private CompanySize companySize;
+    @NotNull private CompanySize companySize;
 
-    @NotNull(message = "Company type is required") private CompanyType companyType;
+    @NotNull private CompanyType companyType;
 
-    @NotNull(message = "Industry type is required") private IndustryType industryType;
+    @NotNull private IndustryType industryType;
 
-    /** Official company registration / CIN number for verification. */
+    /**
+     * Official company registration / CIN number for verification.
+     */
     private String registrationNumber;
 
     private List<SocialLinkRequest> socialLinks;

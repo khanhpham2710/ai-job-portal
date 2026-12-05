@@ -12,7 +12,7 @@ import lombok.*;
 @AllArgsConstructor
 @Builder
 public class CRUDResumeRequest {
-    @NotBlank(message = "Resume title is required") private String title;
+    @NotBlank private String title;
 
     private ResumeTemplate template;
 

@@ -1,6 +1,7 @@
 package com.khanh.job.user_service.controller;
 
 import com.khanh.job.common.BaseController;
+import com.khanh.job.common.MessageConstant;
 import com.khanh.job.dto.response.ApiResponse;
 import com.khanh.job.dto.response.user.BaseResumeResponse;
 import com.khanh.job.dto.response.user.ResumeResponse;
@@ -56,6 +57,6 @@ public class ResumeController extends BaseController {
     @DeleteMapping("/{resumeId}")
     public ApiResponse<String> deleteResume(@PathVariable UUID resumeId) {
         resumeService.deleteResume(resumeId);
-        return createSuccessResponse("Resume deleted successfully");
+        return createSuccessResponse(MessageConstant.RESUME_DELETED_SUCCESS);
     }
 }

@@ -8,10 +8,9 @@ import org.jspecify.annotations.NonNull;
 
 @Data
 @NoArgsConstructor
-@SuppressWarnings("NullAway.Init")
 public class LoginRequest {
 
-    @Email(message = "Email should be valid") @NotBlank(message = "Email is mandatory") private @NonNull String email;
+    @Email @NotBlank private @NonNull String email;
 
-    @NotBlank(message = "Password is mandatory") private @NonNull String password;
+    @NotBlank private @NonNull String password;
 }

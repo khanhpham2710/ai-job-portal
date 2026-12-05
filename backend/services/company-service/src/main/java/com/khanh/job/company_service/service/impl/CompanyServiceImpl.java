@@ -2,6 +2,7 @@ package com.khanh.job.company_service.service.impl;
 
 import com.khanh.job.common.AppUserPrincipal;
 import com.khanh.job.common.BaseQueryModel;
+import com.khanh.job.common.MessageConstant;
 import com.khanh.job.company_service.dto.request.CRUDCompanyRequest;
 import com.khanh.job.company_service.dto.request.SocialLinkRequest;
 import com.khanh.job.company_service.entity.CompanyEntity;
@@ -162,16 +163,15 @@ public class CompanyServiceImpl implements CompanyService {
 
             if (companyId != null && !existingCompany.getId().equals(companyId)) {
                 if (existingCompany.getName().equals(req.getName())) {
-                    throw new IllegalArgumentException("Company already exists. Please choose a different name.");
+                    throw new IllegalArgumentException(MessageConstant.COMPANY_NAME_EXISTS);
                 } else if (req.getRegistrationNumber() != null
                         && existingCompany.getRegistrationNumber() != null
                         && existingCompany.getRegistrationNumber().equals(req.getRegistrationNumber())) {
-                    throw new IllegalArgumentException(
-                            "Company already exists. Please choose a different registration number.");
+                    throw new IllegalArgumentException(MessageConstant.COMPANY_NUMBER_EXISTS);
                 } else if (req.getEmail() != null
                         && existingCompany.getEmail() != null
                         && req.getEmail().equals(existingCompany.getEmail())) {
-                    throw new IllegalArgumentException("Email already exists. Please choose a different email.");
+                    throw new IllegalArgumentException(MessageConstant.EMAIL_EXISTS);
                 }
             }
         }
@@ -183,7 +183,7 @@ public class CompanyServiceImpl implements CompanyService {
 
     private void assertOwner(CompanyEntity company, UUID ownerId) throws IllegalAccessError {
         if (!company.getOwnerId().equals(ownerId)) {
-            throw new IllegalAccessError("You are not the owner of this company.");
+            throw new IllegalAccessError(MessageConstant.COMPANY_NOT_BELONG);
         }
     }
 

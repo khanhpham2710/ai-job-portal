@@ -2,6 +2,7 @@ package com.khanh.job.company_service.controller;
 
 import com.khanh.job.common.BaseController;
 import com.khanh.job.common.BaseQueryModel;
+import com.khanh.job.common.MessageConstant;
 import com.khanh.job.common.QueryModel;
 import com.khanh.job.company_service.dto.request.JobRequest;
 import com.khanh.job.company_service.service.JobService;
@@ -66,6 +67,6 @@ public class JobController extends BaseController {
     @DeleteMapping("/{id}")
     public ApiResponse<String> deleteJob(@PathVariable UUID id) {
         jobService.deleteJob(id);
-        return createSuccessResponse("Job deleted successfully");
+        return createSuccessResponse(MessageConstant.JOB_DELETED_SUCCESS);
     }
 }

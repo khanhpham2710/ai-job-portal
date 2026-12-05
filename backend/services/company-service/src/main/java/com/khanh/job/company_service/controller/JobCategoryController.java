@@ -1,6 +1,7 @@
 package com.khanh.job.company_service.controller;
 
 import com.khanh.job.common.BaseController;
+import com.khanh.job.common.MessageConstant;
 import com.khanh.job.company_service.dto.request.JobCategoryRequest;
 import com.khanh.job.company_service.service.JobCategoryService;
 import com.khanh.job.dto.response.ApiResponse;
@@ -43,6 +44,6 @@ public class JobCategoryController extends BaseController {
     @DeleteMapping("/{id}")
     public ApiResponse<String> deleteCategory(@PathVariable UUID id) {
         jobCategoryService.deleteCategory(id);
-        return createSuccessResponse("Category deleted successfully");
+        return createSuccessResponse(MessageConstant.CATEGORY_DELETED_SUCCESS);
     }
 }

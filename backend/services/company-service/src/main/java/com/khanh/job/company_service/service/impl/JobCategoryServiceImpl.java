@@ -1,5 +1,6 @@
 package com.khanh.job.company_service.service.impl;
 
+import com.khanh.job.common.MessageConstant;
 import com.khanh.job.company_service.dto.request.JobCategoryRequest;
 import com.khanh.job.company_service.entity.JobCategory;
 import com.khanh.job.company_service.mapper.JobCategoryMapper;
@@ -28,7 +29,7 @@ public class JobCategoryServiceImpl implements JobCategoryService {
     public JobCategoryResponse createCategory(JobCategoryRequest req) {
 
         if (jobCategoryQueryService.getJobCategoryByName(req.getName()).isPresent()) {
-            throw new IllegalArgumentException("Category name already exist, choose different name");
+            throw new IllegalArgumentException(MessageConstant.CATEGORY_NAME_EXISTS);
         }
 
         JobCategory parent = null;
@@ -67,7 +68,7 @@ public class JobCategoryServiceImpl implements JobCategoryService {
 
         if (!category.getName().equals(req.getName())
                 && jobCategoryQueryService.getJobCategoryByName(req.getName()).isPresent()) {
-            throw new IllegalArgumentException("Category name already exist, choose different name");
+            throw new IllegalArgumentException(MessageConstant.CATEGORY_NAME_EXISTS);
         }
 
         JobCategory parent = null;
@@ -98,6 +99,6 @@ public class JobCategoryServiceImpl implements JobCategoryService {
     private JobCategory getCategoryEntityById(UUID id) {
         return jobCategoryQueryService
                 .getJobCategoryById(id)
-                .orElseThrow(() -> new NotFoundException("Category not found"));
+                .orElseThrow(() -> new NotFoundException(MessageConstant.ERROR_JOB_CATEGORY_NOT_FOUND));
     }
 }

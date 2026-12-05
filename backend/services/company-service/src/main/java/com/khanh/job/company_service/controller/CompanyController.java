@@ -2,6 +2,7 @@ package com.khanh.job.company_service.controller;
 
 import com.khanh.job.common.BaseController;
 import com.khanh.job.common.BaseQueryModel;
+import com.khanh.job.common.MessageConstant;
 import com.khanh.job.common.QueryModel;
 import com.khanh.job.company_service.dto.request.CRUDCompanyRequest;
 import com.khanh.job.company_service.service.CompanyService;
@@ -65,6 +66,6 @@ public class CompanyController extends BaseController {
     @DeleteMapping("/{id}")
     public ApiResponse<String> deleteCompany(@PathVariable UUID id) throws Exception {
         companyService.deleteCompany(id);
-        return createSuccessResponse("Company deleted successfully", HttpStatus.OK);
+        return createSuccessResponse(MessageConstant.COMPANY_DELETED_SUCCESS, HttpStatus.OK);
     }
 }

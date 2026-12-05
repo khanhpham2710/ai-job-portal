@@ -1,5 +1,6 @@
 package com.khanh.job.user_service.service.impl;
 
+import com.khanh.job.common.MessageConstant;
 import com.khanh.job.dto.dao.CheckDeletedListDAO;
 import com.khanh.job.dto.response.user.*;
 import com.khanh.job.exception.NotFoundException;
@@ -325,7 +326,7 @@ public class ResumeServiceImpl implements ResumeService {
         UUID candidateId = userEntity.getId();
 
         if (!resume.getCandidate().getId().equals(candidateId)) {
-            throw new IllegalAccessError("resume candidate id not match");
+            throw new IllegalAccessError(MessageConstant.ERROR_RESUME_NOT_BELONG);
         }
         ;
     }
@@ -333,6 +334,6 @@ public class ResumeServiceImpl implements ResumeService {
     private Resume getResumeEntity(UUID resumeId) throws NotFoundException {
         return resumeRepository
                 .findOneActive(resumeId)
-                .orElseThrow(() -> new NotFoundException("resume not found with id " + resumeId));
+                .orElseThrow(() -> new NotFoundException(MessageConstant.ERROR_RESUME_NOT_FOUND));
     }
 }

@@ -14,9 +14,9 @@ import org.jspecify.annotations.Nullable;
 @Builder
 public class JobCategoryRequest {
 
-    @NotBlank(message = "category name is required") private @NonNull String name;
+    @NotBlank private @NonNull String name;
 
-    @Size(max = 500, message = "Description must not exceed 500 characters") private String description;
+    @Size(max = 500) private String description;
 
     private String iconUrl;
 

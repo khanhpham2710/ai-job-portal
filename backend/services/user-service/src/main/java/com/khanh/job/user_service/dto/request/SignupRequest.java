@@ -11,13 +11,13 @@ import org.jspecify.annotations.Nullable;
 @Data
 public class SignupRequest {
 
-    @NotBlank(message = "full name is mandatory") private @NonNull String fullName;
+    @NotBlank private @NonNull String fullName;
 
-    @Email(message = "Email should be valid") @NotBlank(message = "Email is mandatory") private @NonNull String email;
+    @Email @NotBlank private @NonNull String email;
 
-    @NotBlank(message = "Password is mandatory") private @NonNull String password;
+    @NotBlank private @NonNull String password;
 
     private @Nullable String phone;
 
-    @NotNull(message = "Role is mandatory") private @NonNull UserRole role;
+    @NotNull private @NonNull UserRole role;
 }

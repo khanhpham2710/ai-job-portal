@@ -1,0 +1,48 @@
+package com.khanh.job.common;
+
+public final class MessageConstant {
+    private MessageConstant() {}
+
+    // ===== Error =====
+    public static final String ERROR_USER_NOT_FOUND = "error.user.not_found";
+    public static final String ERROR_COMPANY_NOT_FOUND = "error.company.not_found";
+    public static final String ERROR_JOB_NOT_FOUND = "error.job.not_found";
+    public static final String ERROR_JOB_CATEGORY_NOT_FOUND = "error.job_category.not_found";
+    public static final String ERROR_RESUME_NOT_FOUND = "error.resume.not_found";
+    public static final String ERROR_RESOURCE_NOT_FOUND = "error.resource.not_found";
+
+    public static final String ERROR_AUTH_INVALID_CREDENTIALS = "error.auth.invalid_credentials";
+    public static final String ERROR_UNAUTHENTICATED = "error.auth.unauthenticated";
+    public static final String ERROR_FORBIDDEN = "error.forbidden";
+
+    public static final String ERROR_RESUME_NOT_BELONG = "error.resume.not_belong";
+    public static final String COMPANY_NOT_BELONG = "error.company.not_belong";
+
+    public static final String EMAIL_EXISTS = "error.email.exists";
+    public static final String COMPANY_NAME_EXISTS = "error.company_name.exists";
+    public static final String COMPANY_NUMBER_EXISTS = "error.company_number.exists";
+    public static final String CATEGORY_NAME_EXISTS = "error.category_name.exists";
+    public static final String ERROR_CONFLICT = "error.conflict";
+
+    public static final String JOB_EXPIRED = "job.expired";
+
+    public static final String ERROR_MALFORMED_BODY = "error.malformed_body";
+    public static final String ERROR_MISSING_PARAMETER = "error.missing_parameter";
+    public static final String ERROR_INVALID_VALUE = "error.invalid_value";
+    public static final String ERROR_INTERNAL = "error.internal";
+
+    // ===== Success =====
+    public static final String CATEGORY_DELETED_SUCCESS = "category.deleted.success";
+    public static final String JOB_DELETED_SUCCESS = "job.deleted.success";
+    public static final String COMPANY_DELETED_SUCCESS = "company.deleted.success";
+    public static final String RESUME_DELETED_SUCCESS = "resume.deleted.success";
+
+    // ===== Validation (đã bọc sẵn {} để dùng trong message của annotation) =====
+    public static final String VALIDATION_EMAIL_INVALID = "{validation.email.invalid}";
+    public static final String VALIDATION_URL_INVALID = "{validation.url.invalid}";
+    public static final String VALIDATION_REQUIRED = "{validation.required}";
+    public static final String VALIDATION_MIN_LENGTH = "{validation.min_length}";
+    public static final String VALIDATION_MAX_LENGTH = "{validation.max_length}";
+    public static final String VALIDATION_MIN = "{validation.min}";
+    public static final String VALIDATION_MAX = "{validation.max}";
+}
