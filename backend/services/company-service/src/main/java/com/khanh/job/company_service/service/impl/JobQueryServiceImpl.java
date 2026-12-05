@@ -2,7 +2,7 @@ package com.khanh.job.company_service.service.impl;
 
 import com.khanh.job.common.BaseQueryModel;
 import com.khanh.job.common.CommonProjection;
-import com.khanh.job.company_service.dto.response.JobDTO;
+import com.khanh.job.company_service.dto.response.JobSearchResponse;
 import com.khanh.job.company_service.entity.*;
 import com.khanh.job.company_service.entity.specifications.JobSpecification;
 import com.khanh.job.company_service.repository.JobRepository;
@@ -40,13 +40,13 @@ public class JobQueryServiceImpl implements JobQueryService {
     private final JPAQueryFactory jpaQueryFactory;
 
     @Override
-    public PaginationResponse<JobDTO> getAll(BaseQueryModel queryModel) {
+    public PaginationResponse<JobSearchResponse> getAll(BaseQueryModel queryModel) {
         QCompanyEntity company = QCompanyEntity.companyEntity;
         QJobEntity job = QJobEntity.jobEntity;
         QJobCategory category = QJobCategory.jobCategory;
 
-        FactoryExpression<JobDTO> expression = CommonProjection.of(
-                JobDTO.class,
+        FactoryExpression<JobSearchResponse> expression = CommonProjection.of(
+                JobSearchResponse.class,
                 job.id,
                 job.title,
                 job.description,
@@ -71,7 +71,7 @@ public class JobQueryServiceImpl implements JobQueryService {
                 company.name.as("companyName"),
                 category.name.as("categoryName"));
 
-        JPAQuery<JobDTO> query = jpaQueryFactory
+        JPAQuery<JobSearchResponse> query = jpaQueryFactory
                 .select(expression)
                 .from(job)
                 .leftJoin(job.company, company)
@@ -88,7 +88,7 @@ public class JobQueryServiceImpl implements JobQueryService {
         QueryModelUtils.applySorting(query, queryModel, expression);
         QueryModelUtils.applyPagination(query, queryModel);
 
-        List<JobDTO> data = query.fetch();
+        List<JobSearchResponse> data = query.fetch();
         return QueryModelUtils.toPaginationResponse(data, queryModel, total);
     }
 }

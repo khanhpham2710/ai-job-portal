@@ -8,6 +8,7 @@ import com.khanh.job.dto.response.company.BaseCompanyResponse;
 import com.khanh.job.dto.response.company.CompanyResponse;
 import com.khanh.job.dto.response.company.SocialLinkResponse;
 import java.util.List;
+import java.util.Set;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.mapstruct.Mapper;
@@ -24,5 +25,5 @@ public interface CompanyMapper {
 
     List<SocialLinkResponse> toResponses(@NonNull List<SocialLink> socialLinks);
 
-    List<SocialLink> toEntities(@NonNull List<SocialLinkRequest> socialLinks);
+    Set<SocialLink> toEntities(@NonNull List<SocialLinkRequest> socialLinks);
 }

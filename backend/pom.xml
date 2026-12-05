@@ -44,6 +44,8 @@
         <errorprone.version>2.42.0</errorprone.version>
         <nullaway.version>0.12.10</nullaway.version>
 
+        <spring-cloud.version>2025.1.3</spring-cloud.version>
+
         <!-- Liquibase diff: module con có thể ghi đè -->
         <entity.package>com.khanh.job</entity.package>
         <changelog.ext>yaml</changelog.ext>
@@ -114,6 +116,15 @@
                 <artifactId>querydsl-jpa</artifactId>
                 <version>${querydsl.version}</version>
             </dependency>
+
+
+            <dependency>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-dependencies</artifactId>
+                <version>${spring-cloud.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
         </dependencies>
     </dependencyManagement>
 
@@ -158,6 +169,7 @@
                         <referenceUrl>
                             hibernate:spring:${entity.package}?dialect=org.hibernate.dialect.PostgreSQLDialect&amp;hibernate.implicit_naming_strategy=org.hibernate.boot.model.naming.ImplicitNamingStrategyJpaCompliantImpl&amp;hibernate.physical_naming_strategy=org.hibernate.boot.model.naming.CamelCaseToUnderscoresNamingStrategy
                         </referenceUrl>
+                        <diffExcludeObjects>shedlock</diffExcludeObjects>
                     </configuration>
                     <dependencies>
                         <dependency>
@@ -229,7 +241,12 @@
                     <compilerArgs>
                         <arg>-XDcompilePolicy=simple</arg>
                         <arg>--should-stop=ifError=FLOW</arg>
-                        <arg>-Xplugin:ErrorProne -XepDisableAllChecks -Xep:NullAway:ERROR -XepOpt:NullAway:OnlyNullMarked=true -XepOpt:NullAway:JSpecifyMode=true -XepOpt:NullAway:TreatGeneratedAsUnannotated=true -XepOpt:NullAway:ExternalInitAnnotations=jakarta.persistence.Entity,jakarta.persistence.MappedSuperclass,jakarta.persistence.Embeddable -XepExcludedPaths:.*/src/test/.*|.*/generated-sources/.*|.*/generated-test-sources/.*</arg>
+                        <arg>-Xplugin:ErrorProne -XepDisableAllChecks -Xep:NullAway:ERROR
+                            -XepOpt:NullAway:OnlyNullMarked=true -XepOpt:NullAway:JSpecifyMode=true
+                            -XepOpt:NullAway:TreatGeneratedAsUnannotated=true
+                            -XepOpt:NullAway:ExternalInitAnnotations=jakarta.persistence.Entity,jakarta.persistence.MappedSuperclass,jakarta.persistence.Embeddable
+                            -XepExcludedPaths:.*/src/test/.*|.*/generated-sources/.*|.*/generated-test-sources/.*
+                        </arg>
                     </compilerArgs>
                     <annotationProcessorPaths>
                         <path>
@@ -308,12 +325,12 @@
                 <version>${spotless-maven-plugin.version}</version>
                 <configuration>
                     <java>
-                        <importOrder />
-                        <removeUnusedImports />
+                        <importOrder/>
+                        <removeUnusedImports/>
                         <palantirJavaFormat>
                             <version>2.96.0</version>
                         </palantirJavaFormat>
-                        <formatAnnotations />
+                        <formatAnnotations/>
                     </java>
                 </configuration>
                 <executions>

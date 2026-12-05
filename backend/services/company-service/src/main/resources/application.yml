@@ -8,5 +8,6 @@ spring:
       ddl-auto: validate
     open-in-view: false
 
+
 server:
   port: 5002

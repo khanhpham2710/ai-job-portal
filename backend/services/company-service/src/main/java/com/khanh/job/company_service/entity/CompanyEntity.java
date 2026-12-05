@@ -7,9 +7,7 @@ import com.khanh.job.domain.enums.company.CompanyStatus;
 import com.khanh.job.domain.enums.company.CompanyType;
 import com.khanh.job.domain.enums.company.IndustryType;
 import jakarta.persistence.*;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
 import lombok.*;
 import org.hibernate.annotations.ColumnDefault;
 import org.jspecify.annotations.Nullable;
@@ -65,8 +63,12 @@ public class CompanyEntity extends BaseEntity {
 
     @ElementCollection(fetch = FetchType.LAZY)
     @Builder.Default
-    private List<SocialLink> socialLinks = new ArrayList<>();
+    private Set<SocialLink> socialLinks = new HashSet<>();
 
     @Embedded
     private SearchText searchText;
+
+    @OneToMany(mappedBy = "company")
+    @ElementCollection(fetch = FetchType.LAZY)
+    private Set<Employee> employees = new HashSet<>();
 }

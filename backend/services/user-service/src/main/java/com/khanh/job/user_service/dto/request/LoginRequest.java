@@ -8,6 +8,7 @@ import org.jspecify.annotations.NonNull;
 
 @Data
 @NoArgsConstructor
+@SuppressWarnings("NullAway.Init")
 public class LoginRequest {
 
     @Email @NotBlank private @NonNull String email;

@@ -3,7 +3,7 @@ package com.khanh.job.company_service.service.impl;
 import com.khanh.job.common.BaseQueryModel;
 import com.khanh.job.common.MessageConstant;
 import com.khanh.job.company_service.dto.request.JobRequest;
-import com.khanh.job.company_service.dto.response.JobDTO;
+import com.khanh.job.company_service.dto.response.JobSearchResponse;
 import com.khanh.job.company_service.entity.CompanyEntity;
 import com.khanh.job.company_service.entity.JobCategory;
 import com.khanh.job.company_service.entity.JobEntity;
@@ -11,10 +11,7 @@ import com.khanh.job.company_service.entity.embeddable.JobLocation;
 import com.khanh.job.company_service.entity.embeddable.SalaryRange;
 import com.khanh.job.company_service.mapper.JobMapper;
 import com.khanh.job.company_service.repository.JobRepository;
-import com.khanh.job.company_service.service.CompanyQueryService;
-import com.khanh.job.company_service.service.JobCategoryQueryService;
-import com.khanh.job.company_service.service.JobQueryService;
-import com.khanh.job.company_service.service.JobService;
+import com.khanh.job.company_service.service.*;
 import com.khanh.job.domain.enums.company.JobStatus;
 import com.khanh.job.dto.response.PaginationResponse;
 import com.khanh.job.dto.response.company.BaseJobResponse;
@@ -40,6 +37,8 @@ public class JobServiceImpl implements JobService {
 
     private final JobMapper jobMapper;
 
+    private final CompanyService companyService;
+
     @Override
     public BaseJobResponse createJob(JobRequest req) {
         UUID companyId = req.getCompanyId();
@@ -53,6 +52,8 @@ public class JobServiceImpl implements JobService {
         if (company.isEmpty()) {
             throw new NotFoundException(MessageConstant.ERROR_COMPANY_NOT_FOUND);
         }
+
+        companyService.assertOwner(company.get());
 
         Optional<JobCategory> category = jobCategoryQueryService.getJobCategoryById(req.getCategoryId());
 
@@ -99,7 +100,7 @@ public class JobServiceImpl implements JobService {
     }
 
     @Override
-    public PaginationResponse<JobDTO> getJobs(BaseQueryModel queryModel) {
+    public PaginationResponse<JobSearchResponse> getJobs(BaseQueryModel queryModel) {
         return jobQueryService.getAll(queryModel);
     }
 
@@ -114,17 +115,22 @@ public class JobServiceImpl implements JobService {
     public BaseJobResponse updateJob(UUID jobId, JobRequest req) {
         JobEntity job = findJobEntityById(jobId);
 
-        //        JobCategory category = categoryService.getCategoryEntityById(req.getCategoryId());
+        companyService.assertOwner(job.getCompany());
+
+        Optional<JobCategory> category = jobCategoryQueryService.getJobCategoryById(req.getCategoryId());
+
+        if (category.isEmpty()) {
+            throw new NotFoundException(MessageConstant.ERROR_JOB_CATEGORY_NOT_FOUND);
+        }
 
         job.setTitle(req.getTitle());
         job.setDescription(req.getDescription());
         job.setRequirements(req.getRequirements());
         job.setResponsibilities(req.getResponsibilities());
         job.setBenefits(req.getBenefits());
-        //        job.setCategory(category);
-        //        job.setSkills(skills);
         job.setLocation(buildLocation(req));
         job.setSalaryRange(buildSalaryRange(req));
+        job.setCategory(category.get());
         job.setJobType(req.getJobType());
         job.setWorkMode(req.getWorkMode());
         job.setExperienceLevel(req.getExperienceLevel());

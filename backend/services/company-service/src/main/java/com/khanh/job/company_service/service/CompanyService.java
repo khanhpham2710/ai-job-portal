@@ -2,6 +2,7 @@ package com.khanh.job.company_service.service;
 
 import com.khanh.job.common.BaseQueryModel;
 import com.khanh.job.company_service.dto.request.CRUDCompanyRequest;
+import com.khanh.job.company_service.entity.CompanyEntity;
 import com.khanh.job.dto.response.PaginationResponse;
 import com.khanh.job.dto.response.company.BaseCompanyResponse;
 import com.khanh.job.dto.response.company.CompanyResponse;
@@ -23,6 +24,10 @@ public interface CompanyService {
     BaseCompanyResponse verifyCompany(UUID companyId);
 
     void deleteCompany(UUID companyId) throws Exception;
+
+    void assertOwner(CompanyEntity company, UUID ownerId) throws IllegalAccessError;
+
+    void assertOwner(CompanyEntity company) throws IllegalAccessError;
 
     BaseCompanyResponse deactivateCompany(UUID companyId);
 }

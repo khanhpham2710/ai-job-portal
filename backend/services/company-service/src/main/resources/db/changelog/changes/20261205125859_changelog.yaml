@@ -1,0 +1,81 @@
+databaseChangeLog:
+- changeSet:
+    id: 1796475549744-1
+    author: MIS (generated)
+    changes:
+    - createTable:
+        columns:
+        - column:
+            constraints:
+              nullable: false
+              primaryKey: true
+              primaryKeyName: employeesPK
+            name: id
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: created_at
+            type: TIMESTAMP(6) WITH TIME ZONE
+        - column:
+            constraints:
+              nullable: false
+            name: created_by
+            type: VARCHAR(255)
+        - column:
+            name: deleted_at
+            type: TIMESTAMP(6) WITH TIME ZONE
+        - column:
+            constraints:
+              nullable: false
+            name: updated_at
+            type: TIMESTAMP(6) WITH TIME ZONE
+        - column:
+            constraints:
+              nullable: false
+            name: updated_by
+            type: VARCHAR(255)
+        - column:
+            constraints:
+              nullable: false
+            name: employee_type
+            type: VARCHAR(255)
+        - column:
+            name: end_date
+            type: date
+        - column:
+            name: start_date
+            type: date
+        - column:
+            constraints:
+              nullable: false
+            name: user_id
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: company_id
+            type: UUID
+        tableName: employees
+- changeSet:
+    id: 1796475549744-2
+    author: MIS (generated)
+    changes:
+    - addUniqueConstraint:
+        columnNames: company_entity_id, platform, url
+        constraintName: UK79o7vbqwh2x77dt7t5k7tf7nm
+        tableName: company_entity_social_links
+- changeSet:
+    id: 1796475549744-3
+    author: MIS (generated)
+    changes:
+    - addForeignKeyConstraint:
+        baseColumnNames: company_id
+        baseTableName: employees
+        constraintName: FK1ekpcbo0lmdx6ou8e3fh9j4lq
+        deferrable: false
+        initiallyDeferred: false
+        referencedColumnNames: id
+        referencedTableName: companies
+        validate: true
+

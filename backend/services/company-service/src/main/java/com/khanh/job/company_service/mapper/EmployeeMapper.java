@@ -1,0 +1,11 @@
+package com.khanh.job.company_service.mapper;
+
+import com.khanh.job.company_service.entity.Employee;
+import com.khanh.job.config.GlobalMapperConfig;
+import com.khanh.job.dto.response.company.EmployeeResponse;
+import org.mapstruct.Mapper;
+
+@Mapper(config = GlobalMapperConfig.class)
+public interface EmployeeMapper {
+    EmployeeResponse toResponse(Employee employee);
+}

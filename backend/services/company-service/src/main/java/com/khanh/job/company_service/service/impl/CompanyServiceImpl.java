@@ -6,21 +6,21 @@ import com.khanh.job.common.MessageConstant;
 import com.khanh.job.company_service.dto.request.CRUDCompanyRequest;
 import com.khanh.job.company_service.dto.request.SocialLinkRequest;
 import com.khanh.job.company_service.entity.CompanyEntity;
+import com.khanh.job.company_service.entity.Employee;
 import com.khanh.job.company_service.entity.SocialLink;
 import com.khanh.job.company_service.mapper.CompanyMapper;
 import com.khanh.job.company_service.repository.CompanyRepository;
 import com.khanh.job.company_service.service.CompanyQueryService;
 import com.khanh.job.company_service.service.CompanyService;
+import com.khanh.job.company_service.service.EmployeeQueryService;
 import com.khanh.job.domain.enums.company.CompanyStatus;
+import com.khanh.job.domain.enums.company.EmployeeRole;
 import com.khanh.job.dto.response.PaginationResponse;
 import com.khanh.job.dto.response.company.BaseCompanyResponse;
 import com.khanh.job.dto.response.company.CompanyResponse;
 import com.khanh.job.exception.NotFoundException;
 import com.khanh.job.utils.CurrentUser;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.NonNull;
@@ -35,6 +35,8 @@ public class CompanyServiceImpl implements CompanyService {
     private final CompanyRepository companyRepository;
     private final CompanyQueryService companyQueryService;
     private final CompanyMapper companyMapper;
+
+    private final EmployeeQueryService employeeQueryService;
 
     @Override
     public BaseCompanyResponse createCompany(CRUDCompanyRequest req) {
@@ -67,9 +69,9 @@ public class CompanyServiceImpl implements CompanyService {
         return companyMapper.toBaseResponse(saved);
     }
 
-    private List<SocialLink> mapSocialLinks(List<SocialLinkRequest> socialLinks) {
+    private Set<SocialLink> mapSocialLinks(List<SocialLinkRequest> socialLinks) {
         if (socialLinks == null || socialLinks.isEmpty()) {
-            return new ArrayList<>();
+            return new HashSet<>();
         }
 
         return companyMapper.toEntities(socialLinks);
@@ -80,7 +82,9 @@ public class CompanyServiceImpl implements CompanyService {
         CompanyEntity company = getCompanyEntityById(id);
 
         // if get company list, do not forEach get social links to prevent N+1
-        return companyMapper.toResponse(company, companyMapper.toResponses(company.getSocialLinks()));
+        return companyMapper.toResponse(
+                company,
+                companyMapper.toResponses(company.getSocialLinks().stream().toList()));
     }
 
     @Override
@@ -181,13 +185,28 @@ public class CompanyServiceImpl implements CompanyService {
         validateCompany(req, null);
     }
 
-    private void assertOwner(CompanyEntity company, UUID ownerId) throws IllegalAccessError {
-        if (!company.getOwnerId().equals(ownerId)) {
-            throw new IllegalAccessError(MessageConstant.COMPANY_NOT_BELONG);
+    @Override
+    public void assertOwner(CompanyEntity company, UUID ownerId) throws IllegalAccessError {
+        boolean isOwner = company.getOwnerId().equals(ownerId);
+
+        if (!isOwner) {
+            Set<Employee> employees = company.getEmployees();
+
+            Optional<Employee> employee =
+                    employees.stream().filter(e -> e.getId().equals(ownerId)).findFirst();
+
+            if (employee.isPresent()) {
+                if (!employee.get().getEmployeeType().equals(EmployeeRole.ADMIN)) {
+                    throw new IllegalAccessError(MessageConstant.NOT_COMPANY_ADMIN);
+                }
+            } else {
+                throw new IllegalAccessError(MessageConstant.COMPANY_NOT_BELONG);
+            }
         }
     }
 
-    private void assertOwner(CompanyEntity company) throws IllegalAccessError {
+    @Override
+    public void assertOwner(CompanyEntity company) throws IllegalAccessError {
         AppUserPrincipal currentUser = CurrentUser.getLoginUser();
 
         assertOwner(company, currentUser.userId());

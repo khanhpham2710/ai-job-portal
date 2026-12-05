@@ -1,12 +1,17 @@
 package com.khanh.job.user_service.service;
 
-import com.khanh.job.user_service.dto.response.UserResponse;
+import com.khanh.job.dto.response.user.UserResponse;
+import java.util.List;
 import java.util.UUID;
 
 public interface UserService {
-    public UserResponse getUser();
+    UserResponse getUser();
 
-    public void deleteUser(UUID userId);
+    UserResponse getUserById(UUID userId);
 
-    public void restoreUser(UUID userId);
+    void deleteUser(UUID userId);
+
+    void restoreUser(UUID userId);
+
+    List<UserResponse> getUsersByIds(List<UUID> ids);
 }

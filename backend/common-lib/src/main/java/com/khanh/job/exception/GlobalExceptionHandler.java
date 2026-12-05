@@ -19,6 +19,8 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
@@ -135,6 +137,28 @@ public class GlobalExceptionHandler {
     @ResponseStatus(HttpStatus.FORBIDDEN)
     public ErrorResponse<String> handleAccessError(IllegalAccessError ex) {
         return ErrorResponse.error(msg(MessageConstant.ERROR_FORBIDDEN));
+    }
+
+    @ExceptionHandler(RemoteServiceException.class)
+    public ResponseEntity<Object> handleRemote(RemoteServiceException ex) {
+        String body = ex.getBody();
+
+        if (body == null || body.isBlank()) {
+            return ResponseEntity.status(ex.getStatus())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(ErrorResponse.error(msg(MessageConstant.ERROR_INTERNAL)));
+        }
+
+        return ResponseEntity.status(ex.getStatus())
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(body);
+    }
+
+    // Lỗi kết nối / timeout tới service kia
+    @ExceptionHandler(feign.RetryableException.class)
+    @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE)
+    public ErrorResponse<String> handleRemoteUnavailable(feign.RetryableException ex) {
+        return ErrorResponse.error(msg(MessageConstant.ERROR_INTERNAL));
     }
 
     @ExceptionHandler(Exception.class)

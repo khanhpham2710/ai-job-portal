@@ -1,5 +1,6 @@
 package com.khanh.job.user_service.dto.response;
 
+import com.khanh.job.dto.response.user.UserResponse;
 import lombok.Builder;
 import lombok.Getter;
 

@@ -1,4 +1,4 @@
-package com.khanh.job.user_service.dto.response;
+package com.khanh.job.dto.response.user;
 
 import com.khanh.job.domain.enums.user.UserRole;
 import com.khanh.job.domain.enums.user.UserStatus;

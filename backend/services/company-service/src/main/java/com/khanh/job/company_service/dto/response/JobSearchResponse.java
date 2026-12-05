@@ -17,7 +17,8 @@ import lombok.Setter;
 @NoArgsConstructor
 @Getter
 @Setter
-public class JobDTO {
+@SuppressWarnings("NullAway.Init")
+public class JobSearchResponse {
     private UUID id;
     private String title;
     private String description;

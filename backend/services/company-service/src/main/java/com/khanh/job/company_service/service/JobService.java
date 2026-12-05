@@ -2,7 +2,7 @@ package com.khanh.job.company_service.service;
 
 import com.khanh.job.common.BaseQueryModel;
 import com.khanh.job.company_service.dto.request.JobRequest;
-import com.khanh.job.company_service.dto.response.JobDTO;
+import com.khanh.job.company_service.dto.response.JobSearchResponse;
 import com.khanh.job.dto.response.PaginationResponse;
 import com.khanh.job.dto.response.company.BaseJobResponse;
 import com.khanh.job.dto.response.company.JobResponse;
@@ -14,7 +14,7 @@ public interface JobService {
 
     JobResponse getJobById(UUID id);
 
-    PaginationResponse<JobDTO> getJobs(BaseQueryModel queryModel);
+    PaginationResponse<JobSearchResponse> getJobs(BaseQueryModel queryModel);
 
     List<BaseJobResponse> getJobsByCompany(UUID companyId);
 

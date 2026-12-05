@@ -1,6 +1,7 @@
 package com.khanh.job.user_service.service;
 
 import com.khanh.job.user_service.entity.UserEntity;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.jspecify.annotations.NonNull;
@@ -13,4 +14,6 @@ public interface UserQueryService {
     Optional<UserEntity> findById(UUID id);
 
     @NonNull UserEntity findCurrentUser();
+
+    List<UserEntity> findByIds(@NonNull List<UUID> ids);
 }

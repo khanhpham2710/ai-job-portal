@@ -8,6 +8,7 @@ import com.khanh.job.user_service.entity.specifications.UserSpecification;
 import com.khanh.job.user_service.repository.UserRepository;
 import com.khanh.job.user_service.service.UserQueryService;
 import com.khanh.job.utils.CurrentUser;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -43,5 +44,10 @@ public class UserQueryServiceImpl implements UserQueryService {
 
         return this.findById(currentUser.userId())
                 .orElseThrow(() -> new NotFoundException(ErrorMessage.USER_NOT_FOUND));
+    }
+
+    @Override
+    public List<UserEntity> findByIds(@NonNull List<UUID> ids) {
+        return userRepository.findAllActiveByIds(ids);
     }
 }

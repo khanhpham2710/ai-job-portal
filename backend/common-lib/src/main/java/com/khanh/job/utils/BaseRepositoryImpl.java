@@ -65,7 +65,7 @@ public class BaseRepositoryImpl<T extends BaseEntity> extends SimpleJpaRepositor
     }
 
     @Override
-    public List<T> findAllActiveById(Iterable<UUID> ids) {
+    public List<T> findAllActiveByIds(Iterable<UUID> ids) {
         List<UUID> idList = toList(ids);
 
         return idList.isEmpty()

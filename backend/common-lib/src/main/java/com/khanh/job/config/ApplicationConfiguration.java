@@ -1,10 +1,14 @@
 package com.khanh.job.config;
 
 import com.khanh.job.common.CommonAppProperties;
+import com.khanh.job.common.FeignErrorDecoder;
+import com.khanh.job.common.FeignJwtInterceptor;
 import com.khanh.job.common.QueryModelResolver;
 import com.khanh.job.exception.GlobalExceptionHandler;
 import com.khanh.job.security.JwtAuthenticationFilter;
 import com.khanh.job.security.JwtAuthenticator;
+import feign.RequestInterceptor;
+import feign.codec.ErrorDecoder;
 import java.util.List;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
@@ -62,5 +66,17 @@ public class ApplicationConfiguration implements WebMvcConfigurer {
     @ConditionalOnMissingBean(GlobalExceptionHandler.class)
     GlobalExceptionHandler globalExceptionHandler(MessageSource messageSource) {
         return new GlobalExceptionHandler(messageSource);
+    }
+
+    @Bean
+    @ConditionalOnMissingBean(ErrorDecoder.class)
+    public ErrorDecoder errorDecoder() {
+        return new FeignErrorDecoder();
+    }
+
+    @Bean
+    @ConditionalOnMissingBean(RequestInterceptor.class)
+    public RequestInterceptor requestInterceptor() {
+        return new FeignJwtInterceptor();
     }
 }

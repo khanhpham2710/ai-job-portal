@@ -17,6 +17,7 @@ public final class MessageConstant {
 
     public static final String ERROR_RESUME_NOT_BELONG = "error.resume.not_belong";
     public static final String COMPANY_NOT_BELONG = "error.company.not_belong";
+    public static final String NOT_COMPANY_ADMIN = "error.not_company_admin";
 
     public static final String EMAIL_EXISTS = "error.email.exists";
     public static final String COMPANY_NAME_EXISTS = "error.company_name.exists";
