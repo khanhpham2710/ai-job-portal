@@ -3,6 +3,7 @@ package com.khanh.job.company_service.service.impl;
 import com.khanh.job.common.BaseQueryModel;
 import com.khanh.job.common.MessageConstant;
 import com.khanh.job.company_service.dto.request.JobRequest;
+import com.khanh.job.company_service.dto.response.JobDTO;
 import com.khanh.job.company_service.entity.CompanyEntity;
 import com.khanh.job.company_service.entity.JobCategory;
 import com.khanh.job.company_service.entity.JobEntity;
@@ -15,6 +16,7 @@ import com.khanh.job.company_service.service.JobCategoryQueryService;
 import com.khanh.job.company_service.service.JobQueryService;
 import com.khanh.job.company_service.service.JobService;
 import com.khanh.job.domain.enums.company.JobStatus;
+import com.khanh.job.dto.response.PaginationResponse;
 import com.khanh.job.dto.response.company.BaseJobResponse;
 import com.khanh.job.dto.response.company.JobResponse;
 import com.khanh.job.exception.NotFoundException;
@@ -97,8 +99,8 @@ public class JobServiceImpl implements JobService {
     }
 
     @Override
-    public List<BaseJobResponse> getJobs(BaseQueryModel queryModel) {
-        return List.of();
+    public PaginationResponse<JobDTO> getJobs(BaseQueryModel queryModel) {
+        return jobQueryService.getAll(queryModel);
     }
 
     @Override

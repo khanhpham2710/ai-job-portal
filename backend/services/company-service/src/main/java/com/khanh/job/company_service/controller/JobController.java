@@ -5,8 +5,10 @@ import com.khanh.job.common.BaseQueryModel;
 import com.khanh.job.common.MessageConstant;
 import com.khanh.job.common.QueryModel;
 import com.khanh.job.company_service.dto.request.JobRequest;
+import com.khanh.job.company_service.dto.response.JobDTO;
 import com.khanh.job.company_service.service.JobService;
 import com.khanh.job.dto.response.ApiResponse;
+import com.khanh.job.dto.response.PaginationResponse;
 import com.khanh.job.dto.response.company.BaseJobResponse;
 import com.khanh.job.dto.response.company.JobResponse;
 import jakarta.validation.Valid;
@@ -35,7 +37,7 @@ public class JobController extends BaseController {
     }
 
     @GetMapping
-    public ApiResponse<List<BaseJobResponse>> getJobs(@QueryModel BaseQueryModel queryModel) {
+    public ApiResponse<PaginationResponse<JobDTO>> getJobs(@QueryModel BaseQueryModel queryModel) {
         return createSuccessResponse(jobService.getJobs(queryModel));
     }
 

@@ -3,7 +3,6 @@ package com.khanh.job.company_service.dto.request;
 import com.khanh.job.domain.enums.company.ExperienceLevel;
 import com.khanh.job.domain.enums.company.WorkMode;
 import com.khanh.job.domain.enums.user.JobType;
-import com.khanh.job.utils.validator.EnumValidator;
 import jakarta.validation.constraints.*;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -37,7 +36,6 @@ public class JobRequest {
     private String city;
     private String state;
 
-    @EnumValidator(enumClass = JobType.class)
     private String country;
 
     private String zipCode;
