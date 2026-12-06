@@ -5,12 +5,14 @@ import com.khanh.job.config.AuditingConfiguration;
 import com.khanh.job.utils.BaseRepositoryImpl;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.cloud.openfeign.EnableFeignClients;
 import org.springframework.context.annotation.Import;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 
 @SpringBootApplication(scanBasePackages = "com.khanh.job")
 @Import({ApplicationConfiguration.class, AuditingConfiguration.class})
 @EnableJpaRepositories(repositoryBaseClass = BaseRepositoryImpl.class)
+@EnableFeignClients
 public class UserServiceApplication {
 
     public static void main(String[] args) {

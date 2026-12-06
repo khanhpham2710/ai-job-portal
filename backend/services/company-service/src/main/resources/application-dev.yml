@@ -4,22 +4,6 @@ spring:
     username: postgres
     password: ${DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
-  jpa:
-    open-in-view: false
-    properties:
-      hibernate:
-        format_sql: true
-        highlight_sql: true
-        generate_statistics: true   # đếm số query mỗi session, dùng để phát hiện N+1
-  cloud:
-    openfeign:
-      client:
-        config:
-          JOB-PORTAL-USER-SERVICE:
-            url: http://localhost:5001
-            connectTimeout: 5000
-            readTimeout: 5000
-            loggerLevel: basic
 application:
   security:
     jwt:
@@ -29,10 +13,3 @@ application:
         secret: ${JWT_ACCESS_SECRET:ZGV2LWFjY2Vzcy1zZWNyZXQta2V5LWNoYW5nZS1tZS0wMTIzNDU2Nzg5}
         expiration: 1h
         issuer: job-portal
-
-logging:
-  level:
-    org.hibernate.SQL: DEBUG                  # câu SQL
-    org.hibernate.orm.jdbc.bind: TRACE        # giá trị tham số
-    org.hibernate.stat: DEBUG                 # thống kê (tùy chọn)
-    org.hibernate.engine.internal.StatisticalLoggingSessionEventListener: INFO

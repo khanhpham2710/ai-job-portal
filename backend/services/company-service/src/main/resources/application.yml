@@ -1,13 +1,14 @@
 spring:
   application:
-    name: company-service
+    name: job-portal-company-service
   profiles:
     active: dev
   jpa:
     hibernate:
       ddl-auto: validate
     open-in-view: false
-
+  config:
+    import: optional:configserver:http://localhost:8888
 
 server:
   port: 5002
