@@ -23,6 +23,7 @@ public final class MessageConstant {
     public static final String COMPANY_NAME_EXISTS = "error.company_name.exists";
     public static final String COMPANY_NUMBER_EXISTS = "error.company_number.exists";
     public static final String CATEGORY_NAME_EXISTS = "error.category_name.exists";
+    public static final String CAN_NOT_SELF_ASSIGN_ADMIN = "error.can_not_assign_admin";
     public static final String ERROR_CONFLICT = "error.conflict";
 
     public static final String JOB_EXPIRED = "job.expired";

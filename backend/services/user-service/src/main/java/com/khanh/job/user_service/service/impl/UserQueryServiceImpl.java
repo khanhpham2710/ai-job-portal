@@ -1,7 +1,7 @@
 package com.khanh.job.user_service.service.impl;
 
 import com.khanh.job.common.AppUserPrincipal;
-import com.khanh.job.exception.ErrorMessage;
+import com.khanh.job.common.MessageConstant;
 import com.khanh.job.exception.NotFoundException;
 import com.khanh.job.user_service.entity.UserEntity;
 import com.khanh.job.user_service.entity.specifications.UserSpecification;
@@ -39,11 +39,11 @@ public class UserQueryServiceImpl implements UserQueryService {
         AppUserPrincipal currentUser = CurrentUser.getCurrentUser();
 
         if (currentUser == null) {
-            throw new NotFoundException(ErrorMessage.USER_NOT_FOUND);
+            throw new NotFoundException(MessageConstant.ERROR_USER_NOT_FOUND);
         }
 
         return this.findById(currentUser.userId())
-                .orElseThrow(() -> new NotFoundException(ErrorMessage.USER_NOT_FOUND));
+                .orElseThrow(() -> new NotFoundException(MessageConstant.ERROR_USER_NOT_FOUND));
     }
 
     @Override

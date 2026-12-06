@@ -1,7 +1,7 @@
 package com.khanh.job.user_service.service.impl;
 
+import com.khanh.job.common.MessageConstant;
 import com.khanh.job.dto.response.user.UserResponse;
-import com.khanh.job.exception.ErrorMessage;
 import com.khanh.job.exception.NotFoundException;
 import com.khanh.job.user_service.entity.UserEntity;
 import com.khanh.job.user_service.mapper.UserMapper;
@@ -55,6 +55,8 @@ public class UserServiceImpl implements UserService {
     }
 
     private UserEntity findEntityById(UUID userId) {
-        return userQueryService.findById(userId).orElseThrow(() -> new NotFoundException(ErrorMessage.USER_NOT_FOUND));
+        return userQueryService
+                .findById(userId)
+                .orElseThrow(() -> new NotFoundException(MessageConstant.ERROR_USER_NOT_FOUND));
     }
 }

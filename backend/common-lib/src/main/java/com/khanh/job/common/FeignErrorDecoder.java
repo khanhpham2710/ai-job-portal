@@ -13,9 +13,7 @@ public class FeignErrorDecoder implements ErrorDecoder {
     public Exception decode(String methodKey, Response response) {
         String body = null;
         try {
-            if (response.body() != null) {
-                body = new String(response.body().asInputStream().readAllBytes(), StandardCharsets.UTF_8);
-            }
+            body = new String(response.body().asInputStream().readAllBytes(), StandardCharsets.UTF_8);
         } catch (IOException ignored) {
             // không đọc được body thì thôi, vẫn giữ status
         }

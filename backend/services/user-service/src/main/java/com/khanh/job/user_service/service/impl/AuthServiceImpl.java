@@ -1,8 +1,8 @@
 package com.khanh.job.user_service.service.impl;
 
+import com.khanh.job.common.MessageConstant;
 import com.khanh.job.domain.enums.user.UserRole;
 import com.khanh.job.domain.enums.user.UserStatus;
-import com.khanh.job.exception.ErrorMessage;
 import com.khanh.job.exception.NotFoundException;
 import com.khanh.job.user_service.dto.request.LoginRequest;
 import com.khanh.job.user_service.dto.request.SignupRequest;
@@ -46,11 +46,11 @@ public class AuthServiceImpl implements AuthService {
     public AuthResponse signup(SignupRequest req) {
 
         if (userQueryService.existsByEmail(req.getEmail())) {
-            throw new IllegalArgumentException(ErrorMessage.USER_ALREADY_EXISTS);
+            throw new IllegalArgumentException(MessageConstant.EMAIL_EXISTS);
         }
 
         if (req.getRole() == UserRole.ROLE_ADMIN) {
-            throw new IllegalArgumentException("cannot self-register as role admin");
+            throw new IllegalArgumentException(MessageConstant.CAN_NOT_SELF_ASSIGN_ADMIN);
         }
 
         String encodedPassword =
@@ -82,10 +82,10 @@ public class AuthServiceImpl implements AuthService {
     public LoginResponse login(LoginRequest req) {
         UserEntity user = userQueryService
                 .findByEmail(req.getEmail())
-                .orElseThrow(() -> new NotFoundException(ErrorMessage.USER_NOT_FOUND));
+                .orElseThrow(() -> new NotFoundException(MessageConstant.ERROR_USER_NOT_FOUND));
 
         if (!passwordEncoder.matches(req.getPassword(), user.getPassword())) {
-            throw new IllegalArgumentException("Invalid email or password");
+            throw new IllegalArgumentException(MessageConstant.ERROR_AUTH_INVALID_CREDENTIALS);
         }
         UserDetails userDetails = user.toUserDetail();
 
