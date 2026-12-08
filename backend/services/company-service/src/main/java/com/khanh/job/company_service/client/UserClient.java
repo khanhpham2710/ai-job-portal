@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 
-@FeignClient(name = "job-portal-user-service")
+@FeignClient(name = "job-portal-user-service", url = "${services.user.url:http://localhost:5001}")
 public interface UserClient {
 
     @GetMapping("/api/v1/user/{userId}")

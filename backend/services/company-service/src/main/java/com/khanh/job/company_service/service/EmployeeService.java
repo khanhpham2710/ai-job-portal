@@ -7,4 +7,6 @@ import java.util.UUID;
 
 public interface EmployeeService {
     List<EmployeeResponse> addEmployees(CRUDEmployeesRequest request, UUID companyId);
+
+    List<EmployeeResponse> getEmployeesByCompanyId(UUID companyId);
 }

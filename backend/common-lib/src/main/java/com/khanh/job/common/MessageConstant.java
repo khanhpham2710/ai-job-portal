@@ -14,6 +14,7 @@ public final class MessageConstant {
     public static final String ERROR_AUTH_INVALID_CREDENTIALS = "error.auth.invalid_credentials";
     public static final String ERROR_UNAUTHENTICATED = "error.auth.unauthenticated";
     public static final String ERROR_FORBIDDEN = "error.forbidden";
+    public static final String ERROR_SERVICE_UNAVAILABLE = "error.service.unavailable";
 
     public static final String ERROR_RESUME_NOT_BELONG = "error.resume.not_belong";
     public static final String COMPANY_NOT_BELONG = "error.company.not_belong";

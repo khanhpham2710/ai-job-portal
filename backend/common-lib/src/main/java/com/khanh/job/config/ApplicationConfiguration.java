@@ -1,9 +1,9 @@
 package com.khanh.job.config;
 
 import com.khanh.job.common.CommonAppProperties;
-import com.khanh.job.common.FeignErrorDecoder;
 import com.khanh.job.common.FeignJwtInterceptor;
 import com.khanh.job.common.QueryModelResolver;
+import com.khanh.job.exception.FeignErrorDecoder;
 import com.khanh.job.exception.GlobalExceptionHandler;
 import com.khanh.job.security.JwtAuthenticationFilter;
 import com.khanh.job.security.JwtAuthenticator;
@@ -23,6 +23,7 @@ import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.method.support.HandlerMethodArgumentResolver;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+import tools.jackson.databind.ObjectMapper;
 
 @AutoConfiguration
 public class ApplicationConfiguration implements WebMvcConfigurer {
@@ -70,8 +71,8 @@ public class ApplicationConfiguration implements WebMvcConfigurer {
 
     @Bean
     @ConditionalOnMissingBean(ErrorDecoder.class)
-    public ErrorDecoder errorDecoder() {
-        return new FeignErrorDecoder();
+    public ErrorDecoder errorDecoder(ObjectMapper objectMapper) {
+        return new FeignErrorDecoder(objectMapper);
     }
 
     @Bean

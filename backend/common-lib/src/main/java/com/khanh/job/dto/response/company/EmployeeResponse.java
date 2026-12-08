@@ -18,5 +18,5 @@ public class EmployeeResponse {
     private LocalDate startDate;
     private LocalDate endDate;
 
-    private EmployeeRole employeeRole;
+    private EmployeeRole employeeType;
 }

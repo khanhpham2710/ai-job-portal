@@ -4,18 +4,16 @@ import com.khanh.job.common.MessageConstant;
 import com.khanh.job.domain.enums.EnumValidationType;
 import com.khanh.job.utils.EnumHelper;
 import com.khanh.job.utils.validator.EnumValidator;
+import feign.RetryableException;
+import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
-import java.util.ArrayList;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
+import org.springframework.cloud.client.circuitbreaker.NoFallbackAvailableException;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.http.HttpStatus;
@@ -140,25 +138,27 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(RemoteServiceException.class)
-    public ResponseEntity<Object> handleRemote(RemoteServiceException ex) {
-        String body = ex.getBody();
+    public ResponseEntity<ErrorResponse<Object>> handleRemote(RemoteServiceException ex) {
+        Object body = ex.getBody();
 
-        if (body == null || body.isBlank()) {
-            return ResponseEntity.status(ex.getStatus())
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .body(ErrorResponse.error(msg(MessageConstant.ERROR_INTERNAL)));
+        if (body == null || (body instanceof String str && str.isBlank())) {
+            body = msg(MessageConstant.ERROR_INTERNAL);
         }
 
         return ResponseEntity.status(ex.getStatus())
                 .contentType(MediaType.APPLICATION_JSON)
-                .body(body);
+                .body(ErrorResponse.error(body));
     }
 
-    // Lỗi kết nối / timeout tới service kia
-    @ExceptionHandler(feign.RetryableException.class)
-    @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE)
-    public ErrorResponse<String> handleRemoteUnavailable(feign.RetryableException ex) {
-        return ErrorResponse.error(msg(MessageConstant.ERROR_INTERNAL));
+    @ExceptionHandler({NoFallbackAvailableException.class, CallNotPermittedException.class, RetryableException.class})
+    public ResponseEntity<ErrorResponse<Object>> handleUnavailable(Exception ex) {
+        if (ex.getCause() instanceof RemoteServiceException rse) {
+            return handleRemote(rse);
+        }
+
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(ErrorResponse.error(msg(MessageConstant.ERROR_SERVICE_UNAVAILABLE)));
     }
 
     @ExceptionHandler(Exception.class)

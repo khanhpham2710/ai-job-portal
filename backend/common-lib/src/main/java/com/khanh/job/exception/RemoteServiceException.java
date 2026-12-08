@@ -8,9 +8,9 @@ import org.springframework.http.HttpStatusCode;
 public class RemoteServiceException extends RuntimeException {
 
     private final HttpStatusCode status;
-    private final @Nullable String body;
+    private final @Nullable Object body;
 
-    public RemoteServiceException(HttpStatusCode status, @Nullable String body) {
+    public RemoteServiceException(HttpStatusCode status, @Nullable Object body) {
         super("Remote service returned " + status.value());
         this.status = status;
         this.body = body;

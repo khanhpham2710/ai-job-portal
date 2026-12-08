@@ -94,4 +94,19 @@ public class EmployeeServiceImpl implements EmployeeService {
 
         return newEmployees.stream().map(employeeMapper::toResponse).collect(Collectors.toList());
     }
+
+    @Override
+    public List<EmployeeResponse> getEmployeesByCompanyId(UUID companyId) {
+        CompanyEntity company = companyQueryService
+                .getCompanyById(companyId)
+                .orElseThrow(() -> new NotFoundException(MessageConstant.ERROR_COMPANY_NOT_FOUND));
+
+        Set<Employee> employees = employeeQueryService.findCurrentEmployeesByCompanyId(companyId);
+
+        List<UUID> userIds = employees.stream().map(Employee::getUserId).toList();
+
+        List<UserResponse> responses = userClient.getUsersByIds(userIds).result();
+
+        return employees.stream().map(employeeMapper::toResponse).collect(Collectors.toList());
+    }
 }

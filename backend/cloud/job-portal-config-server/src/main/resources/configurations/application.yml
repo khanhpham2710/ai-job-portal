@@ -6,25 +6,42 @@ spring:
         format_sql: true
         highlight_sql: true
         generate_statistics: true   # đếm số query mỗi session, dùng để phát hiện N+1
+  cloud:
+    openfeign:
+      circuitbreaker:
+        enabled: true
+      client:
+        config:
+          default:
+            connect-timeout: 2000
+            read-timeout: 5000
+            logger-level: basic
 
-  spring:
-    cloud:
-      openfeign:
-        client:
-          config:
-            default:
-              connectTimeout: 5000
-              readTimeout: 5000
-              loggerLevel: basic
+services:
+  user:
+    url: http://localhost:5001
+  company:
+    url: http://localhost:5002
 
 eureka:
   client:
-    fetch-registry: true
-    register-with-eureka: true
     service-url:
       defaultZone: http://localhost:8761/eureka/
   instance:
     prefer-ip-address: true
+
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+  timelimiter:
+    configs:
+      default:
+        timeout-duration: 5s
 
 logging:
   level:

@@ -4,7 +4,9 @@ import com.khanh.job.common.BaseController;
 import com.khanh.job.company_service.dto.request.CRUDEmployeesRequest;
 import com.khanh.job.company_service.service.EmployeeService;
 import com.khanh.job.dto.response.ApiResponse;
+import com.khanh.job.dto.response.company.EmployeeResponse;
 import jakarta.validation.Valid;
+import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -22,5 +24,9 @@ public class EmployeeController extends BaseController {
         employeeService.addEmployees(request, companyId);
         return createSuccessResponse("Successfully added employee to company", HttpStatus.CREATED);
     }
-    ;
+
+    @GetMapping("/{companyId}")
+    public ApiResponse<List<EmployeeResponse>> getEmployeesByCompanyId(@PathVariable UUID companyId) {
+        return createSuccessResponse(employeeService.getEmployeesByCompanyId(companyId));
+    }
 }
