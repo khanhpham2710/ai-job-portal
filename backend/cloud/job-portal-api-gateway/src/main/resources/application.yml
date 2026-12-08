@@ -14,6 +14,11 @@ spring:
                 - Path=/api/users/**
               filters:
                 - StripPrefix=2
+                - name: CircuitBreaker
+                  args:
+                    id: userServiceCB
+                    name: userServiceCB
+                    fallbackUri: forward:/fallback/user
 
             - id: company-service-routes
               uri: lb://job-portal-company-service
@@ -21,6 +26,11 @@ spring:
                 - Path=/api/companies/**
               filters:
                 - StripPrefix=2
+                - name: CircuitBreaker
+                  args:
+                    id: companyServiceCB
+                    name: companyServiceCB
+                    fallbackUri: forward:/fallback/company
 
 server:
   port: 5000
@@ -33,3 +43,30 @@ eureka:
       defaultZone: http://localhost:8761/eureka/
   instance:
     prefer-ip-address: true
+
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 3
+        automatic-transition-from-open-to-half-open-enabled: true
+    instances:
+      userServiceCB:
+        base-config: default
+      companyServiceCB:
+        base-config: default
+
+  timelimiter:
+    configs:
+      default:
+        timeout-duration: 5s
+    instances:
+      userServiceCB:
+        base-config: default
+      companyServiceCB:
+        base-config: default
