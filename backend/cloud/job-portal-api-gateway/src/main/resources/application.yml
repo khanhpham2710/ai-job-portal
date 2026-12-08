@@ -1,0 +1,35 @@
+spring:
+  application:
+    name: job-portal-api-gateway
+  config:
+    import: optional:configserver:http://localhost:8888
+  cloud:
+    gateway:
+      server:
+        webmvc:
+          routes:
+            - id: user-service-routes
+              uri: lb://job-portal-user-service
+              predicates:
+                - Path=/api/users/**
+              filters:
+                - StripPrefix=2
+
+            - id: company-service-routes
+              uri: lb://job-portal-company-service
+              predicates:
+                - Path=/api/companies/**
+              filters:
+                - StripPrefix=2
+
+server:
+  port: 5000
+
+eureka:
+  client:
+    fetch-registry: true
+    register-with-eureka: true
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true
