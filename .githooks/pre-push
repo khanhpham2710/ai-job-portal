@@ -1,0 +1,16 @@
+#!/bin/sh
+
+ROOT=$(git rev-parse --show-toplevel)
+cd "$ROOT/backend" || exit 1
+
+MVN=mvn
+[ -x ./mvnw ] && MVN=./mvnw
+
+echo "pre-push: chạy $MVN verify (toàn bộ system) ..."
+if ! $MVN -B -ntp verify; then
+  echo "pre-push: build/test lỗi, push bị huỷ."
+  exit 1
+fi
+
+echo "pre-push: OK"
+exit 0

@@ -27,5 +27,6 @@ public class JobCategory extends BaseEntity {
     private JobCategory parent;
 
     @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
     private List<JobCategory> subCategories = new ArrayList<>();
 }

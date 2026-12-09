@@ -3,7 +3,10 @@ package com.khanh.job.company_service.dto.request;
 import com.khanh.job.domain.enums.company.ExperienceLevel;
 import com.khanh.job.domain.enums.company.WorkMode;
 import com.khanh.job.domain.enums.user.JobType;
-import jakarta.validation.constraints.*;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
@@ -62,7 +65,8 @@ public class JobRequest {
     // Posting details
     // -------------------------------------------------------
 
-    @Min(value = 1) private Integer openings = 1;
+    @Min(value = 1) @Builder.Default
+    private Integer openings = 1;
 
     private LocalDate applicationDeadline;
     private LocalDate expiresAt;
