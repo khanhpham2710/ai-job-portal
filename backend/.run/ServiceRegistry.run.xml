@@ -1,24 +1,10 @@
-
 <component name="ProjectRunConfigurationManager">
-  <configuration default="false"
-                 name="ServiceRegistry"
-                 type="SpringBootApplicationConfigurationType"
-                 factoryName="Spring Boot">
-
-    <module name="job-portal-service-registry"/>
-
-    <option name="SPRING_BOOT_MAIN_CLASS"
-            value="com.khanh.job.job_portal_service_registry.JobPortalServiceRegistryApplication"/>
-
-    <option name="WORKING_DIRECTORY"
-            value="$PROJECT_DIR$"/>
-
+  <configuration default="false" name="ServiceRegistry" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot">
+    <module name="job-portal-service-registry" />
+    <option name="SPRING_BOOT_MAIN_CLASS" value="com.khanh.job.job_portal_service_registry.JobPortalServiceRegistryApplication" />
+    <option name="WORKING_DIRECTORY" value="file://$PROJECT_DIR$" />
     <method v="2">
-      <option name="Make" enabled="true"/>
+      <option name="Make" enabled="true" />
     </method>
-
-    <envs>
-      <env name="DB_PASSWORD" value=""/>
-    </envs>
   </configuration>
 </component>

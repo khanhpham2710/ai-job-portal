@@ -69,7 +69,6 @@ public class CompanyEntity extends BaseEntity {
     private SearchText searchText;
 
     @OneToMany(mappedBy = "company")
-    @ElementCollection(fetch = FetchType.LAZY)
     @Builder.Default
     private Set<Employee> employees = new HashSet<>();
 }

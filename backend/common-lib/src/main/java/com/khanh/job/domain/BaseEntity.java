@@ -27,6 +27,7 @@ public abstract class BaseEntity implements Serializable {
 
     @PrePersist
     protected void prePersist() {
+        //noinspection ConstantValue
         if (id == null) {
             id = UUIDGenerator.generateUUID();
         }

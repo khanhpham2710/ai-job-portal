@@ -1,0 +1,9 @@
+databaseChangeLog:
+- changeSet:
+    id: 1797033157000-1
+    author: MSI (generated)
+    changes:
+    - dropUniqueConstraint:
+        constraintName: uc_companiesowner_id_col
+        tableName: companies
+
