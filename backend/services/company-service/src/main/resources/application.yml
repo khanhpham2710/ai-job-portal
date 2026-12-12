@@ -12,3 +12,19 @@ spring:
 
 server:
   port: 5002
+
+application:
+  security:
+    jwt:
+      public-paths:
+        - /actuator/health
+        - /swagger-ui.html
+        - /swagger-ui/**
+        - /api-docs/**
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /api-docs
+  show-actuator: true

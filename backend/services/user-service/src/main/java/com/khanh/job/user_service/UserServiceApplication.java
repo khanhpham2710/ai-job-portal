@@ -2,6 +2,7 @@ package com.khanh.job.user_service;
 
 import com.khanh.job.config.ApplicationConfiguration;
 import com.khanh.job.config.AuditingConfiguration;
+import com.khanh.job.config.OpenAPIConfig;
 import com.khanh.job.utils.BaseRepositoryImpl;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -10,7 +11,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 
 @SpringBootApplication(scanBasePackages = "com.khanh.job")
-@Import({ApplicationConfiguration.class, AuditingConfiguration.class})
+@Import({ApplicationConfiguration.class, AuditingConfiguration.class, OpenAPIConfig.class})
 @EnableJpaRepositories(repositoryBaseClass = BaseRepositoryImpl.class)
 @EnableFeignClients
 public class UserServiceApplication {

@@ -9,10 +9,6 @@ spring:
 application:
   security:
     jwt:
-      public-paths:
-        - /actuator/health
-        - /api/auth/**
-        - /api/v1/home/**
       access:
         secret: ${JWT_ACCESS_SECRET:ZGV2LWFjY2Vzcy1zZWNyZXQta2V5LWNoYW5nZS1tZS0wMTIzNDU2Nzg5}
         expiration: 7d
