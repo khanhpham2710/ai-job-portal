@@ -22,9 +22,14 @@ application:
         - /swagger-ui/**
         - /api-docs/**
 
+app:
+  api:
+    server-url: /api/companies
+
 springdoc:
-  swagger-ui:
-    path: /swagger-ui.html
   api-docs:
+    enabled: true
     path: /api-docs
-  show-actuator: true
+
+  swagger-ui:
+    enabled: false

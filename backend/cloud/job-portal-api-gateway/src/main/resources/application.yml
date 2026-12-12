@@ -70,3 +70,21 @@ resilience4j:
         base-config: default
       companyServiceCB:
         base-config: default
+
+springdoc:
+  api-docs:
+    enabled: true
+    path: /api-docs
+
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html
+    disable-swagger-default-url: true
+    urls:
+      - name: Gateway Service
+        url: /api-docs
+      - name: User Service
+        url: /api/users/api-docs
+      - name: Company Service
+        url: /api/companies/api-docs
+    urls-primary-name: Gateway Service
