@@ -18,7 +18,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/v1/companies")
+@RequestMapping("/companies")
 @RequiredArgsConstructor
 public class CompanyController extends BaseController {
 

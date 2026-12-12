@@ -19,7 +19,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/v1/jobs")
+@RequestMapping("/jobs")
 @RequiredArgsConstructor
 public class JobController extends BaseController {
     private final JobService jobService;

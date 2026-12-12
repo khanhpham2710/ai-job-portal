@@ -43,6 +43,7 @@
         <nullaway.version>0.12.10</nullaway.version>
 
         <spring-cloud.version>2026.0.0</spring-cloud.version>
+        <openapi.version>3.2.1</openapi.version>
 
         <!-- Liquibase diff: module con có thể ghi đè -->
         <entity.package>com.khanh.job</entity.package>
@@ -125,7 +126,7 @@
             <dependency>
                 <groupId>org.springdoc</groupId>
                 <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
-                <version>3.2.1</version>
+                <version>${openapi.version}</version>
             </dependency>
 
         </dependencies>

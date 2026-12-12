@@ -9,10 +9,11 @@ spring:
         webmvc:
           routes:
             - id: user-service-routes
-              uri: lb://job-portal-user-service
+              uri: lb://JOB-PORTAL-USER-SERVICE
               predicates:
                 - Path=/api/users/**
               filters:
+                - AddRequestHeader=X-Gateway-Prefix, /api/users
                 - StripPrefix=2
                 - name: CircuitBreaker
                   args:
@@ -21,10 +22,11 @@ spring:
                     fallbackUri: forward:/fallback/user
 
             - id: company-service-routes
-              uri: lb://job-portal-company-service
+              uri: lb://JOB-PORTAL-COMPANY-SERVICE
               predicates:
                 - Path=/api/companies/**
               filters:
+                - AddRequestHeader=X-Gateway-Prefix, /api/companies
                 - StripPrefix=2
                 - name: CircuitBreaker
                   args:
@@ -70,3 +72,21 @@ resilience4j:
         base-config: default
       companyServiceCB:
         base-config: default
+
+springdoc:
+  api-docs:
+    enabled: true
+    path: /api-docs
+
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html
+    disable-swagger-default-url: true
+    urls:
+      - name: Gateway Service
+        url: /api-docs
+      - name: User Service
+        url: /api/users/api-docs
+      - name: Company Service
+        url: /api/companies/api-docs
+    urls-primary-name: Gateway Service

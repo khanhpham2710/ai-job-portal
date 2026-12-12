@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/v1/job-categories")
+@RequestMapping("/job-categories")
 public class JobCategoryController extends BaseController {
 
     private final JobCategoryService jobCategoryService;

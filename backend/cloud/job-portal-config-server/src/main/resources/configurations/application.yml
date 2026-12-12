@@ -26,12 +26,6 @@ spring:
             read-timeout: 5000
             logger-level: basic
 
-services:
-  user:
-    url: http://localhost:5001
-  company:
-    url: http://localhost:5002
-
 eureka:
   client:
     service-url:

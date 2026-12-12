@@ -16,7 +16,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/v1/resumes")
+@RequestMapping("/resumes")
 @RequiredArgsConstructor
 public class ResumeController extends BaseController {
 
