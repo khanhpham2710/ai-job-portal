@@ -3,33 +3,46 @@ package com.khanh.job.utils;
 import com.khanh.job.common.AppUserPrincipal;
 import com.khanh.job.domain.BaseEntity;
 import com.khanh.job.domain.BaseEntity_;
+import com.khanh.job.exception.DuplicateIdException;
+import com.khanh.job.exception.EntityAlreadyDeletedException;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.Tuple;
 import jakarta.persistence.criteria.*;
+import jakarta.persistence.metamodel.Attribute;
+import jakarta.persistence.metamodel.SingularAttribute;
 import java.time.Instant;
 import java.util.*;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
-import org.springframework.dao.DuplicateKeyException;
 import org.springframework.dao.EmptyResultDataAccessException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.support.JpaEntityInformation;
 import org.springframework.data.jpa.repository.support.SimpleJpaRepository;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.Assert;
 
 public class BaseRepositoryImpl<T extends BaseEntity> extends SimpleJpaRepository<T, UUID>
         implements BaseRepository<T> {
 
+    private static final int LOAD_BATCH_SIZE = 500;
+    // Mỗi phần tử là một mệnh đề (id AND version) nối bằng OR, nên chunk nhỏ hơn
+    private static final int VERSIONED_CHUNK_SIZE = 200;
+    private static final int DEFAULT_LOCK_TIMEOUT_MS = 5_000;
+
     private final JpaEntityInformation<T, UUID> entityInformation;
     private final EntityManager em;
+    private final @Nullable String versionAttribute;
 
     public BaseRepositoryImpl(JpaEntityInformation<T, UUID> entityInformation, EntityManager em) {
         super(entityInformation, em);
         this.entityInformation = entityInformation;
         this.em = em;
+        this.versionAttribute = resolveVersionAttribute(entityInformation.getJavaType());
     }
 
     // ---------- Đọc bản ghi còn hiệu lực ----------
@@ -90,6 +103,23 @@ public class BaseRepositoryImpl<T extends BaseEntity> extends SimpleJpaRepositor
         return findOneActive(id).isPresent();
     }
 
+    // ---------- Pessimistic lock ----------
+
+    @Override
+    public Optional<T> findOneActiveForUpdate(UUID id) {
+        return findOneActive(id);
+    }
+
+    @Override
+    public Optional<T> findOneActiveForUpdate(Specification<T> spec) {
+        return findOneActive(spec);
+    }
+
+    @Override
+    public List<T> findActiveForUpdate(Specification<T> spec) {
+        return findAllActive(spec);
+    }
+
     // ---------- Đọc bản ghi đã xóa ----------
 
     @Override
@@ -134,44 +164,24 @@ public class BaseRepositoryImpl<T extends BaseEntity> extends SimpleJpaRepositor
     }
 
     // ---------- Xóa mềm ----------
-
-    @Override
-    @Transactional
-    public void softDelete(UUID id) {
-        scheduleSoftDeleteById(id, Instant.now());
-    }
-
+    /**
+     * Xóa theo entity. Có version thì so version.
+     * Không tồn tại -> EmptyResultDataAccessException, đã xóa -> EntityAlreadyDeletedException,
+     * lệch version -> ObjectOptimisticLockingFailureException.
+     */
     @Override
     @Transactional
     public void softDelete(T entity) {
         Assert.notNull(entity, "The entity must not be null!");
 
-        UUID id = requireId(entity);
-
-        if (changeDeletedAt(List.of(id), Instant.now(), BaseSpecification.active()) == 0) {
-            throw notFound("active entity", id);
-        }
+        softDeleteEntities(List.of(entity), Instant.now());
     }
 
+    /** Giống softDelete(T) nhưng cho nhiều entity; ném lỗi ở entity đầu tiên có vấn đề. */
     @Override
     @Transactional
     public int softDeleteAll(Iterable<T> entities) {
-        Set<UUID> idSet = new LinkedHashSet<>();
-
-        entities.forEach(entity -> {
-            UUID id = requireId(entity);
-            idSet.add(id);
-        });
-
-        return idSet.isEmpty() ? 0 : softDeleteIfActive(idSet);
-    }
-
-    @Override
-    @Transactional
-    public int softDeleteAllById(Iterable<UUID> ids) {
-        Set<UUID> idSet = toIdSet(ids);
-
-        return idSet.isEmpty() ? 0 : softDeleteIfActive(idSet);
+        return softDeleteEntities(entities, Instant.now());
     }
 
     @Override
@@ -181,74 +191,8 @@ public class BaseRepositoryImpl<T extends BaseEntity> extends SimpleJpaRepositor
         Assert.notNull(at, "The given instant must not be null!");
 
         if (changeDeletedAt(List.of(id), at, BaseSpecification.active()) == 0) {
-            throw notFound("active entity", id);
+            throwNotActive(id);
         }
-    }
-
-    // ---------- Ghi đè delete*: xóa mềm ----------
-
-    @Override
-    @Transactional
-    public void delete(@NonNull T entity) {
-        Assert.notNull(entity, "The entity must not be null!");
-
-        if (entityInformation.isNew(entity)) {
-            return;
-        }
-
-        softDeleteIfActive(List.of(requireId(entity)));
-    }
-
-    @Override
-    @Transactional
-    public void deleteById(@NonNull UUID id) {
-        Assert.notNull(id, "The given id must not be null!");
-
-        softDeleteIfActive(List.of(id));
-    }
-
-    @Override
-    @Transactional
-    public void deleteAll(Iterable<? extends T> entities) {
-        Set<UUID> ids = new LinkedHashSet<>();
-
-        for (T entity : entities) {
-            Assert.notNull(entity, "The entity must not be null!");
-
-            if (!entityInformation.isNew(entity)) {
-                ids.add(requireId(entity));
-            }
-        }
-
-        if (!ids.isEmpty()) {
-            softDeleteIfActive(ids);
-        }
-    }
-
-    @Override
-    @Transactional
-    public void deleteAll() {
-        changeDeletedAt(BaseSpecification.active(), Instant.now());
-    }
-
-    // ---------- Xử lý các phương thức batch ----------
-
-    @Override
-    @Transactional
-    public void deleteAllInBatch(@NonNull Iterable<T> entities) {
-        deleteAll(entities);
-    }
-
-    @Override
-    @Transactional
-    public void deleteAllInBatch() {
-        deleteAll();
-    }
-
-    @Override
-    @Transactional
-    public void deleteAllByIdInBatch(@NonNull Iterable<UUID> ids) {
-        deleteAllById(ids);
     }
 
     // ---------- Xóa cứng ----------
@@ -276,6 +220,7 @@ public class BaseRepositoryImpl<T extends BaseEntity> extends SimpleJpaRepositor
     public void restoreById(UUID id) {
         Assert.notNull(id, "The given id must not be null!");
 
+        // 0 dòng nghĩa là không tồn tại hoặc chưa bị xóa, không liên quan đến version
         if (changeDeletedAt(List.of(id), null, BaseSpecification.hasDeletedAt()) == 0) {
             throw notFound("deleted entity", id);
         }
@@ -287,6 +232,133 @@ public class BaseRepositoryImpl<T extends BaseEntity> extends SimpleJpaRepositor
         Set<UUID> idSet = toIdSet(ids);
 
         return idSet.isEmpty() ? 0 : changeDeletedAt(idSet, null, BaseSpecification.hasDeletedAt());
+    }
+
+    // ---------- Thêm / cập nhật ----------
+
+    @Override
+    @Transactional
+    public T add(T entity) {
+        Assert.notNull(entity, "The entity must not be null!");
+
+        em.persist(entity);
+        em.flush();
+
+        return entity;
+    }
+
+    @Override
+    @Transactional
+    public List<T> addAll(Iterable<T> entities) {
+        List<T> list = toList(entities);
+        Set<UUID> seen = new HashSet<>();
+
+        for (int i = 0; i < list.size(); i++) {
+            T entity = list.get(i);
+            Assert.notNull(entity, "The entity must not be null!");
+
+            //noinspection ConstantValue
+            if (entity.getId() != null && !seen.add(entity.getId())) {
+                throw duplicate(entity.getId());
+            }
+
+            em.persist(entity);
+
+            if ((i + 1) % LOAD_BATCH_SIZE == 0) {
+                em.flush();
+                em.clear();
+            }
+        }
+
+        em.flush();
+        return list;
+    }
+
+    @Override
+    @Transactional
+    public T update(T entity) {
+        Assert.notNull(entity, "The entity must not be null!");
+        UUID id = requireId(entity);
+
+        // Entity đang managed: dirty checking + Hibernate tự kiểm tra version khi flush
+        if (em.contains(entity)) {
+            return entity;
+        }
+
+        // em.find đọc từ cache cấp 1 nếu đã có, và merge phía sau dùng lại bản này
+        T current = em.find(entityInformation.getJavaType(), id);
+        //noinspection ConstantValue
+        if (current == null) {
+            throw notFound("entity", id);
+        }
+        if (current.getDeletedAt() != null) {
+            throw alreadyDeleted(id);
+        }
+        if (versionAttribute != null && !Objects.equals(versionOf(current), versionOf(entity))) {
+            throw staleVersion(id);
+        }
+
+        T merged = em.merge(entity);
+        em.flush();
+        return merged;
+    }
+
+    @Override
+    @Transactional
+    public List<T> updateAll(Iterable<T> entities) {
+        List<T> list = toList(entities);
+        if (list.isEmpty()) {
+            return List.of();
+        }
+
+        Set<UUID> ids = new HashSet<>();
+        for (T entity : list) {
+            Assert.notNull(entity, "The entity must not be null!");
+            if (!ids.add(requireId(entity))) {
+                throw duplicate(entity.getId());
+            }
+        }
+
+        int chunkSize = chunkSize();
+        List<T> result = new ArrayList<>(list.size());
+
+        for (int from = 0; from < list.size(); from += chunkSize) {
+            List<T> chunk = list.subList(from, Math.min(from + chunkSize, list.size()));
+
+            if (touchActive(chunk) < chunk.size()) {
+                throwOnMismatch(chunk); // luôn ném
+            }
+
+            for (T entity : chunk) {
+                result.add(em.contains(entity) ? entity : em.merge(entity));
+            }
+
+            em.flush();
+            em.clear();
+        }
+
+        return result;
+    }
+
+    /**
+     * UPDATE không đổi giá trị: đếm và khóa các bản ghi còn active (và đúng version nếu có).
+     * Không bump version, không clear persistence context.
+     */
+    private int touchActive(List<T> chunk) {
+        em.flush(); // đồng bộ version của entity managed trước khi so sánh
+
+        Class<T> type = entityInformation.getJavaType();
+        CriteriaBuilder cb = em.getCriteriaBuilder();
+
+        CriteriaUpdate<T> update = cb.createCriteriaUpdate(type);
+        Root<T> root = update.from(type);
+
+        Path<Instant> deletedAt = root.get(BaseEntity_.DELETED_AT);
+        update.set(deletedAt, deletedAt);
+
+        update.where(matchEntities(chunk).and(BaseSpecification.active()).toPredicate(root, cb.createQuery(), cb));
+
+        return em.createQuery(update).executeUpdate();
     }
 
     // ---------- Bulk update ----------
@@ -322,6 +394,11 @@ public class BaseRepositoryImpl<T extends BaseEntity> extends SimpleJpaRepositor
             update.set(root.get(BaseEntity_.UPDATED_BY), userPrincipal.userId().toString());
         }
 
+        if (versionAttribute != null) {
+            Path<Number> version = root.get(versionAttribute);
+            update.set(version, cb.sum(version, 1));
+        }
+
         CriteriaQuery<Object> query = cb.createQuery();
         Predicate predicate = specification.toPredicate(root, query, cb);
         update.where(predicate);
@@ -335,11 +412,154 @@ public class BaseRepositoryImpl<T extends BaseEntity> extends SimpleJpaRepositor
         return affectedRows;
     }
 
-    private int softDeleteIfActive(Collection<UUID> ids) {
-        return changeDeletedAt(ids, Instant.now(), BaseSpecification.active());
+    /**
+     * Xóa mềm theo entity. Điều kiện WHERE là (id) hoặc (id AND version) nếu entity có version.
+     * Nếu số dòng bị ảnh hưởng ít hơn số entity thì chẩn đoán nguyên nhân rồi ném đúng loại lỗi.
+     */
+    private int softDeleteEntities(Iterable<? extends T> entities, Instant at) {
+        List<T> all = new ArrayList<>(indexById(entities).values());
+        int chunkSize = chunkSize();
+        int total = 0;
+
+        for (int from = 0; from < all.size(); from += chunkSize) {
+            List<T> chunk = all.subList(from, Math.min(from + chunkSize, all.size()));
+
+            int affected = changeDeletedAt(matchEntities(chunk).and(BaseSpecification.active()), at);
+            if (affected < chunk.size()) {
+                throwOnMismatch(chunk);
+            }
+            total += affected;
+        }
+
+        return total;
+    }
+
+    // ---------- Chẩn đoán lỗi (chỉ chạy ở đường lỗi) ----------
+
+    /** Trạng thái hiện tại của một dòng trong DB. */
+    private record RowState(
+            @Nullable Instant deletedAt, @Nullable Object version) {}
+
+    /**
+     * Xác định vì sao UPDATE không khớp đủ dòng, theo thứ tự cho từng entity:
+     * không tồn tại, đã xóa, rồi mới đến lệch version.
+     * Lệch version là điều kiện duy nhất dẫn tới optimistic lock.
+     */
+    private void throwOnMismatch(Collection<T> entities) {
+        Map<UUID, RowState> states =
+                loadRowStates(entities.stream().map(this::requireId).toList());
+
+        for (T entity : entities) {
+            UUID id = requireId(entity);
+            RowState state = states.get(id);
+
+            if (state == null) {
+                throw notFound("entity", id);
+            }
+            if (state.deletedAt() != null) {
+                throw alreadyDeleted(id);
+            }
+            if (versionAttribute != null && !Objects.equals(state.version(), versionOf(entity))) {
+                throw staleVersion(id);
+            }
+        }
+
+        // Mọi dòng đều khớp khi kiểm tra lại: trạng thái đã đổi giữa UPDATE và truy vấn chẩn đoán
+        throw new OptimisticLockingFailureException("Concurrent modification detected on "
+                + entityInformation.getJavaType().getSimpleName());
+    }
+
+    /** Dùng cho thao tác theo id (không có version). */
+    private void throwNotActive(UUID id) {
+        RowState state = loadRowStates(List.of(id)).get(id);
+
+        if (state == null) {
+            throw notFound("entity", id);
+        }
+        if (state.deletedAt() != null) {
+            throw alreadyDeleted(id);
+        }
+
+        throw new OptimisticLockingFailureException("Concurrent modification detected on "
+                + entityInformation.getJavaType().getSimpleName());
+    }
+
+    private Map<UUID, RowState> loadRowStates(Collection<UUID> ids) {
+        CriteriaBuilder cb = em.getCriteriaBuilder();
+        CriteriaQuery<Tuple> cq = cb.createTupleQuery();
+        Root<T> root = cq.from(entityInformation.getJavaType());
+
+        List<Selection<?>> selections = new ArrayList<>();
+        selections.add(root.get(BaseEntity_.ID));
+        selections.add(root.get(BaseEntity_.DELETED_AT));
+        if (versionAttribute != null) {
+            selections.add(root.get(versionAttribute));
+        }
+
+        cq.select(cb.tuple(selections.toArray(Selection[]::new)));
+        cq.where(BaseSpecification.<T>byIds(ids).toPredicate(root, cq, cb));
+
+        Map<UUID, RowState> result = new HashMap<>();
+        for (Tuple tuple : em.createQuery(cq).getResultList()) {
+            result.put(
+                    tuple.get(0, UUID.class),
+                    new RowState(tuple.get(1, Instant.class), versionAttribute != null ? tuple.get(2) : null));
+        }
+        return result;
+    }
+
+    // ---------- Optimistic lock helpers ----------
+
+    private int chunkSize() {
+        return versionAttribute == null ? LOAD_BATCH_SIZE : VERSIONED_CHUNK_SIZE;
+    }
+
+    /** Không version: id IN (...). Có version: (id = ? AND version = ?) OR (...). */
+    private Specification<T> matchEntities(List<T> chunk) {
+        return versionAttribute == null
+                ? BaseSpecification.<T>byIds(chunk.stream().map(this::requireId).toList())
+                : byIdAndVersion(chunk);
+    }
+
+    /** Version được đọc lúc build predicate, sau khi đã flush. */
+    private Specification<T> byIdAndVersion(Collection<T> entities) {
+        String versionAttr = Objects.requireNonNull(versionAttribute);
+
+        return (root, query, cb) -> {
+            List<Predicate> pairs = new ArrayList<>(entities.size());
+            for (T entity : entities) {
+                pairs.add(cb.and(
+                        cb.equal(root.get(BaseEntity_.ID), requireId(entity)),
+                        cb.equal(root.get(versionAttr), versionOf(entity))));
+            }
+            return cb.or(pairs.toArray(Predicate[]::new));
+        };
+    }
+
+    private Map<UUID, T> indexById(Iterable<? extends T> entities) {
+        Map<UUID, T> map = new LinkedHashMap<>();
+
+        for (T entity : entities) {
+            Assert.notNull(entity, "The entity must not be null!");
+            map.putIfAbsent(requireId(entity), entity);
+        }
+
+        return map;
+    }
+
+    private Object versionOf(T entity) {
+        return em.getEntityManagerFactory().getPersistenceUnitUtil().getVersion(entity);
     }
 
     // ---------- Helpers ----------
+
+    private @Nullable String resolveVersionAttribute(Class<T> type) {
+        return em.getMetamodel().entity(type).getSingularAttributes().stream()
+                .filter(SingularAttribute::isVersion)
+                .map(Attribute::getName)
+                .findFirst()
+                .orElse(null);
+    }
 
     private @NonNull UUID requireId(T entity) {
         return Objects.requireNonNull(entity.getId(), "entity id");
@@ -361,64 +581,21 @@ public class BaseRepositoryImpl<T extends BaseEntity> extends SimpleJpaRepositor
                 "No %s %s with id %s exists!".formatted(what, entityInformation.getJavaType(), id), 1);
     }
 
+    private EntityAlreadyDeletedException alreadyDeleted(UUID id) {
+        return new EntityAlreadyDeletedException(entityInformation.getJavaType(), id);
+    }
+
+    private ObjectOptimisticLockingFailureException staleVersion(UUID id) {
+        return new ObjectOptimisticLockingFailureException(entityInformation.getJavaType(), id);
+    }
+
+    private DuplicateIdException duplicate(UUID id) {
+        return new DuplicateIdException(entityInformation.getJavaType(), id);
+    }
+
     private static <E> List<E> toList(Iterable<E> items) {
         List<E> list = new ArrayList<>();
         items.forEach(list::add);
         return list;
-    }
-
-    // ---------- Thêm / cập nhật ----------
-    @Override
-    @Transactional
-    public T add(T entity) {
-        Assert.notNull(entity, "The entity must not be null!");
-
-        em.persist(entity);
-        em.flush();
-
-        return entity;
-    }
-
-    @Override
-    @Transactional
-    public List<T> addAll(Iterable<T> entities) {
-        List<T> list = toList(entities);
-        Set<UUID> seen = new HashSet<>();
-
-        for (T entity : list) {
-            Assert.notNull(entity, "The entity must not be null!");
-
-            if (entity.getId() != null && !seen.add(entity.getId())) {
-                throw duplicate(entity.getId());
-            }
-
-            em.persist(entity);
-        }
-
-        em.flush();
-
-        return list;
-    }
-
-    @Override
-    @Transactional
-    public T update(T entity) {
-        Assert.notNull(entity, "The entity must not be null!");
-        requireId(entity);
-
-        return em.contains(entity) ? entity : em.merge(entity);
-    }
-
-    @Override
-    @Transactional
-    public List<T> updateAll(Iterable<T> entities) {
-        List<T> result = new ArrayList<>();
-        entities.forEach(entity -> result.add(update(entity)));
-        return result;
-    }
-
-    private DuplicateKeyException duplicate(UUID id) {
-        return new DuplicateKeyException("%s with id %s already exists!"
-                .formatted(entityInformation.getJavaType().getSimpleName(), id));
     }
 }

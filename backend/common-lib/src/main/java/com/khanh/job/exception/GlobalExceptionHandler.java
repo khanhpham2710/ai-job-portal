@@ -6,16 +6,23 @@ import com.khanh.job.utils.EnumHelper;
 import com.khanh.job.utils.validator.EnumValidator;
 import feign.RetryableException;
 import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
+import jakarta.persistence.LockTimeoutException;
+import jakarta.persistence.OptimisticLockException;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import java.util.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.hibernate.NonUniqueObjectException;
+import org.hibernate.PessimisticLockException;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.springframework.cloud.client.circuitbreaker.NoFallbackAvailableException;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.dao.OptimisticLockingFailureException;
+import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -161,13 +168,53 @@ public class GlobalExceptionHandler {
                 .body(ErrorResponse.error(msg(MessageConstant.ERROR_SERVICE_UNAVAILABLE)));
     }
 
+    @ExceptionHandler({OptimisticLockingFailureException.class, OptimisticLockException.class})
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ErrorResponse<String> handleOptimisticLock(Exception ex) {
+        return ErrorResponse.error(msg(MessageConstant.ERROR_OPTIMISTIC_LOCK));
+    }
+
+    @ExceptionHandler(EntityAlreadyDeletedException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ErrorResponse<String> handleAlreadyDeleted(EntityAlreadyDeletedException ex) {
+        return ErrorResponse.error(msg(MessageConstant.ERROR_ENTITY_ALREADY_DELETED));
+    }
+
+    @ExceptionHandler({PessimisticLockingFailureException.class, PessimisticLockException.class})
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ErrorResponse<String> handlePessimisticLock(Exception ex) {
+        return ErrorResponse.error(msg(MessageConstant.ERROR_PESSIMISTIC_LOCK));
+    }
+
+    @ExceptionHandler({LockTimeoutException.class})
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ErrorResponse<String> handlePessimisticLock(LockTimeoutException ex) {
+        return ErrorResponse.error(msg(MessageConstant.ERROR_TIMEOUT_LOCK));
+    }
+
+    @ExceptionHandler(DuplicateKeyException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ErrorResponse<String> handleDuplicateKey(DuplicateKeyException ex) {
+        if (ex.getCause() instanceof NonUniqueObjectException nue) {
+            String entityName = nue.getEntityName();
+            String simpleName = entityName.substring(entityName.lastIndexOf('.') + 1);
+
+            return ErrorResponse.error(
+                    msg(MessageConstant.ERROR_ENTITY_ALREADY_EXISTS, simpleName, String.valueOf(nue.getIdentifier())));
+        }
+
+        return ErrorResponse.error(Objects.requireNonNullElse(ex.getMessage(), msg(MessageConstant.ERROR_CONFLICT)));
+    }
+
     @ExceptionHandler(Exception.class)
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     public ErrorResponse<String> handleException(Exception ex) {
         return ErrorResponse.error(msg(MessageConstant.ERROR_INTERNAL));
     }
 
-    /** Dịch key theo locale của request; thiếu key thì trả lại chính chuỗi đó. */
+    /**
+     * Dịch key theo locale của request; thiếu key thì trả lại chính chuỗi đó.
+     */
     private @NonNull String msg(@NonNull String key, Object @Nullable ... args) {
         String message = messageSource.getMessage(stripBraces(key), args, key, LocaleContextHolder.getLocale());
 

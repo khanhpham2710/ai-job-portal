@@ -27,6 +27,8 @@ public final class MessageConstant {
     public static final String CAN_NOT_SELF_ASSIGN_ADMIN = "error.can_not_assign_admin";
     public static final String ERROR_CONFLICT = "error.conflict";
 
+    public static final String ERROR_ENTITY_ALREADY_EXISTS = "error.entity.existed";
+
     public static final String JOB_EXPIRED = "job.expired";
 
     public static final String ERROR_MALFORMED_BODY = "error.malformed_body";
@@ -34,6 +36,14 @@ public final class MessageConstant {
     public static final String ERROR_INVALID_VALUE = "error.invalid_value";
     public static final String ERROR_ENUM_INVALID = "error.enum.invalid";
     public static final String ERROR_INTERNAL = "error.internal";
+
+    public static final String ERROR_OPTIMISTIC_LOCK = "error.optimistic_lock";
+
+    public static final String ERROR_PESSIMISTIC_LOCK = "error.pessimistic_lock";
+
+    public static final String ERROR_TIMEOUT_LOCK = "error.timeout_lock";
+
+    public static final String ERROR_ENTITY_ALREADY_DELETED = "error.entity_already_deleted";
 
     // ===== Success =====
     public static final String CATEGORY_DELETED_SUCCESS = "category.deleted.success";

@@ -113,8 +113,32 @@ public class CompanyServiceImpl implements CompanyService {
     @Override
     @Transactional
     public BaseCompanyResponse updateCompany(UUID companyId, CRUDCompanyRequest req) {
-
         CompanyEntity company = getCompanyEntityById(companyId);
+        updateCompanyData(companyId, req, company);
+
+        return companyMapper.toBaseResponse(company);
+    }
+
+    @Override
+    @Transactional
+    public BaseCompanyResponse updateCompanyPessimistic(UUID companyId, CRUDCompanyRequest req) {
+        CompanyEntity company = companyRepository
+                .findOneActiveForUpdate(companyId)
+                .orElseThrow(() -> new NotFoundException(MessageConstant.ERROR_COMPANY_NOT_FOUND));
+        updateCompanyData(companyId, req, company);
+
+        try {
+            Thread.sleep(10_000);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+
+        companyRepository.update(company);
+
+        return companyMapper.toBaseResponse(company);
+    }
+
+    private void updateCompanyData(UUID companyId, CRUDCompanyRequest req, CompanyEntity company) {
         assertOwner(company);
         validateCompany(req, companyId);
 
@@ -132,8 +156,6 @@ public class CompanyServiceImpl implements CompanyService {
         company.setIndustryType(req.getIndustryType());
         company.setRegistrationNumber(req.getRegistrationNumber());
         company.setSocialLinks(mapSocialLinks(req.getSocialLinks()));
-
-        return companyMapper.toBaseResponse(company);
     }
 
     @Override

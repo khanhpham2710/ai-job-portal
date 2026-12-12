@@ -21,13 +21,15 @@ public interface CompanyService {
 
     BaseCompanyResponse updateCompany(UUID companyId, CRUDCompanyRequest req);
 
+    BaseCompanyResponse updateCompanyPessimistic(UUID companyId, CRUDCompanyRequest req);
+
     BaseCompanyResponse verifyCompany(UUID companyId);
 
-    void deleteCompany(UUID companyId) throws Exception;
+    void deleteCompany(UUID companyId);
 
-    void assertOwner(CompanyEntity company, UUID ownerId) throws IllegalAccessError;
+    void assertOwner(CompanyEntity company, UUID ownerId);
 
-    void assertOwner(CompanyEntity company) throws IllegalAccessError;
+    void assertOwner(CompanyEntity company);
 
     BaseCompanyResponse deactivateCompany(UUID companyId);
 }

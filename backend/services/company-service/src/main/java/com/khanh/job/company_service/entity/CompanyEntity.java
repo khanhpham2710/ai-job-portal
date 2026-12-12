@@ -71,4 +71,8 @@ public class CompanyEntity extends BaseEntity {
     @OneToMany(mappedBy = "company")
     @Builder.Default
     private Set<Employee> employees = new HashSet<>();
+
+    @Version
+    @ColumnDefault("0")
+    private Long version;
 }

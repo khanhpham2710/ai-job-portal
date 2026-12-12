@@ -1,0 +1,15 @@
+databaseChangeLog:
+- changeSet:
+    id: 1797045842521-1
+    author: MSI (generated)
+    changes:
+    - addColumn:
+        columns:
+        - column:
+            constraints:
+              nullable: false
+            defaultValueNumeric: 0
+            name: version
+            type: BIGINT
+        tableName: companies
+

@@ -38,5 +38,4 @@ public class BaseCompanyResponse {
 
     private @Nullable Boolean isActive;
     private @Nullable Boolean isDeleted;
-    private @Nullable String companyName;
 }

@@ -1,6 +1,8 @@
 package com.khanh.job.utils;
 
 import com.khanh.job.domain.BaseEntity;
+import jakarta.persistence.LockModeType;
+import jakarta.persistence.QueryHint;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -10,8 +12,11 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.QueryHints;
 import org.springframework.data.repository.NoRepositoryBean;
 import org.springframework.data.repository.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 @NoRepositoryBean
 public interface BaseRepository<T extends BaseEntity> extends Repository<T, UUID>, JpaSpecificationExecutor<T> {
@@ -35,6 +40,21 @@ public interface BaseRepository<T extends BaseEntity> extends Repository<T, UUID
 
     boolean existsActive(UUID id);
 
+    @Transactional
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @QueryHints(@QueryHint(name = "jakarta.persistence.lock.timeout", value = "5000"))
+    Optional<T> findOneActiveForUpdate(UUID id);
+
+    @Transactional
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @QueryHints(@QueryHint(name = "jakarta.persistence.lock.timeout", value = "5000"))
+    Optional<T> findOneActiveForUpdate(Specification<T> spec);
+
+    @Transactional
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @QueryHints(@QueryHint(name = "jakarta.persistence.lock.timeout", value = "5000"))
+    List<T> findActiveForUpdate(Specification<T> spec);
+
     List<T> findAllDeleted();
 
     List<T> findAllDeleted(Sort sort);
@@ -49,13 +69,9 @@ public interface BaseRepository<T extends BaseEntity> extends Repository<T, UUID
 
     boolean existsDeletedById(UUID id);
 
-    void softDelete(UUID id);
-
     void softDelete(T entity);
 
     int softDeleteAll(Iterable<T> entities);
-
-    int softDeleteAllById(Iterable<UUID> ids);
 
     void scheduleSoftDeleteById(UUID id, Instant at);
 

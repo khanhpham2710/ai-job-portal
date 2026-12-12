@@ -7,6 +7,7 @@ import jakarta.validation.constraints.*;
 import java.util.List;
 import lombok.*;
 import org.hibernate.validator.constraints.URL;
+import org.jspecify.annotations.Nullable;
 
 @Getter
 @Setter
@@ -28,7 +29,7 @@ public class CRUDCompanyRequest {
 
     private String website;
 
-    @Email private String email;
+    @Email @Nullable private String email;
 
     private String phone;
 
@@ -43,7 +44,7 @@ public class CRUDCompanyRequest {
     /**
      * Official company registration / CIN number for verification.
      */
-    private String registrationNumber;
+    @Nullable private String registrationNumber;
 
     private List<SocialLinkRequest> socialLinks;
 }
