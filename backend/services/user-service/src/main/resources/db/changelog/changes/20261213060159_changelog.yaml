@@ -1,0 +1,66 @@
+databaseChangeLog:
+- changeSet:
+    id: 1797141732929-1
+    author: MSI (generated)
+    changes:
+    - createTable:
+        columns:
+        - column:
+            constraints:
+              nullable: false
+              primaryKey: true
+              primaryKeyName: user_sessionsPK
+            name: id
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: created_at
+            type: TIMESTAMP(6) WITH TIME ZONE
+        - column:
+            name: device_info
+            type: VARCHAR(512)
+        - column:
+            constraints:
+              nullable: false
+            name: expire_at
+            type: TIMESTAMP(6) WITH TIME ZONE
+        - column:
+            name: ip_address
+            type: VARCHAR(45)
+        - column:
+            name: last_used_at
+            type: TIMESTAMP(6) WITH TIME ZONE
+        - column:
+            name: revoked_at
+            type: TIMESTAMP(6) WITH TIME ZONE
+        - column:
+            constraints:
+              nullable: false
+            name: user_id
+            type: UUID
+        tableName: user_sessions
+- changeSet:
+    id: 1797141732929-2
+    author: MSI (generated)
+    changes:
+    - createIndex:
+        columns:
+        - column:
+            name: user_id
+        indexName: idx_user_session_user_id
+        tableName: user_sessions
+- changeSet:
+    id: 1797141732929-3
+    author: MSI (generated)
+    changes:
+    - addForeignKeyConstraint:
+        baseColumnNames: user_id
+        baseTableName: user_sessions
+        constraintName: FK8klxsgb8dcjjklmqebqp1twd5
+        deferrable: false
+        initiallyDeferred: false
+        referencedColumnNames: id
+        referencedTableName: users
+        validate: true
+

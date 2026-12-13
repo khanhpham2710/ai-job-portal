@@ -6,6 +6,7 @@ public final class JwtClaims {
     public static final String ROLES = "roles";
     public static final String TYPE = "type";
     public static final String TYPE_REFRESH = "refresh";
+    public static final String SESSION_ID = "sessionId";
 
     private JwtClaims() {}
 }
