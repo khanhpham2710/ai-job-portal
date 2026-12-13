@@ -30,3 +30,7 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# Docker data
+**/docker_data/redis_data
+**/docker_data/redisinsight_data

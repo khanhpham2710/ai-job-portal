@@ -1,4 +1,4 @@
-package com.khanh.job.utils;
+package com.khanh.job.utils.repository;
 
 import com.khanh.job.domain.BaseEntity;
 import jakarta.persistence.LockModeType;

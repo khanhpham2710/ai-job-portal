@@ -1,10 +1,12 @@
-package com.khanh.job.utils;
+package com.khanh.job.utils.repository;
 
 import com.khanh.job.common.AppUserPrincipal;
 import com.khanh.job.domain.BaseEntity;
 import com.khanh.job.domain.BaseEntity_;
 import com.khanh.job.exception.DuplicateIdException;
 import com.khanh.job.exception.EntityAlreadyDeletedException;
+import com.khanh.job.utils.BaseSpecification;
+import com.khanh.job.utils.CurrentUser;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.Tuple;
 import jakarta.persistence.criteria.*;

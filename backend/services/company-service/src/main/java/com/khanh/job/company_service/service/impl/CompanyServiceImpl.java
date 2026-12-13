@@ -25,6 +25,9 @@ import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -78,13 +81,15 @@ public class CompanyServiceImpl implements CompanyService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    @Cacheable(value = "company_detail", key = "#id", unless = "#result == null")
     public CompanyResponse getCompanyById(UUID id) {
         CompanyEntity company = getCompanyEntityById(id);
 
+        List<SocialLink> socialLinks = company.getSocialLinks().stream().toList();
+
         // if get company list, do not forEach get social links to prevent N+1
-        return companyMapper.toResponse(
-                company,
-                companyMapper.toResponses(company.getSocialLinks().stream().toList()));
+        return companyMapper.toResponse(company, companyMapper.toResponses(socialLinks));
     }
 
     @Override
@@ -112,6 +117,7 @@ public class CompanyServiceImpl implements CompanyService {
 
     @Override
     @Transactional
+    @CachePut(value = "company_detail", key = "#companyId")
     public BaseCompanyResponse updateCompany(UUID companyId, CRUDCompanyRequest req) {
         CompanyEntity company = getCompanyEntityById(companyId);
         updateCompanyData(companyId, req, company);
@@ -171,6 +177,7 @@ public class CompanyServiceImpl implements CompanyService {
 
     @Override
     @Transactional
+    @CacheEvict(value = "product_detail", key = "#id")
     public void deleteCompany(UUID companyId) {
         CompanyEntity company = getCompanyEntityById(companyId);
 

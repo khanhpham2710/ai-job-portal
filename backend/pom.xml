@@ -44,6 +44,7 @@
 
         <spring-cloud.version>2026.0.0</spring-cloud.version>
         <openapi.version>3.2.1</openapi.version>
+        <redis.version>4.2.0</redis.version>
 
         <!-- Liquibase diff: module con có thể ghi đè -->
         <entity.package>com.khanh.job</entity.package>
@@ -127,6 +128,12 @@
                 <groupId>org.springdoc</groupId>
                 <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
                 <version>${openapi.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-starter-data-redis</artifactId>
+                <version>${redis.version}</version>
             </dependency>
 
         </dependencies>
