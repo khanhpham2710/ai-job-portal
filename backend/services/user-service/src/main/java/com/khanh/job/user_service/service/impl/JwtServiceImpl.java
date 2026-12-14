@@ -5,19 +5,18 @@ import com.khanh.job.security.JwtClaims;
 import com.khanh.job.user_service.config.UserAppProperties;
 import com.khanh.job.user_service.service.JwtService;
 import io.jsonwebtoken.*;
-import io.jsonwebtoken.io.Decoders;
-import io.jsonwebtoken.security.Keys;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.Date;
-import java.util.List;
-import java.util.Objects;
-import java.util.UUID;
+import java.util.*;
 import javax.crypto.SecretKey;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 @Service
 public class JwtServiceImpl implements JwtService {
@@ -30,8 +29,8 @@ public class JwtServiceImpl implements JwtService {
     public JwtServiceImpl(UserAppProperties props) {
         this.access = props.getSecurity().getJwt().getAccess();
         this.refresh = props.getRefresh().getToken();
-        this.accessKey = Keys.hmacShaKeyFor(Decoders.BASE64.decode(access.getSecret()));
-        this.refreshKey = Keys.hmacShaKeyFor(Decoders.BASE64.decode(refresh.getSecret()));
+        this.accessKey = access.getSecretKey();
+        this.refreshKey = refresh.getSecretKey();
     }
 
     @Override
@@ -62,7 +61,12 @@ public class JwtServiceImpl implements JwtService {
     }
 
     @Override
-    public ParseRefreshTokenResult parseRefreshToken(String token) {
+    public Duration getAccessTokenTls() {
+        return access.getExpiration();
+    }
+
+    @Override
+    public ParseRefreshTokenResult parseRefreshToken(String token) throws BadCredentialsException {
         try {
             Claims claims = Jwts.parser()
                     .verifyWith(refreshKey)
@@ -85,9 +89,27 @@ public class JwtServiceImpl implements JwtService {
         }
     }
 
+    @Override
+    public String hashToken(String token) {
+        if (!StringUtils.hasText(token)) {
+            throw new IllegalArgumentException("Refresh token cannot be null or empty");
+        }
+
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+
+            byte[] hashByBytes = digest.digest(token.getBytes(StandardCharsets.UTF_8));
+
+            return HexFormat.of().formatHex(hashByBytes);
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalArgumentException("SHA-256 algorithm is not avaiable", e);
+        }
+    }
+
     private JwtBuilder base(UUID userId, CommonAppProperties.Token cfg, SecretKey key, UUID sessionId) {
         Instant now = Instant.now();
         return Jwts.builder()
+                .id(UUID.randomUUID().toString())
                 .issuer(cfg.getIssuer())
                 .subject(userId.toString())
                 .claim(JwtClaims.USER_ID, userId.toString())

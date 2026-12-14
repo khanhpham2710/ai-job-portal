@@ -1,0 +1,72 @@
+databaseChangeLog:
+- changeSet:
+    id: 1797203018117-1
+    author: MSI (generated)
+    changes:
+    - createTable:
+        columns:
+        - column:
+            constraints:
+              nullable: false
+              primaryKey: true
+              primaryKeyName: refresh_tokenPK
+            name: id
+            type: UUID
+        - column:
+            name: consumed_at
+            type: TIMESTAMP(6) WITH TIME ZONE
+        - column:
+            name: created_at
+            type: TIMESTAMP(6) WITH TIME ZONE
+        - column:
+            name: expired_at
+            type: TIMESTAMP(6) WITH TIME ZONE
+        - column:
+            name: replaced_by_id
+            type: UUID
+        - column:
+            name: revoked_at
+            type: TIMESTAMP(6) WITH TIME ZONE
+        - column:
+            constraints:
+              nullable: false
+            name: token_hash
+            type: VARCHAR(64)
+        - column:
+            constraints:
+              nullable: false
+            name: session_id
+            type: UUID
+        tableName: refresh_token
+- changeSet:
+    id: 1797203018117-2
+    author: MSI (generated)
+    changes:
+    - addUniqueConstraint:
+        columnNames: token_hash
+        constraintName: uk_refresh_token_hash
+        tableName: refresh_token
+- changeSet:
+    id: 1797203018117-3
+    author: MSI (generated)
+    changes:
+    - createIndex:
+        columns:
+        - column:
+            name: session_id
+        indexName: idx_refresh_token_session_id
+        tableName: refresh_token
+- changeSet:
+    id: 1797203018117-4
+    author: MSI (generated)
+    changes:
+    - addForeignKeyConstraint:
+        baseColumnNames: session_id
+        baseTableName: refresh_token
+        constraintName: FK6x5gdc0r5xtw4ec4rhjsr7a9x
+        deferrable: false
+        initiallyDeferred: false
+        referencedColumnNames: id
+        referencedTableName: user_sessions
+        validate: true
+

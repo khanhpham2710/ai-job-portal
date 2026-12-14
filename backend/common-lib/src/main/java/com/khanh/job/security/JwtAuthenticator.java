@@ -47,8 +47,10 @@ public class JwtAuthenticator {
                 throw new BadCredentialsException("Token has no userId");
             }
 
+            UUID sessionId = UUID.fromString(claims.get(JwtClaims.SESSION_ID, String.class));
+
             AppUserPrincipal principal =
-                    new AppUserPrincipal(UUID.fromString(userId), claims.get(JwtClaims.EMAIL, String.class));
+                    new AppUserPrincipal(UUID.fromString(userId), claims.get(JwtClaims.EMAIL, String.class), sessionId);
 
             return UsernamePasswordAuthenticationToken.authenticated(
                     principal, null, toAuthorities(claims.get(JwtClaims.ROLES, List.class)));

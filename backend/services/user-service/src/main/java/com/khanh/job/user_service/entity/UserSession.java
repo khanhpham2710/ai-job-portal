@@ -30,10 +30,10 @@ public class UserSession {
     @JoinColumn(name = "user_id", nullable = false, updatable = false)
     private UserEntity user;
 
-    @Column(length = 512)
+    @Column(length = 512, updatable = false)
     private @Nullable String deviceInfo;
 
-    @Column(length = 45) // đủ cho IPv6
+    @Column(length = 45, updatable = false)
     private @Nullable String ipAddress;
 
     @CreatedDate

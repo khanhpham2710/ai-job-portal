@@ -42,8 +42,14 @@ public class AuthController extends BaseController {
     }
 
     @PostMapping("/logout")
-    public ApiResponse<Void> logout() {
-        authService.logout();
+    public ApiResponse<Void> logout(@Valid @RequestBody RefreshTokenRequest req) {
+        authService.logout(req.getRefreshToken());
+        return createSuccessResponse(null);
+    }
+
+    @PostMapping("/logout-all")
+    public ApiResponse<Void> logoutAll() {
+        authService.logoutAll();
         return createSuccessResponse(null);
     }
 }

@@ -2,6 +2,7 @@ package com.khanh.job.user_service.service;
 
 import java.time.Duration;
 import java.util.UUID;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.userdetails.UserDetails;
 
 public interface JwtService {
@@ -12,8 +13,12 @@ public interface JwtService {
 
     Duration getRefreshTokenTls();
 
+    Duration getAccessTokenTls();
+
     record ParseRefreshTokenResult(UUID userId, UUID sessionId) {}
     ;
 
-    ParseRefreshTokenResult parseRefreshToken(String token);
+    ParseRefreshTokenResult parseRefreshToken(String token) throws BadCredentialsException;
+
+    String hashToken(String token);
 }

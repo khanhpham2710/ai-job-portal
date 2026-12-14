@@ -1,5 +1,8 @@
 package com.khanh.job.security;
 
+import com.khanh.job.common.AppUserPrincipal;
+import com.khanh.job.utils.service.SessionService;
+import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -20,6 +23,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private static final String BEARER = "Bearer ";
 
     private final JwtAuthenticator jwtAuthenticator;
+    private final SessionService sessionService;
 
     @Override
     protected void doFilterInternal(
@@ -33,15 +37,25 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             return;
         }
 
-        try {
-            Authentication authentication = jwtAuthenticator.authenticate(authorization.substring(BEARER.length()));
-            SecurityContext context = SecurityContextHolder.createEmptyContext();
-            context.setAuthentication(authentication);
-            SecurityContextHolder.setContext(context);
-        } catch (AuthenticationException ex) {
-            SecurityContextHolder.clearContext();
-            response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Invalid or expired token");
+        String token = authorization.substring(BEARER.length()).trim();
+        if (token.isEmpty()) {
+            filterChain.doFilter(request, response);
             return;
+        }
+
+        try {
+            Authentication authentication = jwtAuthenticator.authenticate(token);
+
+            if (authentication.getPrincipal() instanceof AppUserPrincipal principal
+                    && sessionService.isRevoked(principal.sessionId())) {
+                SecurityContextHolder.clearContext();
+            } else {
+                SecurityContext context = SecurityContextHolder.createEmptyContext();
+                context.setAuthentication(authentication);
+                SecurityContextHolder.setContext(context);
+            }
+        } catch (AuthenticationException | JwtException | IllegalArgumentException ex) {
+            SecurityContextHolder.clearContext();
         }
 
         filterChain.doFilter(request, response);

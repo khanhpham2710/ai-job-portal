@@ -8,6 +8,9 @@ import lombok.Getter;
 @Getter
 public class LoginResponse {
     private final String refreshToken;
+    private final String tokenType;
     private final String accessToken;
     private final UserResponse user;
+    private final String expiresIn;
+    private final String refreshTokenExpiresIn;
 }

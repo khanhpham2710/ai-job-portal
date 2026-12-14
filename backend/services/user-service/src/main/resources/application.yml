@@ -18,7 +18,8 @@ application:
     jwt:
       public-paths:
         - /actuator/health
-        - /auth/**
+        - /auth/login
+        - /auth/signup
         - /home/**
         - /swagger-ui.html
         - /swagger-ui/**
