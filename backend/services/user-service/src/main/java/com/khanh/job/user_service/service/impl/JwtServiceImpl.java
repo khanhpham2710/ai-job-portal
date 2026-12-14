@@ -3,6 +3,7 @@ package com.khanh.job.user_service.service.impl;
 import com.khanh.job.common.CommonAppProperties;
 import com.khanh.job.security.JwtClaims;
 import com.khanh.job.user_service.config.UserAppProperties;
+import com.khanh.job.user_service.dto.dao.AuthoritiesDTO;
 import com.khanh.job.user_service.service.JwtService;
 import io.jsonwebtoken.*;
 import java.nio.charset.StandardCharsets;
@@ -13,7 +14,6 @@ import java.time.Instant;
 import java.util.*;
 import javax.crypto.SecretKey;
 import org.springframework.security.authentication.BadCredentialsException;
-import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
@@ -34,17 +34,14 @@ public class JwtServiceImpl implements JwtService {
     }
 
     @Override
-    public String generateAccessToken(UUID userId, UserDetails userDetails, UUID sessionId) {
+    public String generateAccessToken(
+            UUID userId, UserDetails userDetails, AuthoritiesDTO authoritiesDTO, UUID sessionId) {
         String email = userDetails.getUsername();
-
-        List<String> roles = userDetails.getAuthorities().stream()
-                .map(GrantedAuthority::getAuthority)
-                .filter(Objects::nonNull)
-                .toList();
 
         return base(userId, access, accessKey, sessionId)
                 .claim(JwtClaims.EMAIL, email)
-                .claim(JwtClaims.ROLES, roles)
+                .claim(JwtClaims.ROLES, authoritiesDTO.roles())
+                .claim(JwtClaims.PERMISSIONS, authoritiesDTO.permissions())
                 .compact();
     }
 

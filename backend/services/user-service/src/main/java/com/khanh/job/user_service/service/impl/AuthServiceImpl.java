@@ -9,6 +9,7 @@ import com.khanh.job.user_service.dto.request.SignupRequest;
 import com.khanh.job.user_service.dto.response.AuthResponse;
 import com.khanh.job.user_service.dto.response.LoginResponse;
 import com.khanh.job.user_service.entity.RefreshToken;
+import com.khanh.job.user_service.entity.Role;
 import com.khanh.job.user_service.entity.UserEntity;
 import com.khanh.job.user_service.entity.UserSession;
 import com.khanh.job.user_service.entity.specifications.UserSessionSpecification;
@@ -18,14 +19,14 @@ import com.khanh.job.user_service.repository.UserRepository;
 import com.khanh.job.user_service.repository.UserSessionRepository;
 import com.khanh.job.user_service.service.AuthService;
 import com.khanh.job.user_service.service.JwtService;
+import com.khanh.job.user_service.service.RoleQueryService;
 import com.khanh.job.user_service.service.UserQueryService;
 import com.khanh.job.utils.CurrentUser;
 import com.khanh.job.utils.UUIDGenerator;
 import com.khanh.job.utils.service.SessionService;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.Objects;
-import java.util.UUID;
+import java.util.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -51,6 +52,7 @@ public class AuthServiceImpl implements AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final UserQueryService userQueryService;
+    private final RoleQueryService roleQueryService;
 
     private final UserMapper userMapper;
 
@@ -66,7 +68,7 @@ public class AuthServiceImpl implements AuthService {
             throw new IllegalArgumentException(MessageConstant.EMAIL_EXISTS);
         }
 
-        if (req.getRole() == UserRole.ROLE_ADMIN) {
+        if (req.getRoles().contains(UserRole.ROLE_ADMIN)) {
             throw new IllegalArgumentException(MessageConstant.CAN_NOT_SELF_ASSIGN_ADMIN);
         }
 
@@ -76,11 +78,13 @@ public class AuthServiceImpl implements AuthService {
         UUID userId = UUIDGenerator.generateUUID();
         setUserIdToRequestContext(userId);
 
+        Set<Role> roles = new HashSet<>(roleQueryService.findByEnum(req.getRoles()));
+
         UserEntity user = UserEntity.builder()
                 .fullName(req.getFullName())
                 .email(req.getEmail())
                 .password(encodedPassword)
-                .role(req.getRole())
+                .roles(roles)
                 .phone(req.getPhone())
                 .lastLogin(Instant.now())
                 .status(UserStatus.ACTIVE)
@@ -100,7 +104,7 @@ public class AuthServiceImpl implements AuthService {
     @Transactional
     public LoginResponse login(LoginRequest req, String deviceInfo, String ipAddress) {
         UserEntity user = userQueryService
-                .findByEmail(req.getEmail())
+                .findByEmailWithRoles(req.getEmail())
                 .orElseThrow(() -> new BadCredentialsException(MessageConstant.ERROR_AUTH_INVALID_CREDENTIALS));
 
         if (!passwordEncoder.matches(req.getPassword(), user.getPassword())) {
@@ -111,7 +115,8 @@ public class AuthServiceImpl implements AuthService {
             throw new BadCredentialsException("User is not active");
         }
 
-        UserDetails userDetails = user.toUserDetail();
+        var authorizedDTO = UserEntity.getAuthorities(user.getRoles());
+        UserDetails userDetails = user.toUserDetail(authorizedDTO.allAuthorities());
 
         Authentication authentication =
                 new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
@@ -128,7 +133,8 @@ public class AuthServiceImpl implements AuthService {
                 .expireAt(now.plus(jwtService.getRefreshTokenTls()))
                 .build());
 
-        String accessToken = jwtService.generateAccessToken(user.getId(), userDetails, userSession.getId());
+        String accessToken =
+                jwtService.generateAccessToken(user.getId(), userDetails, authorizedDTO, userSession.getId());
         IssuedRefreshToken refresh = issueRefreshToken(userSession, user.getId(), now);
 
         user.setLastLogin(now);
@@ -213,7 +219,10 @@ public class AuthServiceImpl implements AuthService {
         current.setReplacedById(next.entity().getId());
         session.setLastUsedAt(now);
 
-        String accessToken = jwtService.generateAccessToken(user.getId(), user.toUserDetail(), session.getId());
+        var authorizedDTO = UserEntity.getAuthorities(roleQueryService.findByUserId(user.getId()));
+        UserDetails userDetails = user.toUserDetail(authorizedDTO.allAuthorities());
+
+        String accessToken = jwtService.generateAccessToken(user.getId(), userDetails, authorizedDTO, session.getId());
 
         return buildLoginResponse(user, accessToken, next.raw());
     }

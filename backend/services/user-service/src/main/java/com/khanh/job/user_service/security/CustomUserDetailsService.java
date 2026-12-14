@@ -1,5 +1,6 @@
 package com.khanh.job.user_service.security;
 
+import com.khanh.job.user_service.dto.dao.AuthoritiesDTO;
 import com.khanh.job.user_service.entity.UserEntity;
 import com.khanh.job.user_service.service.UserQueryService;
 import java.util.Optional;
@@ -19,10 +20,9 @@ public class CustomUserDetailsService implements UserDetailsService {
 
     private final UserQueryService userQueryService;
 
-    @Override
     public @NonNull UserDetails loadUserByUsername(@NonNull String username) throws UsernameNotFoundException {
 
-        Optional<UserEntity> user = userQueryService.findByEmail(username);
+        Optional<UserEntity> user = userQueryService.findByEmailWithRoles(username);
 
         if (user.isEmpty()) {
             throw new UsernameNotFoundException("user not found " + username);
@@ -30,7 +30,9 @@ public class CustomUserDetailsService implements UserDetailsService {
 
         UserEntity userEntity = user.get();
 
-        return userEntity.toUserDetail();
+        AuthoritiesDTO authoritiesDTO = UserEntity.getAuthorities(userEntity.getRoles());
+
+        return userEntity.toUserDetail(authoritiesDTO.allAuthorities());
     }
 
     @Bean

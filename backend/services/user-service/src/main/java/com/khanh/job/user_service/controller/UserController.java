@@ -3,6 +3,7 @@ package com.khanh.job.user_service.controller;
 import com.khanh.job.common.BaseController;
 import com.khanh.job.dto.response.ApiResponse;
 import com.khanh.job.dto.response.user.UserResponse;
+import com.khanh.job.security.RequireRole;
 import com.khanh.job.user_service.service.UserService;
 import java.util.List;
 import java.util.UUID;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.*;
 public class UserController extends BaseController {
     private final UserService userService;
 
+    @RequireRole()
     @GetMapping
     public ApiResponse<UserResponse> getUser() {
         return createSuccessResponse(userService.getUser());

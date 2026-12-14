@@ -1,0 +1,274 @@
+databaseChangeLog:
+- changeSet:
+    id: 1797257627088-3
+    author: MSI (generated)
+    changes:
+    - createTable:
+        columns:
+        - column:
+            constraints:
+              nullable: false
+              primaryKey: true
+              primaryKeyName: permissionsPK
+            name: id
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: created_at
+            type: TIMESTAMP(6) WITH TIME ZONE
+        - column:
+            constraints:
+              nullable: false
+            name: created_by
+            type: VARCHAR(255)
+        - column:
+            name: deleted_at
+            type: TIMESTAMP(6) WITH TIME ZONE
+        - column:
+            constraints:
+              nullable: false
+            name: updated_at
+            type: TIMESTAMP(6) WITH TIME ZONE
+        - column:
+            constraints:
+              nullable: false
+            name: updated_by
+            type: VARCHAR(255)
+        - column:
+            constraints:
+              nullable: false
+            name: code
+            type: VARCHAR(80)
+        tableName: permissions
+- changeSet:
+    id: 1797257627088-4
+    author: MSI (generated)
+    changes:
+    - createTable:
+        columns:
+        - column:
+            constraints:
+              nullable: false
+              primaryKey: true
+              primaryKeyName: role_permissionsPK
+            name: role_id
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+              primaryKey: true
+              primaryKeyName: role_permissionsPK
+            name: permission_id
+            type: UUID
+        tableName: role_permissions
+- changeSet:
+    id: 1797257627088-5
+    author: MSI (generated)
+    changes:
+    - createTable:
+        columns:
+        - column:
+            constraints:
+              nullable: false
+              primaryKey: true
+              primaryKeyName: rolesPK
+            name: id
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: created_at
+            type: TIMESTAMP(6) WITH TIME ZONE
+        - column:
+            constraints:
+              nullable: false
+            name: created_by
+            type: VARCHAR(255)
+        - column:
+            name: deleted_at
+            type: TIMESTAMP(6) WITH TIME ZONE
+        - column:
+            constraints:
+              nullable: false
+            name: updated_at
+            type: TIMESTAMP(6) WITH TIME ZONE
+        - column:
+            constraints:
+              nullable: false
+            name: updated_by
+            type: VARCHAR(255)
+        - column:
+            constraints:
+              nullable: false
+            name: name
+            type: VARCHAR(40)
+        tableName: roles
+- changeSet:
+    id: 1797257627088-6
+    author: MSI (generated)
+    changes:
+    - createTable:
+        columns:
+        - column:
+            constraints:
+              nullable: false
+              primaryKey: true
+              primaryKeyName: user_rolesPK
+            name: user_id
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+              primaryKey: true
+              primaryKeyName: user_rolesPK
+            name: role_id
+            type: UUID
+        tableName: user_roles
+- changeSet:
+    id: 1797257627088-7
+    author: MSI (generated)
+    changes:
+    - addUniqueConstraint:
+        columnNames: code
+        constraintName: UC_PERMISSIONSCODE_COL
+        tableName: permissions
+- changeSet:
+    id: 1797257627088-8
+    author: MSI (generated)
+    changes:
+    - addUniqueConstraint:
+        columnNames: name
+        constraintName: UC_ROLESNAME_COL
+        tableName: roles
+- changeSet:
+    id: 1797257627088-9
+    author: MSI (generated)
+    changes:
+    - addForeignKeyConstraint:
+        baseColumnNames: permission_id
+        baseTableName: role_permissions
+        constraintName: FKegdk29eiy7mdtefy5c7eirr6e
+        deferrable: false
+        initiallyDeferred: false
+        referencedColumnNames: id
+        referencedTableName: permissions
+        validate: true
+- changeSet:
+    id: 1797257627088-10
+    author: MSI (generated)
+    changes:
+    - addForeignKeyConstraint:
+        baseColumnNames: role_id
+        baseTableName: user_roles
+        constraintName: FKh8ciramu9cc9q3qcqiv4ue8a6
+        deferrable: false
+        initiallyDeferred: false
+        referencedColumnNames: id
+        referencedTableName: roles
+        validate: true
+- changeSet:
+    id: 1797257627088-11
+    author: MSI (generated)
+    changes:
+    - addForeignKeyConstraint:
+        baseColumnNames: user_id
+        baseTableName: user_roles
+        constraintName: FKhfh9dx7w3ubf1co1vdev94g3f
+        deferrable: false
+        initiallyDeferred: false
+        referencedColumnNames: id
+        referencedTableName: users
+        validate: true
+- changeSet:
+    id: 1797257627088-12
+    author: MSI (generated)
+    changes:
+    - addForeignKeyConstraint:
+        baseColumnNames: role_id
+        baseTableName: role_permissions
+        constraintName: FKn5fotdgk8d1xvo8nav9uv3muc
+        deferrable: false
+        initiallyDeferred: false
+        referencedColumnNames: id
+        referencedTableName: roles
+        validate: true
+- changeSet:
+    id: 1797257627088-13
+    author: MSI (generated)
+    changes:
+    - dropColumn:
+        columnName: role
+        tableName: users
+- changeSet:
+    id: 1797257627088-1
+    author: MSI (generated)
+    changes:
+    - addNotNullConstraint:
+        columnDataType: timestamp(6) with timezone
+        columnName: created_at
+        tableName: refresh_token
+        validate: true
+- changeSet:
+    id: 1797257627088-2
+    author: MSI (generated)
+    changes:
+    - addNotNullConstraint:
+        columnDataType: timestamp(6) with timezone
+        columnName: expired_at
+        tableName: refresh_token
+        validate: true
+- changeSet:
+      id: 1797257627088-14
+      author: khanh
+      changes:
+          - insert:
+                tableName: roles
+                columns:
+                    - column: { name: id, valueComputed: gen_random_uuid() }
+                    - column: { name: name, value: ROLE_ADMIN }
+                    - column: { name: created_at, valueComputed: now() }
+                    - column: { name: created_by, value: system }
+                    - column: { name: updated_at, valueComputed: now() }
+                    - column: { name: updated_by, value: system }
+          - insert:
+                tableName: roles
+                columns:
+                    - column: { name: id, valueComputed: gen_random_uuid() }
+                    - column: { name: name, value: ROLE_MODERATOR }
+                    - column: { name: created_at, valueComputed: now() }
+                    - column: { name: created_by, value: system }
+                    - column: { name: updated_at, valueComputed: now() }
+                    - column: { name: updated_by, value: system }
+          - insert:
+                tableName: roles
+                columns:
+                    - column: { name: id, valueComputed: gen_random_uuid() }
+                    - column: { name: name, value: ROLE_JOB_SEEKER }
+                    - column: { name: created_at, valueComputed: now() }
+                    - column: { name: created_by, value: system }
+                    - column: { name: updated_at, valueComputed: now() }
+                    - column: { name: updated_by, value: system }
+          - insert:
+                tableName: roles
+                columns:
+                    - column: { name: id, valueComputed: gen_random_uuid() }
+                    - column: { name: name, value: ROLE_EMPLOYER }
+                    - column: { name: created_at, valueComputed: now() }
+                    - column: { name: created_by, value: system }
+                    - column: { name: updated_at, valueComputed: now() }
+                    - column: { name: updated_by, value: system }
+          - insert:
+                tableName: roles
+                columns:
+                    - column: { name: id, valueComputed: gen_random_uuid() }
+                    - column: { name: name, value: ROLE_RECRUITER }
+                    - column: { name: created_at, valueComputed: now() }
+                    - column: { name: created_by, value: system }
+                    - column: { name: updated_at, valueComputed: now() }
+                    - column: { name: updated_by, value: system }
+      rollback:
+          - delete:
+                tableName: roles
+                where: name IN ('ROLE_ADMIN','ROLE_MODERATOR','ROLE_JOB_SEEKER','ROLE_EMPLOYER','ROLE_RECRUITER')
+

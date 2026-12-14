@@ -3,7 +3,8 @@ package com.khanh.job.user_service.dto.request;
 import com.khanh.job.domain.enums.user.UserRole;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotEmpty;
+import java.util.List;
 import lombok.Data;
 import lombok.NonNull;
 import org.jspecify.annotations.Nullable;
@@ -19,5 +20,5 @@ public class SignupRequest {
 
     private @Nullable String phone;
 
-    @NotNull private @NonNull UserRole role;
+    @NotEmpty private @NonNull List<UserRole> roles = List.of();
 }

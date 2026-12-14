@@ -2,12 +2,19 @@ package com.khanh.job.user_service.service.impl;
 
 import com.khanh.job.common.AppUserPrincipal;
 import com.khanh.job.common.MessageConstant;
+import com.khanh.job.domain.BaseEntity_;
 import com.khanh.job.exception.NotFoundException;
+import com.khanh.job.user_service.entity.Permission;
+import com.khanh.job.user_service.entity.Role;
 import com.khanh.job.user_service.entity.UserEntity;
 import com.khanh.job.user_service.entity.specifications.UserSpecification;
 import com.khanh.job.user_service.repository.UserRepository;
 import com.khanh.job.user_service.service.UserQueryService;
+import com.khanh.job.utils.BaseSpecification;
 import com.khanh.job.utils.CurrentUser;
+import jakarta.persistence.criteria.Join;
+import jakarta.persistence.criteria.JoinType;
+import jakarta.persistence.criteria.Predicate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -49,5 +56,26 @@ public class UserQueryServiceImpl implements UserQueryService {
     @Override
     public List<UserEntity> findByIds(@NonNull List<UUID> ids) {
         return userRepository.findAllActiveByIds(ids);
+    }
+
+    @Override
+    public Optional<UserEntity> findByEmailWithRoles(String email) {
+        return userRepository.findOneActive(
+                UserSpecification.hasEmail(email).and((root, query, cb) -> {
+                    Join<UserEntity, Role> roleJoin = root.join("roles", JoinType.LEFT);
+
+                    Join<Role, Permission> permissionJoin = roleJoin.join("permissions", JoinType.LEFT);
+
+                    root.fetch("roles", JoinType.LEFT).fetch("permissions", JoinType.LEFT);
+
+                    Predicate roleActive = BaseSpecification.activePredicate(roleJoin.get(BaseEntity_.DELETED_AT), cb);
+
+                    Predicate permissionActive =
+                            BaseSpecification.activePredicate(permissionJoin.get(BaseEntity_.DELETED_AT), cb);
+
+                    return cb.and(roleActive, permissionActive);
+                }),
+                "roles",
+                "roles.permissions");
     }
 }

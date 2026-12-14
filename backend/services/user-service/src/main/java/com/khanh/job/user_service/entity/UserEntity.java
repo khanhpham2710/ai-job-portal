@@ -1,20 +1,20 @@
 package com.khanh.job.user_service.entity;
 
 import com.khanh.job.domain.BaseEntity;
-import com.khanh.job.domain.enums.user.UserRole;
 import com.khanh.job.domain.enums.user.UserStatus;
+import com.khanh.job.user_service.dto.dao.AuthoritiesDTO;
 import jakarta.persistence.*;
 import java.time.Instant;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.List;
+import java.util.*;
+import java.util.stream.Stream;
 import lombok.*;
+import org.hibernate.Hibernate;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 import org.jspecify.annotations.Nullable;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 
 @Getter
@@ -40,10 +40,12 @@ public class UserEntity extends BaseEntity {
 
     private @Nullable String profileImage;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    @Builder.Default
-    private UserRole role = UserRole.ROLE_JOB_SEEKER;
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "user_roles",
+            joinColumns = @JoinColumn(name = "user_id"),
+            inverseJoinColumns = @JoinColumn(name = "role_id"))
+    private Set<Role> roles = new HashSet<>();
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
@@ -60,10 +62,39 @@ public class UserEntity extends BaseEntity {
     @Builder.Default
     private List<Resume> resumes = new ArrayList<>();
 
-    public UserDetails toUserDetail() {
-        GrantedAuthority authority = new SimpleGrantedAuthority(role.toString());
-        Collection<GrantedAuthority> grantedAuthorities = Collections.singletonList(authority);
+    public UserDetails toUserDetail(Collection<GrantedAuthority> authorities) {
+        return User.withUsername(email)
+                .password(password)
+                .authorities(authorities)
+                .disabled(!UserStatus.ACTIVE.equals(status))
+                .accountLocked(UserStatus.SUSPENDED.equals(status))
+                .build();
+    }
 
-        return new org.springframework.security.core.userdetails.User(email, password, grantedAuthorities);
+    public static AuthoritiesDTO getAuthorities(Collection<Role> roles) {
+        if (!Hibernate.isInitialized(roles)) {
+            throw new IllegalArgumentException("User roles must initialized");
+        }
+
+        List<String> roleNames =
+                roles.stream().map(role -> role.getName().toString()).toList();
+
+        List<String> permissionCodes = roles.stream()
+                .peek(role -> {
+                    if (!Hibernate.isInitialized(role.getPermissions())) {
+                        throw new IllegalStateException("Role permissions must be initialized");
+                    }
+                })
+                .flatMap(role -> role.getPermissions().stream())
+                .map(Permission::getCode)
+                .distinct()
+                .toList();
+
+        List<GrantedAuthority> allAuthorities = Stream.concat(roleNames.stream(), permissionCodes.stream())
+                .map(SimpleGrantedAuthority::new)
+                .map(authority -> (GrantedAuthority) authority)
+                .toList();
+
+        return new AuthoritiesDTO(roleNames, permissionCodes, allAuthorities);
     }
 }

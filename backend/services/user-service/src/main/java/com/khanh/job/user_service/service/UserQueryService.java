@@ -16,4 +16,6 @@ public interface UserQueryService {
     @NonNull UserEntity findCurrentUser();
 
     List<UserEntity> findByIds(@NonNull List<UUID> ids);
+
+    Optional<UserEntity> findByEmailWithRoles(String email);
 }

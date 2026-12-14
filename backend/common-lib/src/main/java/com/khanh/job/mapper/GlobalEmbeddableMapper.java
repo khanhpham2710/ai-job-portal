@@ -8,7 +8,7 @@ import org.mapstruct.Mapper;
 
 @Mapper(componentModel = "spring")
 public interface GlobalEmbeddableMapper {
-    default @Nullable Integer map(DisplayOrder value) {
+    default @Nullable Integer map(@Nullable DisplayOrder value) {
         return value == null ? null : value.getDisplayOrder();
     }
 
@@ -17,7 +17,7 @@ public interface GlobalEmbeddableMapper {
     }
 
     @Condition
-    default boolean isLoaded(Object source) {
+    default boolean isLoaded(@Nullable Object source) {
         return source == null || Hibernate.isInitialized(source);
     }
 }

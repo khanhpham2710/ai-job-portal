@@ -7,8 +7,7 @@ import com.khanh.job.exception.DuplicateIdException;
 import com.khanh.job.exception.EntityAlreadyDeletedException;
 import com.khanh.job.utils.BaseSpecification;
 import com.khanh.job.utils.CurrentUser;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.Tuple;
+import jakarta.persistence.*;
 import jakarta.persistence.criteria.*;
 import jakarta.persistence.metamodel.Attribute;
 import jakarta.persistence.metamodel.SingularAttribute;
@@ -98,6 +97,53 @@ public class BaseRepositoryImpl<T extends BaseEntity> extends SimpleJpaRepositor
     @Override
     public Optional<T> findOneActive(Specification<T> spec) {
         return findOne(spec.and(BaseSpecification.active()));
+    }
+
+    @Override
+    public Optional<T> findOneActive(Specification<T> spec, String... attributePaths) {
+
+        CriteriaBuilder cb = em.getCriteriaBuilder();
+
+        CriteriaQuery<T> query = cb.createQuery(getDomainClass());
+
+        Root<T> root = query.from(getDomainClass());
+
+        Predicate predicate = spec.and(BaseSpecification.active()).toPredicate(root, query, cb);
+
+        query.select(root).where(predicate);
+
+        EntityGraph<T> graph = em.createEntityGraph(getDomainClass());
+
+        for (String path : attributePaths) {
+            addAttributePath(graph, path);
+        }
+
+        TypedQuery<T> typedQuery = em.createQuery(query);
+
+        typedQuery.setHint("jakarta.persistence.fetchgraph", graph);
+
+        return typedQuery.getResultStream().findFirst();
+    }
+
+    private void addAttributePath(EntityGraph<?> graph, String path) {
+
+        String[] parts = path.split("\\.");
+
+        if (parts.length == 1) {
+            graph.addAttributeNodes(parts[0]);
+            return;
+        }
+
+        Subgraph<?> current = graph.addSubgraph(parts[0]);
+
+        for (int i = 1; i < parts.length; i++) {
+
+            if (i == parts.length - 1) {
+                current.addAttributeNodes(parts[i]);
+            } else {
+                current = current.addSubgraph(parts[i]);
+            }
+        }
     }
 
     @Override

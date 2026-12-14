@@ -20,6 +20,7 @@ application:
         - /actuator/health
         - /auth/login
         - /auth/signup
+        - /auth/refresh
         - /home/**
         - /swagger-ui.html
         - /swagger-ui/**

@@ -20,6 +20,8 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.cloud.client.circuitbreaker.NoFallbackAvailableException;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
+import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.dao.PessimisticLockingFailureException;
@@ -44,6 +46,7 @@ import tools.jackson.databind.exc.InvalidFormatException;
 public class GlobalExceptionHandler {
 
     private final MessageSource messageSource;
+    private final Environment environment;
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
@@ -209,6 +212,21 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(Exception.class)
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     public ErrorResponse<String> handleException(Exception ex) {
+
+        boolean isDev = environment.acceptsProfiles(Profiles.of("dev"));
+
+        if (isDev) {
+            Throwable cause = ex.getCause();
+
+            String errorType = cause != null
+                    ? cause.getClass().getSimpleName()
+                    : ex.getClass().getSimpleName();
+
+            String message = ex.getMessage() != null ? ex.getMessage() : "No error message available";
+
+            return ErrorResponse.error(errorType + ": " + message);
+        }
+
         return ErrorResponse.error(msg(MessageConstant.ERROR_INTERNAL));
     }
 

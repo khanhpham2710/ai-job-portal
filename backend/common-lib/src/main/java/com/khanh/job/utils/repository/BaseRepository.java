@@ -38,6 +38,8 @@ public interface BaseRepository<T extends BaseEntity> extends Repository<T, UUID
 
     Optional<T> findOneActive(Specification<T> spec);
 
+    Optional<T> findOneActive(Specification<T> spec, String... attributePaths);
+
     boolean existsActive(UUID id);
 
     @Transactional

@@ -13,6 +13,8 @@ public final class MessageConstant {
 
     public static final String ERROR_AUTH_INVALID_CREDENTIALS = "error.auth.invalid_credentials";
     public static final String ERROR_UNAUTHENTICATED = "error.auth.unauthenticated";
+
+    public static final String ERROR_REQUIRED_ROLE = "error.auth.required_role";
     public static final String ERROR_FORBIDDEN = "error.forbidden";
     public static final String ERROR_SERVICE_UNAVAILABLE = "error.service.unavailable";
 

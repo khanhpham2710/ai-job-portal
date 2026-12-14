@@ -9,8 +9,8 @@ import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Stream;
 import javax.crypto.SecretKey;
-import org.jspecify.annotations.Nullable;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -49,23 +49,22 @@ public class JwtAuthenticator {
 
             UUID sessionId = UUID.fromString(claims.get(JwtClaims.SESSION_ID, String.class));
 
+            List<?> userRoles = claims.get(JwtClaims.ROLES, List.class);
+            List<?> userPermissions = claims.get(JwtClaims.PERMISSIONS, List.class);
+
+            List<GrantedAuthority> authorities = Stream.concat(userRoles.stream(), userPermissions.stream())
+                    .map(String.class::cast)
+                    .map(SimpleGrantedAuthority::new)
+                    .map(authority -> (GrantedAuthority) authority)
+                    .toList();
+
             AppUserPrincipal principal =
                     new AppUserPrincipal(UUID.fromString(userId), claims.get(JwtClaims.EMAIL, String.class), sessionId);
 
-            return UsernamePasswordAuthenticationToken.authenticated(
-                    principal, null, toAuthorities(claims.get(JwtClaims.ROLES, List.class)));
+            return UsernamePasswordAuthenticationToken.authenticated(principal, null, authorities);
         } catch (JwtException | IllegalArgumentException ex) {
             // IllegalArgumentException gồm cả UUID.fromString lỗi
             throw new BadCredentialsException("Invalid or expired token", ex);
         }
-    }
-
-    private static List<GrantedAuthority> toAuthorities(@Nullable List<?> roles) {
-        if (roles == null) {
-            return List.of();
-        }
-        return roles.stream()
-                .map(r -> (GrantedAuthority) new SimpleGrantedAuthority(String.valueOf(r)))
-                .toList();
     }
 }

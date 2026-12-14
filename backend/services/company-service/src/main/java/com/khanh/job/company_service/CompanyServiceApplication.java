@@ -16,7 +16,8 @@ import org.springframework.scheduling.annotation.EnableScheduling;
     AuditingConfiguration.class,
     QueryDslConfig.class,
     OpenAPIConfig.class,
-    RedisConfig.class
+    RedisConfig.class,
+    SecurityConfig.class
 })
 @EnableJpaRepositories(repositoryBaseClass = BaseRepositoryImpl.class)
 @EnableScheduling
