@@ -34,6 +34,19 @@ spring:
                     name: companyServiceCB
                     fallbackUri: forward:/fallback/company
 
+            - id: application-service-routes
+              uri: lb://JOB-PORTAL-APPLICATION-SERVICE
+              predicates:
+                - Path=/api/application/**
+              filters:
+                - AddRequestHeader=X-Gateway-Prefix, /api/application
+                - StripPrefix=2
+                - name: CircuitBreaker
+                  args:
+                    id: applicationServiceCB
+                    name: applicationServiceCB
+                    fallbackUri: forward:/fallback/application
+
 server:
   port: 5000
 
@@ -89,4 +102,6 @@ springdoc:
         url: /api/users/api-docs
       - name: Company Service
         url: /api/companies/api-docs
+      - name: Application Service
+        url: /api/application/api-docs
     urls-primary-name: Gateway Service
