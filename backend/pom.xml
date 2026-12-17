@@ -242,6 +242,33 @@
                     </dependencies>
                 </plugin>
                 <plugin>
+                    <groupId>org.flywaydb</groupId>
+                    <artifactId>flyway-maven-plugin</artifactId>
+                    <version>13.14.0</version>
+                    <configuration>
+                        <configFiles>
+                            <configFile>src/main/resources/flyway.properties</configFile>
+                        </configFiles>
+                        <!--suppress UnresolvedMavenProperty -->
+                        <password>${env.DB_PASSWORD}</password>
+                        <locations>
+                            <location>filesystem:src/main/resources/db/migrations</location>
+                        </locations>
+                    </configuration>
+                    <dependencies>
+                        <dependency>
+                            <groupId>org.flywaydb</groupId>
+                            <artifactId>flyway-database-postgresql</artifactId>
+                            <version>${flyway.version}</version>
+                        </dependency>
+                        <dependency>
+                            <groupId>org.postgresql</groupId>
+                            <artifactId>postgresql</artifactId>
+                            <version>${postgresql.version}</version>
+                        </dependency>
+                    </dependencies>
+                </plugin>
+                <plugin>
                     <groupId>io.github.git-commit-id</groupId>
                     <artifactId>git-commit-id-maven-plugin</artifactId>
                     <executions>
