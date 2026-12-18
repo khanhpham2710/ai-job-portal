@@ -50,6 +50,7 @@ public class DataLoader implements CommandLineRunner {
                         .phone(faker.phoneNumber().cellPhone())
                         .profileImage(faker.avatar().image())
                         .roles(i % 2 == 0 ? employeeRoles : jobSeeker)
+                        .emailVerified(true)
                         .build())
                 .toList());
 
@@ -60,6 +61,7 @@ public class DataLoader implements CommandLineRunner {
                 .phone(faker.phoneNumber().cellPhone())
                 .profileImage(faker.avatar().image())
                 .roles(employeeRoles)
+                .emailVerified(true)
                 .build();
 
         defaultUsers.setId(UUID.fromString("01a2674a-9054-764d-b23d-24cf9a59717f"));
@@ -71,6 +73,7 @@ public class DataLoader implements CommandLineRunner {
                 .email("admin@gmail.com")
                 .password(passwordEncoder.encode("admin"))
                 .roles(adminRole)
+                .emailVerified(true)
                 .build());
 
         userRepository.addAll(users);
