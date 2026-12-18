@@ -2,7 +2,6 @@ package com.khanh.job.application_service.entity;
 
 import com.khanh.job.domain.BaseEntity;
 import com.khanh.job.domain.enums.application.ApplicationStatus;
-import com.khanh.job.domain.enums.application.Temp;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -33,8 +32,6 @@ public class Application extends BaseEntity {
     @Column(nullable = false)
     @Builder.Default
     private ApplicationStatus status = ApplicationStatus.PENDING;
-
-    private Temp temp = Temp.TEMP;
 
     private String coverLetter;
 

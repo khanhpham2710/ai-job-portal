@@ -114,4 +114,32 @@
             </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <profile>
+            <id>gen-migration</id>
+            <properties>
+                <migrationName>auto</migrationName>
+            </properties>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.springframework.boot</groupId>
+                        <artifactId>spring-boot-maven-plugin</artifactId>
+                        <configuration>
+                            <skip>false</skip>
+                            <profiles>
+                                <profile>dev</profile>
+                                <profile>gen-migration</profile>
+                            </profiles>
+                            <arguments>
+                                <argument>--spring.flyway.enabled=false</argument>
+                                <argument>--spring.jpa.properties.jakarta.persistence.schema-generation.scripts.create-target=src/main/resources/db/migrations/V${maven.build.timestamp}__${migrationName}.sql</argument>
+                            </arguments>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>

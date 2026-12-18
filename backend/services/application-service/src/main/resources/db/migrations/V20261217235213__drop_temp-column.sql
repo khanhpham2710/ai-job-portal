@@ -1,0 +1,1 @@
+alter table if exists applications drop column if exists temp;
