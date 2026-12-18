@@ -209,10 +209,16 @@ public class GlobalExceptionHandler {
         return ErrorResponse.error(Objects.requireNonNullElse(ex.getMessage(), msg(MessageConstant.ERROR_CONFLICT)));
     }
 
+    @ExceptionHandler(HttpException.class)
+    public ResponseEntity<ErrorResponse<String>> handleHttpException(HttpException ex) {
+        String message = ex.getMessage() != null ? ex.getMessage() : MessageConstant.ERROR_INTERNAL;
+
+        return ResponseEntity.status(ex.getStatus()).body(ErrorResponse.error(msg(message)));
+    }
+
     @ExceptionHandler(Exception.class)
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     public ErrorResponse<String> handleException(Exception ex) {
-
         boolean isDev = environment.acceptsProfiles(Profiles.of("dev"));
 
         if (isDev) {

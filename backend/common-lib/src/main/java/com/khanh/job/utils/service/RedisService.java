@@ -2,6 +2,7 @@ package com.khanh.job.utils.service;
 
 import java.time.Duration;
 import java.util.Optional;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -79,6 +80,24 @@ public class RedisService {
                         () -> Optional.ofNullable(
                                 stringRedisTemplate.opsForValue().get(key)))
                 .orElse(null);
+    }
+
+    public void incrementWithTTL(String key, Duration duration) {
+        Long value = stringRedisTemplate.opsForValue().increment(key);
+
+        if (value != null && value == 1) {
+            stringRedisTemplate.expire(key, duration);
+        }
+    }
+
+    public Duration getRemainingTTL(String key) {
+        Long ttl = stringRedisTemplate.getExpire(key, TimeUnit.SECONDS);
+
+        if (ttl == null || ttl < 0) {
+            return Duration.ZERO;
+        }
+
+        return Duration.ofSeconds(ttl);
     }
 
     // === Hash operations (lưu object) ===

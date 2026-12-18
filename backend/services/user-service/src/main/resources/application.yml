@@ -21,10 +21,19 @@ application:
         - /auth/login
         - /auth/signup
         - /auth/refresh
+        - /auth/reset-password
+        - /auth/forgot-password
+        - /auth/resend-otp
+        - /auth/verify-email
         - /home/**
         - /swagger-ui.html
         - /swagger-ui/**
         - /api-docs/**
+    max-login-attempts: 5
+    lockout-duration-minutes: 30
+    otp:
+      expiry-minutes: 10
+      length: 6
 
 app:
   api:

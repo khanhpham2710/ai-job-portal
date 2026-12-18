@@ -2,9 +2,7 @@ package com.khanh.job.user_service.controller;
 
 import com.khanh.job.common.BaseController;
 import com.khanh.job.dto.response.ApiResponse;
-import com.khanh.job.user_service.dto.request.LoginRequest;
-import com.khanh.job.user_service.dto.request.RefreshTokenRequest;
-import com.khanh.job.user_service.dto.request.SignupRequest;
+import com.khanh.job.user_service.dto.request.AuthRequests.*;
 import com.khanh.job.user_service.dto.response.AuthResponse;
 import com.khanh.job.user_service.dto.response.LoginResponse;
 import com.khanh.job.user_service.service.AuthService;
@@ -51,5 +49,25 @@ public class AuthController extends BaseController {
     public ApiResponse<Void> logoutAll() {
         authService.logoutAll();
         return createSuccessResponse(null);
+    }
+
+    @PostMapping("/verify-email")
+    public ApiResponse<String> verifyEmail(@Valid @RequestBody VerifyEmailRequest request) {
+        return createSuccessResponse(authService.verifyEmail(request));
+    }
+
+    @PostMapping("/resend-otp")
+    public ApiResponse<String> resendOtp(@Valid @RequestBody ResendOtpRequest request) {
+        return createSuccessResponse(authService.resendOtp(request));
+    }
+
+    @PostMapping("/forgot-password")
+    public ApiResponse<String> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
+        return createSuccessResponse(authService.forgotPassword(request));
+    }
+
+    @PostMapping("/reset-password")
+    public ApiResponse<String> resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
+        return createSuccessResponse(authService.resetPassword(request));
     }
 }

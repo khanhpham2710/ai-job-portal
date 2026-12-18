@@ -26,3 +26,12 @@ services:
       - redis
     volumes:
       - ./docker/docker_data/redisinsight_data:/data
+
+  mailhog:
+    image: mailhog/mailhog
+    container_name: mailhog
+    ports:
+      - "1025:1025"   # SMTP
+      - "8025:8025"   # web UI
+    networks:
+      - job-portal-net

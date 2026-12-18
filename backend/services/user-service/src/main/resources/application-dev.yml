@@ -10,6 +10,17 @@ spring:
     redis:
       port: 6379
       host: localhost
+  mail:
+    host: localhost
+    port: 1025
+    username: test
+    password: test
+    properties:
+      mail:
+        smtp:
+          auth: false
+          starttls:
+            enable: false
 application:
   security:
     jwt:

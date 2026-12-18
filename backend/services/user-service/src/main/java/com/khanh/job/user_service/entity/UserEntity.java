@@ -5,10 +5,12 @@ import com.khanh.job.domain.enums.user.UserStatus;
 import com.khanh.job.user_service.dto.dao.AuthoritiesDTO;
 import jakarta.persistence.*;
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Stream;
 import lombok.*;
 import org.hibernate.Hibernate;
+import org.hibernate.annotations.ColumnDefault;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 import org.jspecify.annotations.Nullable;
@@ -45,6 +47,7 @@ public class UserEntity extends BaseEntity {
             name = "user_roles",
             joinColumns = @JoinColumn(name = "user_id"),
             inverseJoinColumns = @JoinColumn(name = "role_id"))
+    @Builder.Default
     private Set<Role> roles = new HashSet<>();
 
     @Enumerated(EnumType.STRING)
@@ -61,6 +64,19 @@ public class UserEntity extends BaseEntity {
     @OneToMany(mappedBy = "candidate")
     @Builder.Default
     private List<Resume> resumes = new ArrayList<>();
+
+    @Column(nullable = false)
+    @Builder.Default
+    @ColumnDefault("false")
+    private boolean emailVerified = false;
+
+    @Column(nullable = false)
+    @Builder.Default
+    @ColumnDefault("0")
+    private int failedLoginAttempts = 0;
+
+    @JdbcTypeCode(SqlTypes.TIMESTAMP)
+    private @Nullable LocalDateTime lockExpiresAt;
 
     public UserDetails toUserDetail(Collection<GrantedAuthority> authorities) {
         return User.withUsername(email)

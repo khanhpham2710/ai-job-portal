@@ -4,8 +4,9 @@ import com.khanh.job.common.AppUserPrincipal;
 import com.khanh.job.common.MessageConstant;
 import com.khanh.job.domain.enums.user.UserRole;
 import com.khanh.job.domain.enums.user.UserStatus;
-import com.khanh.job.user_service.dto.request.LoginRequest;
-import com.khanh.job.user_service.dto.request.SignupRequest;
+import com.khanh.job.exception.HttpException;
+import com.khanh.job.exception.NotFoundException;
+import com.khanh.job.user_service.dto.request.AuthRequests.*;
 import com.khanh.job.user_service.dto.response.AuthResponse;
 import com.khanh.job.user_service.dto.response.LoginResponse;
 import com.khanh.job.user_service.entity.RefreshToken;
@@ -17,17 +18,17 @@ import com.khanh.job.user_service.mapper.UserMapper;
 import com.khanh.job.user_service.repository.RefreshTokenRepository;
 import com.khanh.job.user_service.repository.UserRepository;
 import com.khanh.job.user_service.repository.UserSessionRepository;
-import com.khanh.job.user_service.service.AuthService;
-import com.khanh.job.user_service.service.JwtService;
-import com.khanh.job.user_service.service.RoleQueryService;
-import com.khanh.job.user_service.service.UserQueryService;
+import com.khanh.job.user_service.service.*;
 import com.khanh.job.utils.CurrentUser;
 import com.khanh.job.utils.UUIDGenerator;
 import com.khanh.job.utils.service.SessionService;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.*;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -61,6 +62,16 @@ public class AuthServiceImpl implements AuthService {
 
     private final SessionService sessionService;
 
+    private final OTPService otpService;
+
+    private final EmailService emailService;
+
+    @Value("${application.security.max-login-attempts:5}")
+    private int maxLoginAttempts;
+
+    @Value("${application.security.lockout-duration-minutes:30}")
+    private int lockoutDurationMinutes;
+
     @Override
     @Transactional
     public AuthResponse signup(SignupRequest req) {
@@ -92,6 +103,11 @@ public class AuthServiceImpl implements AuthService {
         user.setId(userId);
 
         UserEntity savedUser = userRepository.add(user);
+
+        String otp = otpService.generateAndStoreOtp(user.getEmail(), OTPService.OtpType.EMAIL_VERIFICATION);
+        emailService.sendOtpEmail(
+                user.getEmail(), user.getFullName(), otp, "Please use the code below to verify your email address.");
+
         return AuthResponse.builder().user(userMapper.toResponse(savedUser)).build();
     }
 
@@ -101,17 +117,26 @@ public class AuthServiceImpl implements AuthService {
      * Mỗi lần login = 1 session mới (1 thiết bị) + 1 refresh token đầu tiên của session đó.
      */
     @Override
-    @Transactional
+    @Transactional(noRollbackFor = BadCredentialsException.class)
     public LoginResponse login(LoginRequest req, String deviceInfo, String ipAddress) {
         UserEntity user = userQueryService
                 .findByEmailWithRoles(req.getEmail())
                 .orElseThrow(() -> new BadCredentialsException(MessageConstant.ERROR_AUTH_INVALID_CREDENTIALS));
 
         if (!passwordEncoder.matches(req.getPassword(), user.getPassword())) {
+            handleFailedLogin(user);
             throw new BadCredentialsException(MessageConstant.ERROR_AUTH_INVALID_CREDENTIALS);
         }
 
-        if (user.getStatus() != UserStatus.ACTIVE) {
+        if (UserStatus.LOCKED.equals(user.getStatus())) {
+            throw new HttpException(HttpStatus.LOCKED, "User is locked");
+        }
+
+        if (!user.isEmailVerified()) {
+            throw new BadCredentialsException("Please verify your email before logging in.");
+        }
+
+        if (UserStatus.INACTIVE.equals(user.getStatus())) {
             throw new BadCredentialsException("User is not active");
         }
 
@@ -138,6 +163,8 @@ public class AuthServiceImpl implements AuthService {
         IssuedRefreshToken refresh = issueRefreshToken(userSession, user.getId(), now);
 
         user.setLastLogin(now);
+        user.setFailedLoginAttempts(0);
+        user.setLockExpiresAt(null);
         setUserIdToRequestContext(user.getId());
         userRepository.update(user);
 
@@ -227,6 +254,72 @@ public class AuthServiceImpl implements AuthService {
         return buildLoginResponse(user, accessToken, next.raw());
     }
 
+    @Transactional
+    public String verifyEmail(VerifyEmailRequest request) {
+        boolean valid =
+                otpService.validateOtp(request.getEmail(), request.getOtp(), OTPService.OtpType.EMAIL_VERIFICATION);
+        if (!valid) {
+            throw new BadCredentialsException("Invalid or expired OTP");
+        }
+
+        UserEntity user = userQueryService
+                .findByEmail(request.getEmail())
+                .orElseThrow(() -> new NotFoundException(MessageConstant.ERROR_USER_NOT_FOUND));
+
+        user.setEmailVerified(true);
+
+        emailService.sendWelcomeEmail(user.getEmail(), user.getFullName());
+
+        return "Email verified successfully!!";
+    }
+
+    @Transactional
+    public String resendOtp(ResendOtpRequest request) {
+        UserEntity user = userQueryService
+                .findByEmail(request.getEmail())
+                .orElseThrow(() -> new NotFoundException("User not found."));
+
+        if (user.isEmailVerified()) {
+            throw new HttpException(HttpStatus.CONFLICT, "Email is already verified");
+        }
+
+        String otp = otpService.generateAndStoreOtp(user.getEmail(), OTPService.OtpType.EMAIL_VERIFICATION);
+        emailService.sendOtpEmail(
+                user.getEmail(), user.getFullName(), otp, "Please use the code below to verify your email address");
+
+        return "OTP sent to your email";
+    }
+
+    @Transactional
+    public String forgotPassword(ForgotPasswordRequest request) {
+        userQueryService.findByEmail(request.getEmail()).ifPresent(user -> {
+            String otp = otpService.generateAndStoreOtp(user.getEmail(), OTPService.OtpType.PASSWORD_RESET);
+            emailService.sendOtpEmail(user.getEmail(), user.getFullName(), otp, "Use this code to reset the password.");
+        });
+
+        return "If an account with that email exists, a reset code has been sent.";
+    }
+
+    @Transactional
+    public String resetPassword(ResetPasswordRequest request) {
+        boolean valid = otpService.validateOtp(request.getEmail(), request.getOtp(), OTPService.OtpType.PASSWORD_RESET);
+        if (!valid) {
+            throw new BadCredentialsException("Invalid or expired OTP");
+        }
+
+        UserEntity user = userQueryService
+                .findByEmail(request.getEmail())
+                .orElseThrow(() -> new NotFoundException(MessageConstant.ERROR_USER_NOT_FOUND));
+
+        String encodedPassword = Objects.requireNonNull(
+                passwordEncoder.encode(request.getNewPassword()), "Encoded password must not be null");
+
+        user.setPassword(encodedPassword);
+        refreshTokenRepository.revokeAllUserTokens(user);
+
+        return "Password reset successful";
+    }
+
     private record IssuedRefreshToken(String raw, RefreshToken entity) {}
 
     private IssuedRefreshToken issueRefreshToken(UserSession session, UUID userId, Instant now) {
@@ -270,5 +363,17 @@ public class AuthServiceImpl implements AuthService {
                 sessionService.revoke(sessionId, ttl);
             }
         });
+    }
+
+    private void handleFailedLogin(UserEntity user) {
+        int attempts = user.getFailedLoginAttempts() + 1;
+        user.setFailedLoginAttempts(attempts);
+
+        if (attempts >= maxLoginAttempts) {
+            user.setStatus(UserStatus.LOCKED);
+            user.setLockExpiresAt(LocalDateTime.now().plusMinutes(lockoutDurationMinutes));
+        }
+
+        userRepository.update(user);
     }
 }

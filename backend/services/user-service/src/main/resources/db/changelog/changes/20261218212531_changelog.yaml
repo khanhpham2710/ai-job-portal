@@ -1,0 +1,38 @@
+databaseChangeLog:
+- changeSet:
+    id: 1797629147462-1
+    author: MSI (generated)
+    changes:
+    - addColumn:
+        columns:
+        - column:
+            constraints:
+              nullable: false
+            defaultValueBoolean: false
+            name: email_verified
+            type: BOOLEAN
+        tableName: users
+- changeSet:
+    id: 1797629147462-2
+    author: MSI (generated)
+    changes:
+    - addColumn:
+        columns:
+        - column:
+            constraints:
+              nullable: false
+            defaultValueNumeric: 0
+            name: failed_login_attempts
+            type: INTEGER
+        tableName: users
+- changeSet:
+    id: 1797629147462-3
+    author: MSI (generated)
+    changes:
+    - addColumn:
+        columns:
+        - column:
+            name: lock_expires_at
+            type: TIMESTAMP(6) WITHOUT TIME ZONE
+        tableName: users
+

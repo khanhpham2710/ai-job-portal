@@ -2,11 +2,13 @@ package com.khanh.job.user_service;
 
 import com.khanh.job.config.*;
 import com.khanh.job.utils.repository.BaseRepositoryImpl;
+import net.javacrumbs.shedlock.spring.annotation.EnableSchedulerLock;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.cloud.openfeign.EnableFeignClients;
 import org.springframework.context.annotation.Import;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
+import org.springframework.scheduling.annotation.EnableScheduling;
 
 @SpringBootApplication(scanBasePackages = "com.khanh.job")
 @Import({
@@ -18,6 +20,8 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 })
 @EnableJpaRepositories(repositoryBaseClass = BaseRepositoryImpl.class)
 @EnableFeignClients
+@EnableScheduling
+@EnableSchedulerLock(defaultLockAtMostFor = "10m")
 public class UserServiceApplication {
 
     public static void main(String[] args) {
