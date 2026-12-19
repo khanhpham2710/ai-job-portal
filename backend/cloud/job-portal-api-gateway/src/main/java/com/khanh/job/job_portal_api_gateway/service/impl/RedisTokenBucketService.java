@@ -1,8 +1,11 @@
-package com.khanh.job.job_portal_api_gateway.service;
+package com.khanh.job.job_portal_api_gateway.service.impl;
 
 import com.khanh.job.job_portal_api_gateway.config.RateLimiterProperties;
 import com.khanh.job.job_portal_api_gateway.dto.RateLimitResult;
+import com.khanh.job.job_portal_api_gateway.service.RateLimiterService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.jspecify.annotations.NonNull;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
@@ -18,17 +21,22 @@ import org.springframework.stereotype.Service;
  */
 @Service
 @RequiredArgsConstructor
-public class RedisTokenBucketService {
+@Slf4j
+public class RedisTokenBucketService implements RateLimiterService {
+    public @NonNull RateLimitResult check(@NonNull String clientId) {
+        try {
+            return tryConsume(clientId);
+        } catch (Exception e) {
+            log.warn("Rate limiter unavailable, allowing request for {}: {}", clientId, e.toString());
+            return RateLimitResult.unlimited(getCapacity(clientId));
+        }
+    }
 
     private static final String TOKENS_KEY_PREFIX = "rate_limiter:tokens:";
     private static final String LAST_REFILL_KEY_PREFIX = "rate_limiter:last_refill:";
 
     private final StringRedisTemplate redisTemplate;
     private final RateLimiterProperties properties;
-
-    public boolean isAllowed(String clientId) {
-        return tryConsume(clientId).allowed();
-    }
 
     public RateLimitResult tryConsume(String clientId) {
         String tokenKey = TOKENS_KEY_PREFIX + clientId;
@@ -40,21 +48,21 @@ public class RedisTokenBucketService {
         long currentTokens = tokenStr != null ? Long.parseLong(tokenStr) : capacity;
 
         if (currentTokens <= 0) {
-            return new RateLimitResult(false, capacity, 0);
+            return new RateLimitResult(false, 0, properties.calculateRetryAfter());
         }
 
         Long decremented = redisTemplate.opsForValue().decrement(tokenKey);
         if (decremented == null || decremented < 0) {
-            return new RateLimitResult(false, capacity, 0);
+            return new RateLimitResult(false, 0, properties.calculateRetryAfter());
         }
-        return new RateLimitResult(true, capacity, decremented);
+        return new RateLimitResult(true, decremented, 0);
     }
 
-    public long getCapacity(String clientId) {
+    public long getCapacity(@NonNull String clientId) {
         return properties.getCapacity();
     }
 
-    public long getAvailableTokens(String clientId) {
+    public long getAvailableTokens(@NonNull String clientId) {
         String tokenKey = TOKENS_KEY_PREFIX + clientId;
 
         refillTokens(clientId);

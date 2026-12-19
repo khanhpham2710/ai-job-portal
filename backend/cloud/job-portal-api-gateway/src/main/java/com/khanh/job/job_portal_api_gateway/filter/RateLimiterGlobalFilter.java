@@ -61,10 +61,11 @@ public class RateLimiterGlobalFilter extends OncePerRequestFilter implements Ord
 
         RateLimitResult result = rateLimiterService.check(clientId);
 
-        response.setHeader("X-RateLimit-Limit", String.valueOf(result.limit()));
+        response.setHeader("X-RateLimit-Limit", String.valueOf(rateLimiterService.getCapacity(clientId)));
         response.setHeader("X-RateLimit-Remaining", String.valueOf(Math.max(result.remaining(), 0)));
 
         if (!result.allowed()) {
+            response.setHeader("Retry-After", String.valueOf(result.retryAfterSeconds()));
             response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());
             response.setContentType(MediaType.APPLICATION_JSON_VALUE);
             response.setCharacterEncoding(StandardCharsets.UTF_8.name());
