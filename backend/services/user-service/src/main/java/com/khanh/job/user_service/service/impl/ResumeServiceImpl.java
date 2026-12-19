@@ -5,12 +5,14 @@ import com.khanh.job.dto.dao.CheckDeletedListDAO;
 import com.khanh.job.dto.response.user.*;
 import com.khanh.job.exception.NotFoundException;
 import com.khanh.job.user_service.dto.dao.ResumeDAO;
-import com.khanh.job.user_service.dto.request.*;
+import com.khanh.job.user_service.dto.request.CRUDResumeRequest;
+import com.khanh.job.user_service.dto.request.CRUDResumeRequest.*;
 import com.khanh.job.user_service.entity.*;
 import com.khanh.job.user_service.mapper.ResumeMapper;
 import com.khanh.job.user_service.repository.*;
 import com.khanh.job.user_service.service.*;
 import com.khanh.job.utils.CheckDeletedListUtil;
+import com.khanh.job.utils.CurrentUser;
 import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -214,6 +216,17 @@ public class ResumeServiceImpl implements ResumeService {
     @Override
     public ResumeResponse getResumeById(UUID resumeId) throws NotFoundException {
         Resume resume = getResumeEntity(resumeId);
+        return buildFullResponse(resume);
+    }
+
+    @Override
+    public ResumeResponse getDefaultResume() throws NotFoundException {
+        UUID candidateId = CurrentUser.getLoginUser().userId();
+
+        Resume resume = resumeQueryService
+                .findByCandidateIdAndIsDefault(candidateId, true)
+                .orElseThrow(() -> new NotFoundException(MessageConstant.ERROR_RESUME_NOT_FOUND));
+
         return buildFullResponse(resume);
     }
 

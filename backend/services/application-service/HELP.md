@@ -37,8 +37,7 @@ Không sinh file thứ hai khi chưa áp dụng file đầu, vì hai file sẽ t
 ### 2.2 Sinh file migration
 
 ```powershell
-mvn -pl services/application-service -am clean compile spring-boot:start spring-boot:stop -Pgen-migration  "-Dspotless.check.skip=true"
-"-DmigrationName=add_phone"
+mvn -pl services/application-service -am clean compile spring-boot:start spring-boot:stop -Pgen-migration  "-Dspotless.check.skip=true" "-DmigrationName=add_phone"
 ```
 
 Kết quả: `services/application-service/src/main/resources/db/migration/V<timestamp>__add_phone.sql`.

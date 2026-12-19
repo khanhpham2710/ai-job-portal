@@ -53,12 +53,14 @@ public class JobServiceImpl implements JobService {
             throw new NotFoundException(MessageConstant.ERROR_COMPANY_NOT_FOUND);
         }
 
-        companyService.assertOwner(company.get());
+        Optional<JobCategory> category = Optional.empty();
 
-        Optional<JobCategory> category = jobCategoryQueryService.getJobCategoryById(req.getCategoryId());
+        if (req.getCategoryId() != null) {
+            category = jobCategoryQueryService.getJobCategoryById(req.getCategoryId());
 
-        if (category.isEmpty()) {
-            throw new NotFoundException(MessageConstant.ERROR_JOB_CATEGORY_NOT_FOUND);
+            if (category.isEmpty()) {
+                throw new NotFoundException(MessageConstant.ERROR_JOB_CATEGORY_NOT_FOUND);
+            }
         }
 
         JobEntity job = JobEntity.builder()
@@ -73,13 +75,16 @@ public class JobServiceImpl implements JobService {
                 .jobType(req.getJobType())
                 .workMode(req.getWorkMode())
                 .experienceLevel(req.getExperienceLevel())
-                .openings(req.getOpenings() != null ? req.getOpenings() : 1)
+                .openings(req.getOpenings())
                 .applicationDeadline(req.getApplicationDeadline())
-                .publishedAt(req.getPublishedAt() != null ? req.getPublishedAt().atStartOfDay() : null)
                 .expiresAt(req.getExpiresAt())
                 .status(JobStatus.DRAFT)
-                .category(category.get())
                 .build();
+
+        if (req.getPublishedAt() != null) {
+            job.setPublishedAt(req.getPublishedAt().atStartOfDay());
+        }
+        category.ifPresent(job::setCategory);
 
         JobEntity savedJob = jobRepository.add(job);
         System.out.println("savedJob ================= " + savedJob);
@@ -115,12 +120,14 @@ public class JobServiceImpl implements JobService {
     public BaseJobResponse updateJob(UUID jobId, JobRequest req) {
         JobEntity job = findJobEntityById(jobId);
 
-        companyService.assertOwner(job.getCompany());
+        Optional<JobCategory> category = Optional.empty();
 
-        Optional<JobCategory> category = jobCategoryQueryService.getJobCategoryById(req.getCategoryId());
+        if (req.getCategoryId() != null) {
+            category = jobCategoryQueryService.getJobCategoryById(req.getCategoryId());
 
-        if (category.isEmpty()) {
-            throw new NotFoundException(MessageConstant.ERROR_JOB_CATEGORY_NOT_FOUND);
+            if (category.isEmpty()) {
+                throw new NotFoundException(MessageConstant.ERROR_JOB_CATEGORY_NOT_FOUND);
+            }
         }
 
         job.setTitle(req.getTitle());
@@ -130,12 +137,15 @@ public class JobServiceImpl implements JobService {
         job.setBenefits(req.getBenefits());
         job.setLocation(buildLocation(req));
         job.setSalaryRange(buildSalaryRange(req));
-        job.setCategory(category.get());
+        if (category.isPresent()) job.setCategory(category.get());
+        else job.setCategory(null);
         job.setJobType(req.getJobType());
         job.setWorkMode(req.getWorkMode());
         job.setExperienceLevel(req.getExperienceLevel());
-        job.setOpenings(req.getOpenings() != null ? req.getOpenings() : job.getOpenings());
-        job.setPublishedAt(req.getPublishedAt() != null ? req.getPublishedAt().atStartOfDay() : null);
+        job.setOpenings(req.getOpenings());
+        if (req.getPublishedAt() != null)
+            job.setPublishedAt(req.getPublishedAt().atStartOfDay());
+        else job.setPublishedAt(null);
         job.setApplicationDeadline(req.getApplicationDeadline());
         job.setExpiresAt(req.getExpiresAt());
 

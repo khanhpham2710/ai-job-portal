@@ -11,6 +11,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
 import lombok.*;
+import org.jspecify.annotations.Nullable;
 
 @Getter
 @Setter
@@ -29,7 +30,7 @@ public class JobRequest {
 
     @NotNull private UUID companyId;
 
-    @NotNull private UUID categoryId;
+    @Nullable private UUID categoryId;
 
     // -------------------------------------------------------
     // Location — flattened for simpler API surface
@@ -68,7 +69,7 @@ public class JobRequest {
     @Min(value = 1) @Builder.Default
     private Integer openings = 1;
 
-    private LocalDate applicationDeadline;
-    private LocalDate expiresAt;
-    private LocalDate publishedAt;
+    private @Nullable LocalDate applicationDeadline;
+    private @Nullable LocalDate expiresAt;
+    private @Nullable LocalDate publishedAt;
 }

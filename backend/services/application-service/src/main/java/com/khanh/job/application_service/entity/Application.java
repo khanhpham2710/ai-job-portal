@@ -26,7 +26,7 @@ public class Application extends BaseEntity {
     private UUID candidateId;
 
     @Column(nullable = false)
-    private Long resumeId;
+    private UUID resumeId;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)

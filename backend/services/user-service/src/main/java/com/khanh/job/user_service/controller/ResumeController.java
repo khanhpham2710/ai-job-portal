@@ -6,7 +6,7 @@ import com.khanh.job.dto.response.ApiResponse;
 import com.khanh.job.dto.response.user.BaseResumeResponse;
 import com.khanh.job.dto.response.user.ResumeResponse;
 import com.khanh.job.user_service.dto.request.CRUDResumeRequest;
-import com.khanh.job.user_service.dto.request.PersonalInfoRequest;
+import com.khanh.job.user_service.dto.request.CRUDResumeRequest.*;
 import com.khanh.job.user_service.service.ResumeService;
 import jakarta.validation.Valid;
 import java.util.List;
@@ -41,6 +41,11 @@ public class ResumeController extends BaseController {
     @GetMapping("/my")
     public ApiResponse<List<BaseResumeResponse>> getMyResumes() {
         return createSuccessResponse(resumeService.getMyResumes());
+    }
+
+    @GetMapping("/default-resume")
+    public ApiResponse<ResumeResponse> getDefaultResume() {
+        return createSuccessResponse(resumeService.getDefaultResume());
     }
 
     @PutMapping("/{resumeId}/personal-info")

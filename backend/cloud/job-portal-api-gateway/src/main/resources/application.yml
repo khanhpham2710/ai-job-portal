@@ -69,7 +69,7 @@ eureka:
 
 rate-limiter:
   capacity: 10
-  refill-rate: 5
+  refill-rate: 1
 
 resilience4j:
   circuitbreaker:

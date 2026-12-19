@@ -2,7 +2,7 @@ package com.khanh.job.user_service.mapper;
 
 import com.khanh.job.config.GlobalMapperConfig;
 import com.khanh.job.dto.response.user.*;
-import com.khanh.job.user_service.dto.request.*;
+import com.khanh.job.user_service.dto.request.CRUDResumeRequest.*;
 import com.khanh.job.user_service.entity.*;
 import java.util.List;
 import org.jspecify.annotations.NonNull;

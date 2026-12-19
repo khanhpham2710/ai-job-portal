@@ -7,12 +7,12 @@ import com.khanh.job.exception.FeignErrorDecoder;
 import com.khanh.job.exception.GlobalExceptionHandler;
 import com.khanh.job.security.JwtAuthenticationFilter;
 import com.khanh.job.security.JwtAuthenticator;
+import com.khanh.job.utils.ErrorMessageResolver;
 import feign.RequestInterceptor;
 import feign.codec.ErrorDecoder;
 import java.util.List;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
-import org.springframework.context.MessageSource;
 import org.springframework.context.annotation.Bean;
 import org.springframework.core.env.Environment;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -43,8 +43,8 @@ public class ApplicationConfiguration implements WebMvcConfigurer {
 
     @Bean
     @ConditionalOnMissingBean(GlobalExceptionHandler.class)
-    GlobalExceptionHandler globalExceptionHandler(MessageSource messageSource, Environment environment) {
-        return new GlobalExceptionHandler(messageSource, environment);
+    GlobalExceptionHandler globalExceptionHandler(Environment environment, ErrorMessageResolver errorMessageResolver) {
+        return new GlobalExceptionHandler(environment, errorMessageResolver);
     }
 
     @Bean

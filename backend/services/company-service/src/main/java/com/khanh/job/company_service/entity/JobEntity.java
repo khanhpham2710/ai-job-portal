@@ -42,7 +42,7 @@ public class JobEntity extends BaseEntity {
     private CompanyEntity company;
 
     @ManyToOne
-    private JobCategory category;
+    private @Nullable JobCategory category;
 
     @Embedded
     private JobLocation location;

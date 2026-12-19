@@ -214,7 +214,6 @@ public class CompanyServiceImpl implements CompanyService {
         validateCompany(req, null);
     }
 
-    @Override
     public void assertOwner(CompanyEntity company, UUID ownerId) throws IllegalAccessError {
         boolean isOwner = company.getOwnerId().equals(ownerId);
 
@@ -234,7 +233,6 @@ public class CompanyServiceImpl implements CompanyService {
         }
     }
 
-    @Override
     public void assertOwner(CompanyEntity company) throws IllegalAccessError {
         AppUserPrincipal currentUser = CurrentUser.getLoginUser();
 

@@ -18,7 +18,6 @@ import org.hibernate.NonUniqueObjectException;
 import org.hibernate.PessimisticLockException;
 import org.jspecify.annotations.Nullable;
 import org.springframework.cloud.client.circuitbreaker.NoFallbackAvailableException;
-import org.springframework.context.MessageSource;
 import org.springframework.core.env.Environment;
 import org.springframework.core.env.Profiles;
 import org.springframework.dao.DuplicateKeyException;
@@ -43,8 +42,6 @@ import tools.jackson.databind.exc.InvalidFormatException;
 @RestControllerAdvice
 @RequiredArgsConstructor
 public class GlobalExceptionHandler {
-
-    private final MessageSource messageSource;
     private final Environment environment;
     private final ErrorMessageResolver errorMessageResolver;
 
@@ -214,6 +211,13 @@ public class GlobalExceptionHandler {
         String message = ex.getMessage() != null ? ex.getMessage() : MessageConstant.ERROR_INTERNAL;
 
         return ResponseEntity.status(ex.getStatus()).body(ErrorResponse.error(msg(message)));
+    }
+
+    @ExceptionHandler(ValidationException.class)
+    public ErrorResponse<String> handleValidation(ValidationException ex) {
+        String message = ex.getMessage() != null ? ex.getMessage() : MessageConstant.ERROR_INTERNAL;
+
+        return ErrorResponse.error(msg(message));
     }
 
     @ExceptionHandler(Exception.class)
