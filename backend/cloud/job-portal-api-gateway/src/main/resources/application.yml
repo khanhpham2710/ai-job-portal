@@ -3,6 +3,14 @@ spring:
     name: job-portal-api-gateway
   config:
     import: optional:configserver:http://localhost:8888
+  threads:
+    virtual:
+      enabled: true
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      timeout: 5s
   cloud:
     gateway:
       server:
@@ -59,6 +67,11 @@ eureka:
   instance:
     prefer-ip-address: true
 
+rate-limiter:
+  capacity: 100
+  refill-rate: 20
+  timeout: 5000
+
 resilience4j:
   circuitbreaker:
     configs:
@@ -75,6 +88,8 @@ resilience4j:
         base-config: default
       companyServiceCB:
         base-config: default
+      applicationServiceCB:
+        base-config: default
 
   timelimiter:
     configs:
@@ -84,6 +99,8 @@ resilience4j:
       userServiceCB:
         base-config: default
       companyServiceCB:
+        base-config: default
+      applicationServiceCB:
         base-config: default
 
 springdoc:

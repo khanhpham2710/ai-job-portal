@@ -3,6 +3,7 @@ package com.khanh.job.exception;
 import com.khanh.job.common.MessageConstant;
 import com.khanh.job.domain.enums.EnumValidationType;
 import com.khanh.job.utils.EnumHelper;
+import com.khanh.job.utils.ErrorMessageResolver;
 import com.khanh.job.utils.validator.EnumValidator;
 import feign.RetryableException;
 import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
@@ -15,11 +16,9 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.hibernate.NonUniqueObjectException;
 import org.hibernate.PessimisticLockException;
-import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.springframework.cloud.client.circuitbreaker.NoFallbackAvailableException;
 import org.springframework.context.MessageSource;
-import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.core.env.Environment;
 import org.springframework.core.env.Profiles;
 import org.springframework.dao.DuplicateKeyException;
@@ -47,6 +46,7 @@ public class GlobalExceptionHandler {
 
     private final MessageSource messageSource;
     private final Environment environment;
+    private final ErrorMessageResolver errorMessageResolver;
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
@@ -239,14 +239,8 @@ public class GlobalExceptionHandler {
     /**
      * Dịch key theo locale của request; thiếu key thì trả lại chính chuỗi đó.
      */
-    private @NonNull String msg(@NonNull String key, Object @Nullable ... args) {
-        String message = messageSource.getMessage(stripBraces(key), args, key, LocaleContextHolder.getLocale());
-
-        return message != null ? message : msg(MessageConstant.ERROR_INVALID_VALUE);
-    }
-
-    private static String stripBraces(@NonNull String key) {
-        return key.startsWith("{") && key.endsWith("}") ? key.substring(1, key.length() - 1) : key;
+    private String msg(String key, Object @Nullable ... args) {
+        return errorMessageResolver.msg(key, args);
     }
 
     private String validationMessage(FieldError fe) {
