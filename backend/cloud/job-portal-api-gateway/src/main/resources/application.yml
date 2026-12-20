@@ -71,37 +71,6 @@ rate-limiter:
   capacity: 10
   refill-rate: 1
 
-resilience4j:
-  circuitbreaker:
-    configs:
-      default:
-        sliding-window-type: COUNT_BASED
-        sliding-window-size: 10
-        minimum-number-of-calls: 5
-        failure-rate-threshold: 50
-        wait-duration-in-open-state: 10s
-        permitted-number-of-calls-in-half-open-state: 3
-        automatic-transition-from-open-to-half-open-enabled: true
-    instances:
-      userServiceCB:
-        base-config: default
-      companyServiceCB:
-        base-config: default
-      applicationServiceCB:
-        base-config: default
-
-  timelimiter:
-    configs:
-      default:
-        timeout-duration: 5s
-    instances:
-      userServiceCB:
-        base-config: default
-      companyServiceCB:
-        base-config: default
-      applicationServiceCB:
-        base-config: default
-
 springdoc:
   api-docs:
     enabled: true
@@ -121,3 +90,9 @@ springdoc:
       - name: Application Service
         url: /api/application/api-docs
     urls-primary-name: Gateway Service
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics,circuitbreakers,circuitbreakerevents
