@@ -13,6 +13,19 @@ spring:
     out-of-order: true
   config:
     import: optional:configserver:http://localhost:8888
+  threads:
+    virtual:
+      enabled: true
+  http:
+    clients:
+      connect-timeout: 2s
+      read-timeout: 30s
+  cloud:
+    circuitbreaker:
+      http-services:
+        enabled: false
+      resilience4j:
+        disable-time-limiter: true
 
 server:
   port: 5003

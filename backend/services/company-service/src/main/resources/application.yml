@@ -22,12 +22,6 @@ spring:
         enabled: false
       resilience4j:
         disable-time-limiter: true
-    loadbalancer:
-      cache:
-        ttl: 5s
-eureka:
-  client:
-    registry-fetch-interval-seconds: 5
 
 server:
   port: 5002

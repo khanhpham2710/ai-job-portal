@@ -11,6 +11,7 @@ import jakarta.persistence.LockTimeoutException;
 import jakarta.persistence.OptimisticLockException;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
+import java.net.SocketTimeoutException;
 import java.util.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -214,10 +215,19 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(ValidationException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
     public ErrorResponse<String> handleValidation(ValidationException ex) {
         String message = ex.getMessage() != null ? ex.getMessage() : MessageConstant.ERROR_INTERNAL;
 
         return ErrorResponse.error(msg(message));
+    }
+
+    @ExceptionHandler(SocketTimeoutException.class)
+    @ResponseStatus(HttpStatus.REQUEST_TIMEOUT)
+    public ErrorResponse<String> handleSocketTimeout(SocketTimeoutException ex) {
+        String message = ex.getMessage();
+
+        return ErrorResponse.error(message != null ? message : "Service timeout");
     }
 
     @ExceptionHandler(Exception.class)

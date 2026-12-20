@@ -4,6 +4,7 @@ import com.khanh.job.common.BaseController;
 import com.khanh.job.common.BaseQueryModel;
 import com.khanh.job.common.MessageConstant;
 import com.khanh.job.common.QueryModel;
+import com.khanh.job.company_service.client.UserClient;
 import com.khanh.job.company_service.dto.request.CRUDCompanyRequest;
 import com.khanh.job.company_service.service.CompanyService;
 import com.khanh.job.dto.response.ApiResponse;
@@ -12,6 +13,7 @@ import com.khanh.job.dto.response.company.BaseCompanyResponse;
 import com.khanh.job.dto.response.company.CompanyResponse;
 import jakarta.validation.Valid;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -23,6 +25,7 @@ import org.springframework.web.bind.annotation.*;
 public class CompanyController extends BaseController {
 
     private final CompanyService companyService;
+    private final UserClient userClient;
 
     @PostMapping
     public ApiResponse<BaseCompanyResponse> createCompany(@RequestBody @Valid CRUDCompanyRequest companyRequest) {
@@ -72,5 +75,10 @@ public class CompanyController extends BaseController {
     public ApiResponse<String> deleteCompany(@PathVariable UUID id) {
         companyService.deleteCompany(id);
         return createSuccessResponse(MessageConstant.COMPANY_DELETED_SUCCESS, HttpStatus.OK);
+    }
+
+    @GetMapping("/delay/{delay}")
+    public ApiResponse<Map<String, String>> HomePagination(@PathVariable long delay) {
+        return createSuccessResponse(userClient.getDelay(delay).result());
     }
 }

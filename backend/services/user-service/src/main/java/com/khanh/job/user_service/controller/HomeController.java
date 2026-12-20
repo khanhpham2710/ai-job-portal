@@ -6,9 +6,14 @@ import com.khanh.job.common.QueryModel;
 import com.khanh.job.domain.SortOrder;
 import com.khanh.job.dto.response.ApiResponse;
 import com.khanh.job.dto.response.PaginationResponse;
+import com.khanh.job.exception.NotFoundException;
+import com.khanh.job.exception.ValidationException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -49,5 +54,41 @@ public class HomeController extends BaseController {
         }
 
         return PaginationResponse.pagination(list, queryModel.getPage(), queryModel.getPageSize(), list.size());
+    }
+
+    @GetMapping("/delay/{delay}")
+    public ApiResponse<Map<String, String>> delay(@PathVariable long delay) {
+        Thread currentThread = Thread.currentThread();
+
+        try {
+            Thread.sleep(delay * 1000);
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
+        }
+
+        Map<String, String> response = new HashMap<>();
+
+        response.put("Thread name", currentThread.getName());
+        response.put("Thread class", currentThread.getClass().getName());
+        response.put("Virtual", Boolean.toString(currentThread.isVirtual()));
+
+        return createSuccessResponse(response);
+    }
+
+    @GetMapping("/error/{error}")
+    public ApiResponse<String> error(@PathVariable String error) throws Exception {
+        if ("validation".equals(error)) {
+            throw new ValidationException("validation");
+        }
+
+        if ("notfound".equals(error)) {
+            throw new NotFoundException("not found");
+        }
+
+        if ("internal".equals(error)) {
+            throw new Exception("internal");
+        }
+
+        return createSuccessResponse("No error");
     }
 }
