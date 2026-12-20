@@ -1,0 +1,44 @@
+spring:
+  application:
+    name: job-portal-ai-service
+  profiles:
+    active: dev
+  config:
+    import: optional:configserver:http://localhost:8888
+  threads:
+    virtual:
+      enabled: true
+  http:
+    clients:
+      connect-timeout: 2s
+      read-timeout: 30s
+  cloud:
+    circuitbreaker:
+      http-services:
+        enabled: false
+      resilience4j:
+        disable-time-limiter: true
+
+server:
+  port: 5004
+
+application:
+  security:
+    jwt:
+      public-paths:
+        - /actuator/health
+        - /swagger-ui.html
+        - /swagger-ui/**
+        - /api-docs/**
+
+app:
+  api:
+    server-url: /api/ai
+
+springdoc:
+  api-docs:
+    enabled: true
+    path: /api-docs
+
+  swagger-ui:
+    path: /swagger-ui.html
