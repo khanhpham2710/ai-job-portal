@@ -3,19 +3,29 @@ package com.khanh.job.config;
 import com.khanh.job.common.CommonAppProperties;
 import com.khanh.job.common.FeignJwtInterceptor;
 import com.khanh.job.common.QueryModelResolver;
+import com.khanh.job.exception.ErrorResponse;
 import com.khanh.job.exception.FeignErrorDecoder;
 import com.khanh.job.exception.GlobalExceptionHandler;
+import com.khanh.job.exception.RemoteServiceException;
 import com.khanh.job.security.JwtAuthenticationFilter;
 import com.khanh.job.security.JwtAuthenticator;
 import com.khanh.job.utils.ErrorMessageResolver;
 import feign.RequestInterceptor;
 import feign.codec.ErrorDecoder;
+import java.io.IOException;
 import java.util.List;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.core.env.Environment;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatusCode;
+import org.springframework.http.client.ClientHttpRequestInterceptor;
+import org.springframework.http.client.ClientHttpResponse;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+import org.springframework.web.client.support.RestClientHttpServiceGroupConfigurer;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 import org.springframework.web.method.support.HandlerMethodArgumentResolver;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import tools.jackson.databind.ObjectMapper;
@@ -57,5 +67,47 @@ public class ApplicationConfiguration implements WebMvcConfigurer {
     @ConditionalOnMissingBean(RequestInterceptor.class)
     public RequestInterceptor requestInterceptor() {
         return new FeignJwtInterceptor();
+    }
+
+    @Bean
+    @ConditionalOnMissingBean(RestClientHttpServiceGroupConfigurer.class)
+    RestClientHttpServiceGroupConfigurer defaultGroupConfigurer(ObjectMapper objectMapper) {
+        return groups -> groups.forEachClient((group, builder) -> builder.baseUrl("http://" + group.name())
+                .requestInterceptor(forwardAuthInterceptor())
+                .defaultStatusHandler(HttpStatusCode::isError, (request, response) -> {
+                    throw handleException(response, objectMapper);
+                }));
+    }
+
+    private ClientHttpRequestInterceptor forwardAuthInterceptor() {
+        return (request, body, execution) -> {
+            if (RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attrs) {
+                String auth = attrs.getRequest().getHeader(HttpHeaders.AUTHORIZATION);
+                if (auth != null && !auth.isBlank()) {
+                    request.getHeaders().set(HttpHeaders.AUTHORIZATION, auth);
+                }
+            }
+            return execution.execute(request, body);
+        };
+    }
+
+    private RemoteServiceException handleException(ClientHttpResponse response, ObjectMapper objectMapper)
+            throws IOException {
+        HttpStatusCode status = response.getStatusCode();
+        Object body = null;
+
+        try {
+            byte[] bytes = response.getBody().readAllBytes();
+            if (bytes.length > 0) {
+                ErrorResponse<Object> errorResponse = objectMapper.readValue(
+                        bytes,
+                        objectMapper.getTypeFactory().constructParametricType(ErrorResponse.class, Object.class));
+                body = errorResponse.message();
+            }
+        } catch (Exception ignored) {
+            //
+        }
+
+        return new RemoteServiceException(status, body);
     }
 }

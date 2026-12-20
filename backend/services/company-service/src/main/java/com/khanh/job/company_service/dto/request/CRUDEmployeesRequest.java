@@ -8,29 +8,25 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
-import org.jspecify.annotations.Nullable;
+import lombok.*;
 
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@SuppressWarnings("NullAway.Init")
 public class CRUDEmployeesRequest {
 
     @Valid @NotEmpty(message = "Employee list must not be empty") private List<EmployeeRequest> list = new ArrayList<>();
 
-    @Getter
-    @AllArgsConstructor
+    @Data
     public static class EmployeeRequest {
-        @NotNull(message = "User ID is required") private @Nullable UUID userId;
+        @NotNull(message = "User ID is required") private UUID userId;
 
-        private @Nullable EmployeeRole employeeType = EmployeeRole.EMPLOYEE;
+        private EmployeeRole employeeType = EmployeeRole.EMPLOYEE;
 
-        private @Nullable LocalDate startDate = LocalDate.now();
+        private LocalDate startDate = LocalDate.now();
 
-        private @Nullable LocalDate endDate;
+        private LocalDate endDate;
     }
 }

@@ -9,4 +9,6 @@ public interface EmployeeService {
     List<EmployeeResponse> addEmployees(CRUDEmployeesRequest request, UUID companyId);
 
     List<EmployeeResponse> getEmployeesByCompanyId(UUID companyId);
+
+    EmployeeResponse getEmployeeById(UUID employeeId);
 }

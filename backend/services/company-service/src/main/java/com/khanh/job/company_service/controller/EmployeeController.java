@@ -21,11 +21,20 @@ public class EmployeeController extends BaseController {
     @PostMapping("/{companyId}")
     public ApiResponse<String> addEmployees(
             @PathVariable UUID companyId, @RequestBody @Valid CRUDEmployeesRequest request) {
+        Thread thread = Thread.currentThread();
+
+        System.out.printf(thread.getName() + thread.getClass().getName() + thread.isVirtual());
+
         employeeService.addEmployees(request, companyId);
         return createSuccessResponse("Successfully added employee to company", HttpStatus.CREATED);
     }
 
-    @GetMapping("/{companyId}")
+    @GetMapping("/{id}")
+    public ApiResponse<EmployeeResponse> getEmployeeById(@PathVariable UUID id) {
+        return createSuccessResponse(employeeService.getEmployeeById(id));
+    }
+
+    @GetMapping("/by-company/{companyId}")
     public ApiResponse<List<EmployeeResponse>> getEmployeesByCompanyId(@PathVariable UUID companyId) {
         return createSuccessResponse(employeeService.getEmployeesByCompanyId(companyId));
     }

@@ -9,6 +9,25 @@ spring:
     open-in-view: false
   config:
     import: optional:configserver:http://localhost:8888
+  threads:
+    virtual:
+      enabled: true
+  http:
+    clients:
+      connect-timeout: 2s
+      read-timeout: 30s
+  cloud:
+    circuitbreaker:
+      http-services:
+        enabled: false
+      resilience4j:
+        disable-time-limiter: true
+    loadbalancer:
+      cache:
+        ttl: 5s
+eureka:
+  client:
+    registry-fetch-interval-seconds: 5
 
 server:
   port: 5002
