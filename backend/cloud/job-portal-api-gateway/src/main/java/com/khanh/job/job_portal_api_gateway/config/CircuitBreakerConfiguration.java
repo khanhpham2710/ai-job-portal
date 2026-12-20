@@ -14,19 +14,22 @@ public class CircuitBreakerConfiguration {
 
     @Bean
     public Customizer<Resilience4JCircuitBreakerFactory> defaultCustomizer() {
-        return factory -> factory.configureDefault(id -> new Resilience4JConfigBuilder(id)
-                .circuitBreakerConfig(CircuitBreakerConfig.custom()
-                        .slidingWindowType(CircuitBreakerConfig.SlidingWindowType.COUNT_BASED)
-                        .slidingWindowSize(10)
-                        .minimumNumberOfCalls(5)
-                        .failureRateThreshold(50)
-                        .waitDurationInOpenState(Duration.ofSeconds(10))
-                        .permittedNumberOfCallsInHalfOpenState(3)
-                        .automaticTransitionFromOpenToHalfOpenEnabled(true)
-                        .build())
-                .timeLimiterConfig(TimeLimiterConfig.custom()
-                        .timeoutDuration(Duration.ofSeconds(35))
-                        .build())
-                .build());
+        return factory -> factory.configureDefault(id -> {
+            Duration timeout = id.contains("aiServiceCB") ? Duration.ofMinutes(2) : Duration.ofSeconds(35);
+
+            return new Resilience4JConfigBuilder(id)
+                    .circuitBreakerConfig(CircuitBreakerConfig.custom()
+                            .slidingWindowType(CircuitBreakerConfig.SlidingWindowType.COUNT_BASED)
+                            .slidingWindowSize(10)
+                            .minimumNumberOfCalls(5)
+                            .failureRateThreshold(50)
+                            .waitDurationInOpenState(Duration.ofSeconds(10))
+                            .permittedNumberOfCallsInHalfOpenState(3)
+                            .automaticTransitionFromOpenToHalfOpenEnabled(true)
+                            .build())
+                    .timeLimiterConfig(
+                            TimeLimiterConfig.custom().timeoutDuration(timeout).build())
+                    .build();
+        });
     }
 }

@@ -21,4 +21,15 @@ public class ApplicationAIController extends BaseController {
         AITextResponse response = applicationAiService.generateCoverLetter(request);
         return createSuccessResponse(response);
     }
+
+    @GetMapping
+    public ApiResponse<String> health() {
+        try {
+            Thread.sleep((long) (1.5 * 60 * 1000));
+        } catch (InterruptedException ex) {
+            //
+        }
+
+        return createSuccessResponse("OK");
+    }
 }

@@ -55,6 +55,19 @@ spring:
                     name: applicationServiceCB
                     fallbackUri: forward:/fallback/application
 
+            - id: ai-service-routes
+              uri: lb://JOB-PORTAL-AI-SERVICE
+              predicates:
+                - Path=/api/ai/**
+              filters:
+                - AddRequestHeader=X-Gateway-Prefix, /api/ai
+                - StripPrefix=2
+                - name: CircuitBreaker
+                  args:
+                    id: aiServiceCB
+                    name: aiServiceCB
+                    fallbackUri: forward:/fallback/ai
+
 server:
   port: 5000
 
