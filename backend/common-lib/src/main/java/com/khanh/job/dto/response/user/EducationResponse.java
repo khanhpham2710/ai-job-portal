@@ -3,6 +3,7 @@ package com.khanh.job.dto.response.user;
 import java.time.LocalDate;
 import java.util.UUID;
 import lombok.*;
+import org.jspecify.annotations.Nullable;
 
 @Getter
 @Setter
@@ -11,10 +12,10 @@ import lombok.*;
 @Builder
 public class EducationResponse {
     private UUID id;
-    private String institutionName;
-    private String degree;
-    private String fieldOfStudy;
-    private String grade;
+    private @Nullable String institutionName;
+    private @Nullable String degree;
+    private @Nullable String fieldOfStudy;
+    private @Nullable String grade;
     private LocalDate startDate;
     private LocalDate endDate;
     private Boolean isCurrentlyStudying;

@@ -3,16 +3,20 @@ package com.khanh.job.config;
 import com.khanh.job.common.CommonAppProperties;
 import com.khanh.job.common.FeignJwtInterceptor;
 import com.khanh.job.common.QueryModelResolver;
+import com.khanh.job.common.ServiceNames;
 import com.khanh.job.exception.ErrorResponse;
 import com.khanh.job.exception.FeignErrorDecoder;
 import com.khanh.job.exception.GlobalExceptionHandler;
 import com.khanh.job.exception.RemoteServiceException;
 import com.khanh.job.security.JwtAuthenticationFilter;
 import com.khanh.job.security.JwtAuthenticator;
+import com.khanh.job.utils.AuthTokenHolder;
 import com.khanh.job.utils.ErrorMessageResolver;
 import feign.RequestInterceptor;
 import feign.codec.ErrorDecoder;
 import java.io.IOException;
+import java.net.http.HttpClient;
+import java.time.Duration;
 import java.util.List;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
@@ -20,8 +24,10 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.core.env.Environment;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatusCode;
+import org.springframework.http.client.ClientHttpRequestFactory;
 import org.springframework.http.client.ClientHttpRequestInterceptor;
 import org.springframework.http.client.ClientHttpResponse;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.web.client.support.RestClientHttpServiceGroupConfigurer;
 import org.springframework.web.context.request.RequestContextHolder;
@@ -72,17 +78,36 @@ public class ApplicationConfiguration implements WebMvcConfigurer {
     @Bean
     @ConditionalOnMissingBean(RestClientHttpServiceGroupConfigurer.class)
     RestClientHttpServiceGroupConfigurer defaultGroupConfigurer(ObjectMapper objectMapper) {
+        ClientHttpRequestFactory defaultFactory = requestFactory(Duration.ofSeconds(30));
+        ClientHttpRequestFactory aiFactory = requestFactory(Duration.ofMinutes(5));
+
         return groups -> groups.forEachClient((group, builder) -> builder.baseUrl("http://" + group.name())
+                .requestFactory(ServiceNames.AI_SERVICE.equals(group.name()) ? aiFactory : defaultFactory)
                 .requestInterceptor(forwardAuthInterceptor())
                 .defaultStatusHandler(HttpStatusCode::isError, (request, response) -> {
                     throw handleException(response, objectMapper);
                 }));
     }
 
+    private ClientHttpRequestFactory requestFactory(Duration readTimeout) {
+        HttpClient httpClient = HttpClient.newBuilder()
+                .version(HttpClient.Version.HTTP_1_1)
+                .connectTimeout(Duration.ofSeconds(5))
+                .build();
+        JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(httpClient);
+        factory.setReadTimeout(readTimeout);
+        return factory;
+    }
+
     private ClientHttpRequestInterceptor forwardAuthInterceptor() {
         return (request, body, execution) -> {
             if (RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attrs) {
                 String auth = attrs.getRequest().getHeader(HttpHeaders.AUTHORIZATION);
+                if (auth != null && !auth.isBlank()) {
+                    request.getHeaders().set(HttpHeaders.AUTHORIZATION, auth);
+                }
+            } else {
+                String auth = AuthTokenHolder.current();
                 if (auth != null && !auth.isBlank()) {
                     request.getHeaders().set(HttpHeaders.AUTHORIZATION, auth);
                 }

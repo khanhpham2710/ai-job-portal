@@ -27,6 +27,11 @@ public class ApplicationController extends BaseController {
                 applicationService.createApplication(createApplicationRequest), HttpStatus.CREATED);
     }
 
+    @PostMapping("/rescore/{id}")
+    public ApiResponse<String> rescore(@PathVariable UUID id) {
+        return createSuccessResponse(applicationService.rescore(id));
+    }
+
     @GetMapping("/{id}")
     public ApiResponse<ApplicationResponse> getApplicationById(@PathVariable UUID id) {
         return createSuccessResponse(applicationService.getApplicationById(id));

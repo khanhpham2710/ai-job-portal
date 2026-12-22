@@ -10,6 +10,8 @@ import java.util.UUID;
 public interface ApplicationService {
     BaseApplicationResponse createApplication(CreateApplicationRequest req);
 
+    String rescore(UUID id);
+
     ApplicationResponse getApplicationById(UUID id);
 
     List<BaseApplicationResponse> getMyApplications();

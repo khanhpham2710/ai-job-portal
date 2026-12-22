@@ -4,6 +4,8 @@ import com.khanh.job.ai_service.client.GeminiClient;
 import com.khanh.job.ai_service.dto.AITextResponse;
 import com.khanh.job.ai_service.service.ApplicationAiService;
 import com.khanh.job.dto.request.CoverLetterRequest;
+import com.khanh.job.dto.request.ai.ScreeningScoreRequest;
+import com.khanh.job.dto.response.ai.ScreeningScoreResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -65,5 +67,45 @@ public class ApplicationAiServiceImpl implements ApplicationAiService {
         return AITextResponse.builder()
                 .content(geminiClient.generateText(system_prompt, prompt))
                 .build();
+    }
+
+    @Override
+    public ScreeningScoreResponse scoreCandidate(ScreeningScoreRequest req) throws Exception {
+
+        String candidateSkills =
+                req.getCandidateSkills() != null ? String.join(", ", req.getCandidateSkills()) : "Not Provided";
+        String candidateExperience =
+                req.getCandidateExperience() != null ? String.join(", ", req.getCandidateExperience()) : "Not Provided";
+
+        String prompt = """
+                 Score this job application based on how well the candidate matches the requirements.
+
+                Job Requirements:
+                - Title: %s
+                - Experience Level Required: %s
+                - Key Responsibilities: %s
+
+                Candidate Profile:
+                - Professional Summary: %s
+                - Skills: %s
+                - Experience History: %s
+
+                %s
+
+                Score scale: 0-100 where 100 is a perfect match.
+                skillsMatchScore: how well candidate skills match required skills (0-100).
+                experienceMatchScore: how well candidate experience matches required level (0-100).
+                educationMatchScore: how well candidate education/background fits the role (0-100).
+                score: overall weighted match considering all factors. Be objective and fair.
+                """.formatted(
+                        req.getJobTitle() != null ? req.getJobTitle() : "Not Provided",
+                        req.getExperienceLevel() != null ? req.getExperienceLevel() : "not provided",
+                        req.getResponsibilities() != null ? req.getResponsibilities() : "not provided",
+                        req.getCandidateSummary() != null ? req.getCandidateSummary() : "not provided",
+                        candidateSkills,
+                        candidateExperience,
+                        ScreeningScoreResponse.DEFAULT_RESPONSE);
+
+        return geminiClient.generateJson(system_prompt, prompt, ScreeningScoreResponse.class);
     }
 }

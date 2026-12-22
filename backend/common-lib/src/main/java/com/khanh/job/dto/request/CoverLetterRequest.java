@@ -16,7 +16,7 @@ public class CoverLetterRequest {
     @NotBlank(message = "Candidate name is required") private String candidateName;
 
     private @Nullable String candidateSummary;
-    private List<String> candidateSkills = List.of();
-    private List<String> candidateExperience = List.of();
+    private @Nullable List<String> candidateSkills = List.of();
+    private @Nullable List<String> candidateExperience = List.of();
     private @Nullable String targetCompanyName;
 }

@@ -7,6 +7,7 @@ import com.khanh.job.application_service.entity.Application;
 import com.khanh.job.application_service.mapper.ApplicationMapper;
 import com.khanh.job.application_service.repository.ApplicationRepository;
 import com.khanh.job.application_service.service.ApplicationQueryService;
+import com.khanh.job.application_service.service.ApplicationScreeningService;
 import com.khanh.job.application_service.service.ApplicationService;
 import com.khanh.job.common.MessageConstant;
 import com.khanh.job.domain.enums.application.ApplicationStatus;
@@ -36,6 +37,8 @@ public class ApplicationServiceImpl implements ApplicationService {
 
     private final ApplicationMapper applicationMapper;
 
+    private final ApplicationScreeningService applicationScreeningService;
+
     @Override
     public BaseApplicationResponse createApplication(CreateApplicationRequest req) {
         UUID candidateId = CurrentUser.getLoginUser().userId();
@@ -47,6 +50,10 @@ public class ApplicationServiceImpl implements ApplicationService {
         BaseResponse<JobResponse> jobResponse = companyClient.getJobById(req.getJobId());
 
         JobResponse job = jobResponse.result();
+
+        if (job == null || job.getId() == null) throw new ValidationException(MessageConstant.ERROR_JOB_NOT_FOUND);
+
+        UUID jobId = job.getId();
 
         BaseResponse<ResumeResponse> response = null;
 
@@ -81,7 +88,17 @@ public class ApplicationServiceImpl implements ApplicationService {
 
         Application savedApplication = applicationRepository.add(application);
 
+        applicationScreeningService.screenAsync(savedApplication.getId(), job, resume);
+
         return applicationMapper.toBaseResponse(savedApplication);
+    }
+
+    public String rescore(UUID applicationId) {
+        Application application = getApplicationEntity(applicationId);
+
+        applicationScreeningService.rescore(application);
+
+        return "Application is being rescored";
     }
 
     @Override
@@ -143,6 +160,7 @@ public class ApplicationServiceImpl implements ApplicationService {
     //    }
 
     @Override
+    @Transactional
     public void updateStatus(UUID applicationId, ApplicationStatus status) {
         Application application = getApplicationEntity(applicationId);
 

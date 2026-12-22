@@ -8,6 +8,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.jspecify.annotations.Nullable;
 
 @Data
 @NoArgsConstructor
@@ -16,15 +17,15 @@ import lombok.NoArgsConstructor;
 public class WorkExperienceResponse {
 
     private UUID id;
-    private String companyName;
+    private @Nullable String companyName;
     private String companyLogoUrl;
-    private String jobTitle;
+    private @Nullable String jobTitle;
     private JobType employmentType;
     private String location;
     private LocalDate startDate;
     private LocalDate endDate;
     private Boolean isCurrentJob;
-    private String description;
+    private @Nullable String description;
     private List<String> technologies;
     private Integer displayOrder;
 }

@@ -1,5 +1,6 @@
 package com.khanh.job.application_service;
 
+import com.khanh.job.application_service.client.AIClient;
 import com.khanh.job.application_service.client.CompanyClient;
 import com.khanh.job.application_service.client.UserClient;
 import com.khanh.job.common.ServiceNames;
@@ -22,6 +23,7 @@ import org.springframework.web.service.registry.ImportHttpServices;
 @EnableJpaRepositories(repositoryBaseClass = BaseRepositoryImpl.class)
 @ImportHttpServices(group = ServiceNames.USER_SERVICE, types = UserClient.class)
 @ImportHttpServices(group = ServiceNames.COMPANY_SERVICE, types = CompanyClient.class)
+@ImportHttpServices(group = ServiceNames.AI_SERVICE, types = AIClient.class)
 public class ApplicationServiceApplication {
 
     public static void main(String[] args) {

@@ -6,4 +6,6 @@ public final class ServiceNames {
     public static final String COMPANY_SERVICE = "JOB-PORTAL-COMPANY-SERVICE";
 
     public static final String APPLICATION_SERVICE = "JOB-PORTAL-APPLICATION-SERVICE";
+
+    public static final String AI_SERVICE = "JOB-PORTAL-AI-SERVICE";
 }
