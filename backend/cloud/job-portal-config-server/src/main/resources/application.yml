@@ -7,6 +7,35 @@ spring:
     active: dev
     group:
       dev: native
+  jpa:
+    hibernate:
+      ddl-auto: validate      # only validate entities against the schema, never modify it
+    open-in-view: false       # do not keep the persistence context open for the whole request
+    properties:
+      hibernate:
+        jdbc:
+          batch_size: 100     # max statements per JDBC batch
+          fetch_size: 400     # rows fetched per round trip (PostgreSQL requires autocommit off)
+        order_updates: true   # group UPDATEs by entity to improve batching
+        order_inserts: true   # group INSERTs by entity to improve batching
+  transaction:
+    default-timeout: 10s      # default max duration of a transaction
+  datasource:
+    hikari:
+      pool-name: ${spring.application.name}-pool  # one pool name per service
+      maximum-pool-size: 8            # max connections per application instance
+      minimum-idle: 8                 # fixed-size pool
+      connection-timeout: 3000        # ms; max wait to borrow a connection
+      validation-timeout: 1000        # ms; max time to check a connection
+      max-lifetime: 1500000           # ms; 25 min change new pool
+      keepalive-time: 120000          # ms; ping idle connections every 2 min
+      leak-detection-threshold: 20000 # ms; log a warning if a connection is held over 20s
+      data-source-properties:         # PostgreSQL JDBC driver
+        ApplicationName: ${spring.application.name}  # visible in pg_stat_activity
+        tcpKeepAlive: true              # enable TCP keepalive
+        connectTimeout: 5               # seconds; max time to open a new connection
+        socketTimeout: 30               # seconds; max wait for a response from the database
+        reWriteBatchedInserts: true     # rewrite batched INSERTs into multi-row INSERTs
 
 eureka:
   client:
