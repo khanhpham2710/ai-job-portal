@@ -25,6 +25,7 @@ spring:
       pool-name: ${spring.application.name}-pool  # one pool name per service
       maximum-pool-size: 8            # max connections per application instance
       minimum-idle: 8                 # fixed-size pool
+      idle-timeout: 600000            # free pool close after 10 min, only affect when minimum-idle lower than maximum-pool-size
       connection-timeout: 3000        # ms; max wait to borrow a connection
       validation-timeout: 1000        # ms; max time to check a connection
       max-lifetime: 1500000           # ms; 25 min change new pool

@@ -10,6 +10,7 @@ import com.khanh.job.exception.GlobalExceptionHandler;
 import com.khanh.job.exception.RemoteServiceException;
 import com.khanh.job.security.JwtAuthenticationFilter;
 import com.khanh.job.security.JwtAuthenticator;
+import com.khanh.job.transaction.TransactionHandler;
 import com.khanh.job.utils.AuthTokenHolder;
 import com.khanh.job.utils.ErrorMessageResolver;
 import feign.RequestInterceptor;
@@ -19,6 +20,7 @@ import java.net.http.HttpClient;
 import java.time.Duration;
 import java.util.List;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.core.env.Environment;
@@ -29,6 +31,7 @@ import org.springframework.http.client.ClientHttpRequestInterceptor;
 import org.springframework.http.client.ClientHttpResponse;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.web.client.support.RestClientHttpServiceGroupConfigurer;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
@@ -134,5 +137,12 @@ public class ApplicationConfiguration implements WebMvcConfigurer {
         }
 
         return new RemoteServiceException(status, body);
+    }
+
+    @Bean
+    @ConditionalOnMissingBean(TransactionHandler.class)
+    @ConditionalOnBean(PlatformTransactionManager.class)
+    public TransactionHandler transactionHandler(PlatformTransactionManager platformTransactionManager) {
+        return new TransactionHandler(platformTransactionManager);
     }
 }

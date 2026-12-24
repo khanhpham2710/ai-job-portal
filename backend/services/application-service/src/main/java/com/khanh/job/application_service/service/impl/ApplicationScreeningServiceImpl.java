@@ -18,6 +18,8 @@ import com.khanh.job.dto.response.user.ResumeResponse;
 import com.khanh.job.dto.response.user.ResumeSkillResponse;
 import com.khanh.job.dto.response.user.WorkExperienceResponse;
 import com.khanh.job.exception.NotFoundException;
+import com.khanh.job.transaction.TransactionHandler;
+import com.khanh.job.transaction.TransactionPropagation;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
@@ -27,11 +29,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.PlatformTransactionManager;
-import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
-import org.springframework.transaction.support.TransactionTemplate;
 
 @Slf4j
 @Service
@@ -46,7 +45,7 @@ public class ApplicationScreeningServiceImpl implements ApplicationScreeningServ
     private final ApplicationScreeningRepository applicationScreeningRepository;
     private final Executor executor;
 
-    private final TransactionTemplate requiresNewTx;
+    private final TransactionHandler transactionHandler;
 
     public ApplicationScreeningServiceImpl(
             AIClient aiClient,
@@ -56,7 +55,7 @@ public class ApplicationScreeningServiceImpl implements ApplicationScreeningServ
             ApplicationScreeningQueryService applicationScreeningQueryService,
             ApplicationScreeningRepository applicationScreeningRepository,
             @Qualifier("screeningExecutor") Executor executor,
-            PlatformTransactionManager transactionManager) {
+            TransactionHandler transactionHandler) {
         this.aiClient = aiClient;
         this.companyClient = companyClient;
         this.userClient = userClient;
@@ -65,8 +64,7 @@ public class ApplicationScreeningServiceImpl implements ApplicationScreeningServ
         this.applicationScreeningRepository = applicationScreeningRepository;
         this.executor = executor;
 
-        this.requiresNewTx = new TransactionTemplate(transactionManager);
-        this.requiresNewTx.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+        this.transactionHandler = transactionHandler;
     }
 
     @Override
@@ -121,31 +119,37 @@ public class ApplicationScreeningServiceImpl implements ApplicationScreeningServ
     }
 
     private void saveScreening(UUID applicationId, ScreeningScoreResponse result) {
-        requiresNewTx.execute(status -> {
-            Application application = applicationQueryService
-                    .findById(applicationId)
-                    .orElseThrow(() -> new NotFoundException("application not found"));
+        transactionHandler.execute(
+                status -> {
+                    Application application = applicationQueryService
+                            .findById(applicationId)
+                            .orElseThrow(() -> new NotFoundException("application not found"));
 
-            int version = applicationScreeningQueryService.findMaxVersion(applicationId) + 1;
+                    int version = applicationScreeningQueryService.findMaxVersion(applicationId) + 1;
 
-            ApplicationScreening screening = ApplicationScreening.builder()
-                    .application(application)
-                    .overallScore(result.getScore())
-                    .skillsMatchScore(result.getSkillsMatchScore())
-                    .experienceMatchScore(result.getExperienceMatchScore())
-                    .educationMatchScore(result.getEducationMatchScore())
-                    .summary(result.getSummary())
-                    .matchedSkills(
-                            result.getMatchedSkills() != null ? result.getMatchedSkills() : Collections.emptyList())
-                    .missingSkills(
-                            result.getMissingSkills() != null ? result.getMissingSkills() : Collections.emptyList())
-                    .strengths(result.getStrengths() != null ? result.getStrengths() : Collections.emptyList())
-                    .concerns(result.getConcerns() != null ? result.getConcerns() : Collections.emptyList())
-                    .screeningVersion(version)
-                    .build();
+                    ApplicationScreening screening = ApplicationScreening.builder()
+                            .application(application)
+                            .overallScore(result.getScore())
+                            .skillsMatchScore(result.getSkillsMatchScore())
+                            .experienceMatchScore(result.getExperienceMatchScore())
+                            .educationMatchScore(result.getEducationMatchScore())
+                            .summary(result.getSummary())
+                            .matchedSkills(
+                                    result.getMatchedSkills() != null
+                                            ? result.getMatchedSkills()
+                                            : Collections.emptyList())
+                            .missingSkills(
+                                    result.getMissingSkills() != null
+                                            ? result.getMissingSkills()
+                                            : Collections.emptyList())
+                            .strengths(result.getStrengths() != null ? result.getStrengths() : Collections.emptyList())
+                            .concerns(result.getConcerns() != null ? result.getConcerns() : Collections.emptyList())
+                            .screeningVersion(version)
+                            .build();
 
-            return applicationScreeningRepository.add(screening);
-        });
+                    return applicationScreeningRepository.add(screening);
+                },
+                TransactionPropagation.REQUIRES_NEW);
     }
 
     private ScreeningScoreRequest buildRequest(JobResponse job, ResumeResponse resume) {

@@ -15,11 +15,11 @@ import com.khanh.job.dto.response.BaseResponse;
 import com.khanh.job.dto.response.company.EmployeeResponse;
 import com.khanh.job.dto.response.user.UserResponse;
 import com.khanh.job.exception.NotFoundException;
+import com.khanh.job.transaction.TransactionHandler;
 import java.util.*;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 @RequiredArgsConstructor
 @Service
@@ -30,9 +30,9 @@ public class EmployeeServiceImpl implements EmployeeService {
     private final EmployeeRepository employeeRepository;
     private final UserClient userClient;
     private final EmployeeMapper employeeMapper;
+    private final TransactionHandler transactionHandler;
 
     @Override
-    @Transactional
     public List<EmployeeResponse> addEmployees(CRUDEmployeesRequest request, UUID companyId) {
         CompanyEntity company = companyQueryService
                 .getCompanyById(companyId)
@@ -49,12 +49,6 @@ public class EmployeeServiceImpl implements EmployeeService {
         if (uniqueIds.size() != requestedIds.size()) {
             throw new IllegalArgumentException("Duplicate employee IDs in request");
         }
-
-        Thread thread = Thread.currentThread();
-
-        System.out.printf(thread.getName() + thread.getClass().getName() + thread.isVirtual());
-
-        System.out.printf(thread.getName() + thread.getClass().getName() + thread.isVirtual());
 
         BaseResponse<List<UserResponse>> response = userClient.getUsersByIds(requestedIds);
 
