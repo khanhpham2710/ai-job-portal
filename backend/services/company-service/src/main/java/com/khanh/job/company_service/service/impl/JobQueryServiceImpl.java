@@ -20,9 +20,11 @@ import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @RequiredArgsConstructor
 @Service
+@Transactional(readOnly = true)
 public class JobQueryServiceImpl implements JobQueryService {
     private final JobRepository jobRepository;
     private final EntityManager entityManager;

@@ -79,6 +79,37 @@ public class BaseRepositoryImpl<T extends BaseEntity> extends SimpleJpaRepositor
     }
 
     @Override
+    public List<T> findAllActive(Specification<T> spec, String... attributePaths) {
+        TypedQuery<T> typedQuery = getQueryFromAttributePaths(spec, attributePaths);
+
+        return typedQuery.getResultList();
+    }
+
+    private TypedQuery<T> getQueryFromAttributePaths(Specification<T> spec, String... attributePaths) {
+        CriteriaBuilder cb = em.getCriteriaBuilder();
+
+        CriteriaQuery<T> query = cb.createQuery(getDomainClass());
+
+        Root<T> root = query.from(getDomainClass());
+
+        Predicate predicate = spec.and(BaseSpecification.active()).toPredicate(root, query, cb);
+
+        query.select(root).where(predicate);
+
+        EntityGraph<T> graph = em.createEntityGraph(getDomainClass());
+
+        for (String path : attributePaths) {
+            addAttributePath(graph, path);
+        }
+
+        TypedQuery<T> typedQuery = em.createQuery(query);
+
+        typedQuery.setHint("jakarta.persistence.fetchgraph", graph);
+
+        return typedQuery;
+    }
+
+    @Override
     public List<T> findAllActiveByIds(Iterable<UUID> ids) {
         List<UUID> idList = toList(ids);
 
@@ -101,26 +132,7 @@ public class BaseRepositoryImpl<T extends BaseEntity> extends SimpleJpaRepositor
 
     @Override
     public Optional<T> findOneActive(Specification<T> spec, String... attributePaths) {
-
-        CriteriaBuilder cb = em.getCriteriaBuilder();
-
-        CriteriaQuery<T> query = cb.createQuery(getDomainClass());
-
-        Root<T> root = query.from(getDomainClass());
-
-        Predicate predicate = spec.and(BaseSpecification.active()).toPredicate(root, query, cb);
-
-        query.select(root).where(predicate);
-
-        EntityGraph<T> graph = em.createEntityGraph(getDomainClass());
-
-        for (String path : attributePaths) {
-            addAttributePath(graph, path);
-        }
-
-        TypedQuery<T> typedQuery = em.createQuery(query);
-
-        typedQuery.setHint("jakarta.persistence.fetchgraph", graph);
+        TypedQuery<T> typedQuery = getQueryFromAttributePaths(spec, attributePaths);
 
         return typedQuery.getResultStream().findFirst();
     }

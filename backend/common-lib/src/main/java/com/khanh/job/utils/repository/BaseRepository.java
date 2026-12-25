@@ -32,6 +32,8 @@ public interface BaseRepository<T extends BaseEntity> extends Repository<T, UUID
 
     Page<T> findAllActive(Specification<T> spec, Pageable pageable);
 
+    List<T> findAllActive(Specification<T> spec, String... attributePaths);
+
     List<T> findAllActiveByIds(Iterable<UUID> ids);
 
     Optional<T> findOneActive(UUID id);

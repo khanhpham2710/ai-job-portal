@@ -1,0 +1,68 @@
+databaseChangeLog:
+- changeSet:
+    id: 1798205574916-1
+    author: MSI (generated)
+    changes:
+    - createTable:
+        columns:
+        - column:
+            constraints:
+              nullable: false
+              primaryKey: true
+              primaryKeyName: saved_jobsPK
+            name: id
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: created_at
+            type: TIMESTAMP(6) WITH TIME ZONE
+        - column:
+            constraints:
+              nullable: false
+            name: created_by
+            type: VARCHAR(255)
+        - column:
+            name: deleted_at
+            type: TIMESTAMP(6) WITH TIME ZONE
+        - column:
+            constraints:
+              nullable: false
+            name: updated_at
+            type: TIMESTAMP(6) WITH TIME ZONE
+        - column:
+            constraints:
+              nullable: false
+            name: updated_by
+            type: VARCHAR(255)
+        - column:
+            constraints:
+              nullable: false
+            defaultValueBoolean: true
+            name: active
+            type: BOOLEAN
+        - column:
+            constraints:
+              nullable: false
+            name: candidate_id
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: job_id
+            type: UUID
+        tableName: saved_jobs
+- changeSet:
+    id: 1798205574916-2
+    author: MSI (generated)
+    changes:
+    - addForeignKeyConstraint:
+        baseColumnNames: job_id
+        baseTableName: saved_jobs
+        constraintName: FKawvc9t3d3efu6ta6h30tb984t
+        deferrable: false
+        initiallyDeferred: false
+        referencedColumnNames: id
+        referencedTableName: jobs
+        validate: true
+
