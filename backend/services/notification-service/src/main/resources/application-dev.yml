@@ -1,0 +1,37 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/notification-data
+    username: postgres
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+  mail:
+    host: localhost
+    port: 1025
+    username: test
+    password: test
+    properties:
+      mail:
+        smtp:
+          auth: false
+          starttls:
+            enable: false
+  threads:
+    virtual:
+      enabled: true
+  http:
+    clients:
+      connect-timeout: 2s
+      read-timeout: 30s
+  cloud:
+    circuitbreaker:
+      http-services:
+        enabled: false
+      resilience4j:
+        disable-time-limiter: true
+application:
+  security:
+    jwt:
+      access:
+        secret: ${JWT_ACCESS_SECRET:ZGV2LWFjY2Vzcy1zZWNyZXQta2V5LWNoYW5nZS1tZS0wMTIzNDU2Nzg5}
+        expiration: 7d
+        issuer: job-portal

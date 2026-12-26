@@ -1,0 +1,10 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="NotificationService" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot">
+    <module name="job-portal-notification-service" />
+    <option name="SPRING_BOOT_MAIN_CLASS" value="com.khanh.job.notification_service.NotificationServiceApplication" />
+    <option name="WORKING_DIRECTORY" value="file://$PROJECT_DIR$" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>
