@@ -8,10 +8,6 @@ spring:
   threads:
     virtual:
       enabled: true
-  http:
-    clients:
-      connect-timeout: 2s
-      read-timeout: 30s
   cloud:
     circuitbreaker:
       http-services:

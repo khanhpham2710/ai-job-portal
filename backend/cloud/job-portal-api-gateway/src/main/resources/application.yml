@@ -84,6 +84,10 @@ rate-limiter:
   capacity: 10
   refill-rate: 1
 
+app:
+  http-client:
+    enabled: false
+
 springdoc:
   api-docs:
     enabled: true

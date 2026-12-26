@@ -11,6 +11,6 @@ public interface AIClient {
     @PostExchange("/application/screening-core")
     ScreeningScoreResponse scoreCandidate(@RequestBody ScreeningScoreRequest request);
 
-    @GetExchange("/application/health")
+    @GetExchange("/application")
     Object health();
 }

@@ -1,12 +1,15 @@
 package com.khanh.job.application_service.controller;
 
+import com.khanh.job.application_service.client.AIClient;
 import com.khanh.job.application_service.dto.request.ApplicationRequest.*;
 import com.khanh.job.application_service.service.ApplicationService;
 import com.khanh.job.common.BaseController;
 import com.khanh.job.dto.response.ApiResponse;
 import com.khanh.job.dto.response.application.ApplicationResponse;
 import com.khanh.job.dto.response.application.BaseApplicationResponse;
+import com.khanh.job.exception.RemoteServiceException;
 import jakarta.validation.Valid;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -19,6 +22,7 @@ import org.springframework.web.bind.annotation.*;
 public class ApplicationController extends BaseController {
 
     private final ApplicationService applicationService;
+    private final AIClient aiClient;
 
     @PostMapping
     public ApiResponse<BaseApplicationResponse> createApplication(
@@ -79,5 +83,30 @@ public class ApplicationController extends BaseController {
     public ApiResponse<String> deleteApplication(@PathVariable UUID id) {
         applicationService.deleteApplication(id);
         return createSuccessResponse("Application deleted successfully");
+    }
+
+    @PutMapping("/test-circuit-breaker")
+    public ApiResponse<List<String>> testCircuitBreaker(
+            @RequestParam(defaultValue = "20") int count, @RequestParam(defaultValue = "2000") long delayMs)
+            throws InterruptedException {
+        List<String> results = new ArrayList<>();
+
+        for (int i = 1; i <= count; i++) {
+            long start = System.currentTimeMillis();
+            String outcome;
+            try {
+                aiClient.health();
+                outcome = "OK";
+            } catch (RemoteServiceException ex) {
+                outcome = ex.getMessage() + " - " + ex.getBody();
+            } catch (Exception ex) {
+                outcome = ex.getClass().getSimpleName() + ": " + ex.getMessage();
+            }
+            System.out.printf(outcome);
+            results.add("#%d (%d ms) %s".formatted(i, System.currentTimeMillis() - start, outcome));
+            Thread.sleep(delayMs);
+        }
+
+        return createSuccessResponse(results);
     }
 }

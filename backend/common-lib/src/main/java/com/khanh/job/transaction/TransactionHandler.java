@@ -9,7 +9,6 @@ import org.springframework.transaction.support.TransactionCallback;
 import org.springframework.transaction.support.TransactionTemplate;
 
 public class TransactionHandler {
-
     private final Map<TransactionPropagation, TransactionTemplate> templates;
 
     public TransactionHandler(PlatformTransactionManager transactionManager) {

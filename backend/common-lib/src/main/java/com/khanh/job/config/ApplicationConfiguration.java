@@ -15,16 +15,22 @@ import com.khanh.job.utils.AuthTokenHolder;
 import com.khanh.job.utils.ErrorMessageResolver;
 import feign.RequestInterceptor;
 import feign.codec.ErrorDecoder;
+import io.github.resilience4j.circuitbreaker.CircuitBreaker;
+import io.github.resilience4j.circuitbreaker.CircuitBreakerConfig;
+import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry;
 import java.io.IOException;
 import java.net.http.HttpClient;
 import java.time.Duration;
 import java.util.List;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.client.ClientHttpRequestFactory;
 import org.springframework.http.client.ClientHttpRequestInterceptor;
@@ -41,6 +47,7 @@ import tools.jackson.databind.ObjectMapper;
 
 @AutoConfiguration
 @EnableMethodSecurity
+@EnableConfigurationProperties(HttpClientProperties.class)
 public class ApplicationConfiguration implements WebMvcConfigurer {
 
     @Override
@@ -79,41 +86,78 @@ public class ApplicationConfiguration implements WebMvcConfigurer {
     }
 
     @Bean
+    @ConditionalOnProperty(name = "app.http-client.enabled", havingValue = "true", matchIfMissing = true)
     @ConditionalOnMissingBean(RestClientHttpServiceGroupConfigurer.class)
-    RestClientHttpServiceGroupConfigurer defaultGroupConfigurer(ObjectMapper objectMapper) {
-        ClientHttpRequestFactory defaultFactory = requestFactory(Duration.ofSeconds(30));
-        ClientHttpRequestFactory aiFactory = requestFactory(Duration.ofMinutes(5));
+    RestClientHttpServiceGroupConfigurer defaultGroupConfigurer(ObjectMapper objectMapper, HttpClientProperties props) {
+        ClientHttpRequestFactory defaultFactory = requestFactory(props.connectTimeout(), props.readTimeout());
+        ClientHttpRequestFactory aiFactory = requestFactory(props.connectTimeout(), props.aiReadTimeout());
 
-        return groups -> groups.forEachClient((group, builder) -> builder.baseUrl("http://" + group.name())
-                .requestFactory(ServiceNames.AI_SERVICE.equals(group.name()) ? aiFactory : defaultFactory)
-                .requestInterceptor(forwardAuthInterceptor())
-                .defaultStatusHandler(HttpStatusCode::isError, (request, response) -> {
-                    throw handleException(response, objectMapper);
-                }));
+        CircuitBreakerRegistry registry = CircuitBreakerRegistry.ofDefaults();
+
+        return groups -> groups.forEachClient((group, builder) -> {
+            boolean isAi = ServiceNames.AI_SERVICE.equals(group.name());
+
+            CircuitBreakerConfig config = CircuitBreakerConfig.custom()
+                    .slidingWindowSize(10)
+                    .minimumNumberOfCalls(5)
+                    .failureRateThreshold(50)
+                    .waitDurationInOpenState(Duration.ofSeconds(30))
+                    .permittedNumberOfCallsInHalfOpenState(3)
+                    .slowCallDurationThreshold(isAi ? props.aiReadTimeout() : props.readTimeout())
+                    .build();
+            CircuitBreaker breaker = registry.circuitBreaker(group.name(), config);
+
+            builder.baseUrl("http://" + group.name())
+                    .requestFactory(isAi ? aiFactory : defaultFactory)
+                    .requestInterceptor(forwardAuthInterceptor())
+                    .requestInterceptor(circuitBreakerInterceptor(breaker))
+                    .defaultStatusHandler(HttpStatusCode::isError, (request, response) -> {
+                        throw handleException(response, objectMapper);
+                    });
+        });
     }
 
-    private ClientHttpRequestFactory requestFactory(Duration readTimeout) {
+    private ClientHttpRequestFactory requestFactory(Duration connectTimeout, Duration readTimeout) {
         HttpClient httpClient = HttpClient.newBuilder()
                 .version(HttpClient.Version.HTTP_1_1)
-                .connectTimeout(Duration.ofSeconds(5))
+                .connectTimeout(connectTimeout)
                 .build();
         JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(httpClient);
         factory.setReadTimeout(readTimeout);
         return factory;
     }
 
+    private ClientHttpRequestInterceptor circuitBreakerInterceptor(CircuitBreaker breaker) {
+        return (request, body, execution) -> {
+            if (!breaker.tryAcquirePermission()) {
+                throw new RemoteServiceException(
+                        HttpStatus.SERVICE_UNAVAILABLE, breaker.getName() + " is temporarily unavailable");
+            }
+            long start = breaker.getCurrentTimestamp();
+            try {
+                ClientHttpResponse response = execution.execute(request, body);
+                long duration = breaker.getCurrentTimestamp() - start;
+                if (response.getStatusCode().is5xxServerError()) {
+                    breaker.onError(
+                            duration, breaker.getTimestampUnit(), new IOException("HTTP " + response.getStatusCode()));
+                } else {
+                    breaker.onSuccess(duration, breaker.getTimestampUnit());
+                }
+                return response;
+            } catch (IOException | RuntimeException e) {
+                breaker.onError(breaker.getCurrentTimestamp() - start, breaker.getTimestampUnit(), e);
+                throw e;
+            }
+        };
+    }
+
     private ClientHttpRequestInterceptor forwardAuthInterceptor() {
         return (request, body, execution) -> {
-            if (RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attrs) {
-                String auth = attrs.getRequest().getHeader(HttpHeaders.AUTHORIZATION);
-                if (auth != null && !auth.isBlank()) {
-                    request.getHeaders().set(HttpHeaders.AUTHORIZATION, auth);
-                }
-            } else {
-                String auth = AuthTokenHolder.current();
-                if (auth != null && !auth.isBlank()) {
-                    request.getHeaders().set(HttpHeaders.AUTHORIZATION, auth);
-                }
+            String auth = RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attrs
+                    ? attrs.getRequest().getHeader(HttpHeaders.AUTHORIZATION)
+                    : AuthTokenHolder.current();
+            if (auth != null && !auth.isBlank()) {
+                request.getHeaders().set(HttpHeaders.AUTHORIZATION, auth);
             }
             return execution.execute(request, body);
         };
@@ -139,10 +183,14 @@ public class ApplicationConfiguration implements WebMvcConfigurer {
         return new RemoteServiceException(status, body);
     }
 
-    @Bean
-    @ConditionalOnMissingBean(TransactionHandler.class)
-    @ConditionalOnBean(PlatformTransactionManager.class)
-    public TransactionHandler transactionHandler(PlatformTransactionManager platformTransactionManager) {
-        return new TransactionHandler(platformTransactionManager);
+    @Configuration(proxyBeanMethods = false)
+    @ConditionalOnProperty(name = "spring.datasource.url")
+    static class TransactionHandlerConfiguration {
+
+        @Bean
+        @ConditionalOnMissingBean(TransactionHandler.class)
+        TransactionHandler transactionHandler(PlatformTransactionManager transactionManager) {
+            return new TransactionHandler(transactionManager);
+        }
     }
 }

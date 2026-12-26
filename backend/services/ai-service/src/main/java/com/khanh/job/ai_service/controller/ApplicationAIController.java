@@ -33,7 +33,7 @@ public class ApplicationAIController extends BaseController {
     @GetMapping
     public ApiResponse<String> health() {
         try {
-            Thread.sleep((long) (1.5 * 60 * 1000));
+            Thread.sleep(1000);
         } catch (InterruptedException ex) {
             //
         }
