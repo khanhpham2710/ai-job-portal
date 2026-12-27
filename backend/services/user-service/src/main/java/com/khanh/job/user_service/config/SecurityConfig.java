@@ -32,7 +32,8 @@ public class SecurityConfig {
             JwtAuthenticator jwtAuthenticator,
             SessionService sessionService,
             CommonAppProperties props,
-            OAuth2AuthorizationRequestResolver authorizationRequestResolver)
+            OAuth2AuthorizationRequestResolver authorizationRequestResolver,
+            CustomOAuthSuccessHandler oAuthSuccessHandler)
             throws Exception {
         String[] publicPaths = props.getSecurity().getJwt().getPublicPaths().toArray(String[]::new);
 
@@ -53,15 +54,7 @@ public class SecurityConfig {
                         .authenticated())
                 .oauth2Login(oauth2 -> oauth2.authorizationEndpoint(
                                 endpoint -> endpoint.authorizationRequestResolver(authorizationRequestResolver))
-                        .successHandler((request, response, authentication) -> {
-                            log.info("================================");
-                            log.info("GOOGLE LOGIN SUCCESSFUL");
-                            log.info("Authenticated user: {}", authentication.getName());
-                            log.info("Redirecting to calendar.html");
-                            log.info("================================");
-
-                            response.sendRedirect("/me");
-                        }))
+                        .successHandler(oAuthSuccessHandler))
                 .exceptionHandling(e -> e.authenticationEntryPoint(jwtAuthEntryPoint))
                 .addFilterBefore(
                         new JwtAuthenticationFilter(jwtAuthenticator, sessionService),

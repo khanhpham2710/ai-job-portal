@@ -2,20 +2,20 @@ package com.khanh.job.user_service.service.impl;
 
 import com.khanh.job.common.AppUserPrincipal;
 import com.khanh.job.common.MessageConstant;
+import com.khanh.job.domain.enums.user.OAuthProvider;
 import com.khanh.job.domain.enums.user.UserRole;
 import com.khanh.job.domain.enums.user.UserStatus;
 import com.khanh.job.exception.HttpException;
 import com.khanh.job.exception.NotFoundException;
+import com.khanh.job.exception.ValidationException;
 import com.khanh.job.user_service.dto.request.AuthRequests.*;
 import com.khanh.job.user_service.dto.response.AuthResponse;
 import com.khanh.job.user_service.dto.response.LoginResponse;
-import com.khanh.job.user_service.entity.RefreshToken;
-import com.khanh.job.user_service.entity.Role;
-import com.khanh.job.user_service.entity.UserEntity;
-import com.khanh.job.user_service.entity.UserSession;
+import com.khanh.job.user_service.entity.*;
 import com.khanh.job.user_service.entity.specifications.UserSessionSpecification;
 import com.khanh.job.user_service.mapper.UserMapper;
 import com.khanh.job.user_service.repository.RefreshTokenRepository;
+import com.khanh.job.user_service.repository.UserOAuthAccountRepository;
 import com.khanh.job.user_service.repository.UserRepository;
 import com.khanh.job.user_service.repository.UserSessionRepository;
 import com.khanh.job.user_service.service.*;
@@ -36,6 +36,7 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
@@ -54,11 +55,13 @@ public class AuthServiceImpl implements AuthService {
     private final JwtService jwtService;
     private final UserQueryService userQueryService;
     private final RoleQueryService roleQueryService;
+    private final UserOAuthAccountQueryService userOAuthAccountQueryService;
 
     private final UserMapper userMapper;
 
     private final UserSessionRepository userSessionRepository;
     private final RefreshTokenRepository refreshTokenRepository;
+    private final UserOAuthAccountRepository userOAuthAccountRepository;
 
     private final SessionService sessionService;
 
@@ -119,56 +122,25 @@ public class AuthServiceImpl implements AuthService {
     @Override
     @Transactional(noRollbackFor = BadCredentialsException.class)
     public LoginResponse login(LoginRequest req, String deviceInfo, String ipAddress) {
+
         UserEntity user = userQueryService
                 .findByEmailWithRoles(req.getEmail())
                 .orElseThrow(() -> new BadCredentialsException(MessageConstant.ERROR_AUTH_INVALID_CREDENTIALS));
 
-        if (!passwordEncoder.matches(req.getPassword(), user.getPassword())) {
+        String userPassword = user.getPassword();
+
+        if (userPassword.isBlank()) {
+            throw new ValidationException(
+                    "This account does not have a password. Please use OAuth login or reset your password.");
+        }
+
+        if (!passwordEncoder.matches(req.getPassword(), userPassword)) {
             handleFailedLogin(user);
+
             throw new BadCredentialsException(MessageConstant.ERROR_AUTH_INVALID_CREDENTIALS);
         }
 
-        if (UserStatus.LOCKED.equals(user.getStatus())) {
-            throw new HttpException(HttpStatus.LOCKED, "User is locked");
-        }
-
-        if (!user.isEmailVerified()) {
-            throw new BadCredentialsException("Please verify your email before logging in.");
-        }
-
-        if (UserStatus.INACTIVE.equals(user.getStatus())) {
-            throw new BadCredentialsException("User is not active");
-        }
-
-        var authorizedDTO = UserEntity.getAuthorities(user.getRoles());
-        UserDetails userDetails = user.toUserDetail(authorizedDTO.allAuthorities());
-
-        Authentication authentication =
-                new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
-        SecurityContextHolder.getContext().setAuthentication(authentication);
-
-        Instant now = Instant.now();
-
-        UserSession userSession = userSessionRepository.save(UserSession.builder()
-                .user(user)
-                .deviceInfo(deviceInfo)
-                .ipAddress(ipAddress)
-                .createdAt(now)
-                .lastUsedAt(now)
-                .expireAt(now.plus(jwtService.getRefreshTokenTls()))
-                .build());
-
-        String accessToken =
-                jwtService.generateAccessToken(user.getId(), userDetails, authorizedDTO, userSession.getId());
-        IssuedRefreshToken refresh = issueRefreshToken(userSession, user.getId(), now);
-
-        user.setLastLogin(now);
-        user.setFailedLoginAttempts(0);
-        user.setLockExpiresAt(null);
-        setUserIdToRequestContext(user.getId());
-        userRepository.update(user);
-
-        return buildLoginResponse(user, accessToken, refresh.raw());
+        return handleLoginUser(user, deviceInfo, ipAddress);
     }
 
     @Override
@@ -320,6 +292,66 @@ public class AuthServiceImpl implements AuthService {
         return "Password reset successful";
     }
 
+    @Override
+    @Transactional
+    public LoginResponse loginOAuth2(String provider, OAuth2User principal, String deviceInfo, String ipAddress) {
+        OAuthProvider providerEnum = OAuthProvider.getProvider(provider);
+
+        String providerUserId = OAuthProvider.getProviderUserId(providerEnum, principal);
+
+        String email = principal.getAttribute("email");
+        String fullName = principal.getAttribute("name");
+
+        if (providerUserId == null || providerUserId.isBlank()) {
+            throw new ValidationException("Missing OAuth provider user ID");
+        }
+
+        if (email == null || email.isBlank()) {
+            throw new ValidationException("OAuth provider did not return email");
+        }
+
+        Optional<UserOAuthAccount> oauthAccount =
+                userOAuthAccountQueryService.findByProviderAndProviderUserId(providerEnum, providerUserId);
+
+        UserEntity user;
+
+        if (oauthAccount.isPresent()) {
+            user = oauthAccount.get().getUser();
+
+        } else {
+            if (!OAuthProvider.isEmailVerified(providerEnum, principal)) {
+                throw new ValidationException("Your email must be verified by the OAuth provider");
+            }
+
+            Optional<UserEntity> existingUser = userQueryService.findByEmailWithRoles(email);
+
+            if (existingUser.isEmpty()) {
+                UserEntity newUser = UserEntity.builder()
+                        .fullName(fullName != null ? fullName : "")
+                        .email(email)
+                        .password("")
+                        .lastLogin(Instant.now())
+                        .status(UserStatus.ACTIVE)
+                        .emailVerified(true)
+                        .build();
+
+                user = userRepository.add(newUser);
+            } else {
+                user = existingUser.get();
+            }
+
+            UserOAuthAccount newOAuthAccount = UserOAuthAccount.builder()
+                    .user(user)
+                    .provider(providerEnum)
+                    .providerUserId(providerUserId)
+                    .build();
+
+            userOAuthAccountRepository.add(newOAuthAccount);
+        }
+
+        return handleLoginUser(user, deviceInfo, ipAddress);
+    }
+
     private record IssuedRefreshToken(String raw, RefreshToken entity) {}
 
     private IssuedRefreshToken issueRefreshToken(UserSession session, UUID userId, Instant now) {
@@ -375,5 +407,49 @@ public class AuthServiceImpl implements AuthService {
         }
 
         userRepository.update(user);
+    }
+
+    private LoginResponse handleLoginUser(UserEntity user, String deviceInfo, String ipAddress) {
+        if (UserStatus.LOCKED.equals(user.getStatus())) {
+            throw new HttpException(HttpStatus.LOCKED, "User is locked");
+        }
+
+        if (!user.isEmailVerified()) {
+            throw new BadCredentialsException("Please verify your email before logging in.");
+        }
+
+        if (UserStatus.INACTIVE.equals(user.getStatus())) {
+            throw new BadCredentialsException("User is not active");
+        }
+
+        var authorizedDTO = UserEntity.getAuthorities(user.getRoles());
+        UserDetails userDetails = user.toUserDetail(authorizedDTO.allAuthorities());
+
+        Authentication authentication =
+                new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+        SecurityContextHolder.getContext().setAuthentication(authentication);
+
+        Instant now = Instant.now();
+
+        UserSession userSession = userSessionRepository.save(UserSession.builder()
+                .user(user)
+                .deviceInfo(deviceInfo)
+                .ipAddress(ipAddress)
+                .createdAt(now)
+                .lastUsedAt(now)
+                .expireAt(now.plus(jwtService.getRefreshTokenTls()))
+                .build());
+
+        String accessToken =
+                jwtService.generateAccessToken(user.getId(), userDetails, authorizedDTO, userSession.getId());
+        IssuedRefreshToken refresh = issueRefreshToken(userSession, user.getId(), now);
+
+        user.setLastLogin(now);
+        user.setFailedLoginAttempts(0);
+        user.setLockExpiresAt(null);
+        setUserIdToRequestContext(user.getId());
+        userRepository.update(user);
+
+        return buildLoginResponse(user, accessToken, refresh.raw());
     }
 }

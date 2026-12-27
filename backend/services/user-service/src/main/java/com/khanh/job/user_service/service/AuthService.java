@@ -5,6 +5,7 @@ import com.khanh.job.user_service.dto.response.AuthResponse;
 import com.khanh.job.user_service.dto.response.LoginResponse;
 import jakarta.validation.Valid;
 import org.jspecify.annotations.NonNull;
+import org.springframework.security.oauth2.core.user.OAuth2User;
 
 public interface AuthService {
     AuthResponse signup(SignupRequest req);
@@ -24,4 +25,6 @@ public interface AuthService {
     String forgotPassword(@Valid ForgotPasswordRequest request);
 
     String resetPassword(@Valid ResetPasswordRequest request);
+
+    LoginResponse loginOAuth2(String provider, OAuth2User principal, String deviceInfo, String ipAddress);
 }

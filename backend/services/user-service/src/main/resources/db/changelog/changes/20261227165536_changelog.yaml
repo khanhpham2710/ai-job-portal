@@ -1,0 +1,84 @@
+databaseChangeLog:
+- changeSet:
+    id: 1798390557134-1
+    author: MSI (generated)
+    changes:
+    - createTable:
+        columns:
+        - column:
+            constraints:
+              nullable: false
+              primaryKey: true
+              primaryKeyName: user_oauth_accountsPK
+            name: id
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: created_at
+            type: TIMESTAMP(6) WITH TIME ZONE
+        - column:
+            constraints:
+              nullable: false
+            name: created_by
+            type: VARCHAR(255)
+        - column:
+            name: deleted_at
+            type: TIMESTAMP(6) WITH TIME ZONE
+        - column:
+            constraints:
+              nullable: false
+            name: updated_at
+            type: TIMESTAMP(6) WITH TIME ZONE
+        - column:
+            constraints:
+              nullable: false
+            name: updated_by
+            type: VARCHAR(255)
+        - column:
+            name: email
+            type: VARCHAR(255)
+        - column:
+            name: name
+            type: VARCHAR(255)
+        - column:
+            name: picture
+            type: VARCHAR(255)
+        - column:
+            constraints:
+              nullable: false
+            name: provider
+            type: VARCHAR(255)
+        - column:
+            constraints:
+              nullable: false
+            name: provider_user_id
+            type: VARCHAR(255)
+        - column:
+            constraints:
+              nullable: false
+            name: user_id
+            type: UUID
+        tableName: user_oauth_accounts
+- changeSet:
+    id: 1798390557134-2
+    author: MSI (generated)
+    changes:
+    - addUniqueConstraint:
+        columnNames: provider, provider_user_id
+        constraintName: uk_provider_user
+        tableName: user_oauth_accounts
+- changeSet:
+    id: 1798390557134-3
+    author: MSI (generated)
+    changes:
+    - addForeignKeyConstraint:
+        baseColumnNames: user_id
+        baseTableName: user_oauth_accounts
+        constraintName: FKlkuinqstu5ypmj8j0gg6mv575
+        deferrable: false
+        initiallyDeferred: false
+        referencedColumnNames: id
+        referencedTableName: users
+        validate: true
+
