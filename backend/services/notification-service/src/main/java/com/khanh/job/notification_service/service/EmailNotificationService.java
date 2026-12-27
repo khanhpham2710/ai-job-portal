@@ -25,7 +25,7 @@ public class EmailNotificationService {
         this.fromEmail = fromEmail;
     }
 
-    public void sendStatusChangedEmail(ApplicationStatusChangedEvent event) throws Exception {
+    public void sendStatusChangedEmail(ApplicationStatusChangedEvent event) {
         try {
             String statusLabel = STATUS_LABELS.getOrDefault(
                     event.getNewStatus(), event.getNewStatus().name());
@@ -37,7 +37,7 @@ public class EmailNotificationService {
             sendEmail(candidateEmail, subject, body);
         } catch (Exception e) {
             log.info("email not sent -------- {}", e.getMessage());
-            throw new Exception(e.getMessage());
+            throw new RuntimeException("Failed to send notification email", e);
         }
     }
 

@@ -11,6 +11,10 @@ import lombok.NoArgsConstructor;
 public class ApplicationEvent {
     public static final String TOPIC = "application.status.changed";
 
+    public static final String RETRY_TOPIC = "application.status.changed.retry";
+
+    public static final String DLT_TOPIC = "application.status.changed.dlt";
+
     @Data
     @Builder
     @AllArgsConstructor

@@ -2,7 +2,6 @@ package com.khanh.job.notification_service.config;
 
 import com.khanh.job.event.ApplicationEvent;
 import org.apache.kafka.clients.admin.NewTopic;
-import org.jspecify.annotations.NonNull;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.kafka.config.TopicBuilder;
@@ -17,7 +16,17 @@ public class KafkaTopicConfig {
         return createTopic(ApplicationEvent.TOPIC);
     }
 
-    private NewTopic createTopic(@NonNull String name) {
+    @Bean
+    NewTopic applicationStatusChangeRetryTopic() {
+        return createTopic(ApplicationEvent.RETRY_TOPIC);
+    }
+
+    @Bean
+    NewTopic applicationStatusChangeDLTTopic() {
+        return createTopic(ApplicationEvent.DLT_TOPIC);
+    }
+
+    private NewTopic createTopic(String name) {
         return TopicBuilder.name(name).partitions(PARTITIONS).replicas(REPLICAS).build();
     }
 }
