@@ -4,6 +4,7 @@ import com.khanh.job.application_service.client.CompanyClient;
 import com.khanh.job.application_service.client.UserClient;
 import com.khanh.job.application_service.dto.request.ApplicationRequest.*;
 import com.khanh.job.application_service.entity.Application;
+import com.khanh.job.application_service.event.ApplicationEventPublisher;
 import com.khanh.job.application_service.mapper.ApplicationMapper;
 import com.khanh.job.application_service.repository.ApplicationRepository;
 import com.khanh.job.application_service.service.ApplicationQueryService;
@@ -38,6 +39,8 @@ public class ApplicationServiceImpl implements ApplicationService {
     private final ApplicationMapper applicationMapper;
 
     private final ApplicationScreeningService applicationScreeningService;
+
+    private final ApplicationEventPublisher applicationEventPublisher;
 
     @Override
     public BaseApplicationResponse createApplication(CreateApplicationRequest req) {
@@ -173,6 +176,9 @@ public class ApplicationServiceImpl implements ApplicationService {
         if (oldStatus == ApplicationStatus.WITHDRAWN) {
             throw new ValidationException("candidate have already withdrawn");
         }
+
+        applicationEventPublisher.publishStatusChange(
+                application, oldStatus, status, "your application status get changed");
 
         application.setStatus(status);
     }

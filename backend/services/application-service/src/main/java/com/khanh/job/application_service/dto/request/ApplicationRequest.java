@@ -34,7 +34,7 @@ public class ApplicationRequest {
     }
 
     @Data
-    public class UpdateApplicationStatusRequest {
+    public static class UpdateApplicationStatusRequest {
 
         private ApplicationStatus status;
     }

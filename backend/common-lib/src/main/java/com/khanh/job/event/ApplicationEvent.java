@@ -9,6 +9,8 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 public class ApplicationEvent {
+    public static final String TOPIC = "application.status.changed";
+
     @Data
     @Builder
     @AllArgsConstructor

@@ -4,10 +4,12 @@ import java.time.Duration;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
+@ConditionalOnBean(RedisService.class)
 @Slf4j
 public class SessionService {
     private static final String PREFIX = "auth:revoked-session:";

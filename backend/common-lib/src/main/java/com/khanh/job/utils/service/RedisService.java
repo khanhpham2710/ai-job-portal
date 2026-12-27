@@ -7,12 +7,14 @@ import java.util.function.Supplier;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
 @Slf4j
 @Service
+@ConditionalOnProperty(name = "spring.data.redis.host")
 @RequiredArgsConstructor
 public class RedisService {
     private final RedisTemplate<String, Object> redisTemplate;
@@ -55,7 +57,9 @@ public class RedisService {
                 .orElse(null);
     }
 
-    /** null nghĩa là Redis lỗi (khác với false = key không tồn tại). */
+    /**
+     * null nghĩa là Redis lỗi (khác với false = key không tồn tại).
+     */
     public @Nullable Boolean hasKey(String key) {
         return call(Action.HAS_KEY, key, () -> Optional.ofNullable(redisTemplate.hasKey(key)))
                 .orElse(null);
