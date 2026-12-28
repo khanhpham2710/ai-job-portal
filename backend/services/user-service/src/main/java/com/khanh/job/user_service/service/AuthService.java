@@ -27,4 +27,8 @@ public interface AuthService {
     String resetPassword(@Valid ResetPasswordRequest request);
 
     LoginResponse loginOAuth2(String provider, OAuth2User principal, String deviceInfo, String ipAddress);
+
+    LoginResponse exchangeOAuth2(String code);
+
+    String getOAuth2RedisKey(String code);
 }

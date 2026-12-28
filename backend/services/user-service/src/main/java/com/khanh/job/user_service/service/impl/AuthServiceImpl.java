@@ -21,6 +21,7 @@ import com.khanh.job.user_service.repository.UserSessionRepository;
 import com.khanh.job.user_service.service.*;
 import com.khanh.job.utils.CurrentUser;
 import com.khanh.job.utils.UUIDGenerator;
+import com.khanh.job.utils.service.RedisService;
 import com.khanh.job.utils.service.SessionService;
 import java.time.Duration;
 import java.time.Instant;
@@ -43,6 +44,7 @@ import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
+import tools.jackson.databind.ObjectMapper;
 
 @Service
 @RequiredArgsConstructor
@@ -68,12 +70,17 @@ public class AuthServiceImpl implements AuthService {
     private final OTPService otpService;
 
     private final EmailService emailService;
+    private final RedisService redisService;
 
     @Value("${application.security.max-login-attempts:5}")
     private int maxLoginAttempts;
 
     @Value("${application.security.lockout-duration-minutes:30}")
     private int lockoutDurationMinutes;
+
+    private final ObjectMapper objectMapper;
+
+    private static final String OAUTH_CODE_PREFIX = "oauth:code:";
 
     @Override
     @Transactional
@@ -350,6 +357,29 @@ public class AuthServiceImpl implements AuthService {
         }
 
         return handleLoginUser(user, deviceInfo, ipAddress);
+    }
+
+    public LoginResponse exchangeOAuth2(String code) {
+        String redisKey = getOAuth2RedisKey(code);
+
+        Object loginResponse = redisService.get(redisKey);
+
+        if (loginResponse == null) {
+            throw new IllegalArgumentException("OAuth code is invalid or expired");
+        }
+
+        redisService.delete(redisKey);
+
+        if (loginResponse instanceof LoginResponse response) {
+            return response;
+        }
+
+        return objectMapper.convertValue(loginResponse, LoginResponse.class);
+    }
+
+    @Override
+    public String getOAuth2RedisKey(String code) {
+        return OAUTH_CODE_PREFIX + code;
     }
 
     private record IssuedRefreshToken(String raw, RefreshToken entity) {}

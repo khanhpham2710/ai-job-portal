@@ -16,10 +16,10 @@ public class OTPServiceImpl implements OTPService {
 
     private final RedisService redisService;
 
-    @Value("${application.security.jwt.public-paths[0].otp.expiry-minutes:10}")
+    @Value("${application.security.otp.expiry-minutes:10}")
     private int otpExpiryMinutes;
 
-    @Value("${app.otp.length:6}")
+    @Value("${application.security.otp.length:6}")
     private int otpLength;
 
     private static final String OTP_PREFIX = "otp:";

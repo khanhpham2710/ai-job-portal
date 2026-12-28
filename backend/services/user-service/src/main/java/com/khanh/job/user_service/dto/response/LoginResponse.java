@@ -1,16 +1,16 @@
 package com.khanh.job.user_service.dto.response;
 
 import com.khanh.job.dto.response.user.UserResponse;
-import lombok.Builder;
-import lombok.Getter;
+import lombok.*;
 
 @Builder
-@Getter
+@Data
+@AllArgsConstructor
 public class LoginResponse {
-    private final String refreshToken;
-    private final String tokenType;
-    private final String accessToken;
-    private final UserResponse user;
-    private final String expiresIn;
-    private final String refreshTokenExpiresIn;
+    private String refreshToken;
+    private String tokenType;
+    private String accessToken;
+    private UserResponse user;
+    private String expiresIn;
+    private String refreshTokenExpiresIn;
 }

@@ -19,7 +19,8 @@ public class UserOAuthAccountQueryServiceImpl implements UserOAuthAccountQuerySe
     @Override
     public Optional<UserOAuthAccount> findByProviderAndProviderUserId(OAuthProvider provider, String providerUserId) {
         return userOAuthAccountRepository.findOne(UserOAuthAccountSpecification.byProvider(List.of(provider))
-                .and(UserOAuthAccountSpecification.byProviderUserId(providerUserId)));
+                .and(UserOAuthAccountSpecification.byProviderUserId(providerUserId))
+                .and(UserOAuthAccountSpecification.fetchUserAuthorities()));
     }
 
     @Override
