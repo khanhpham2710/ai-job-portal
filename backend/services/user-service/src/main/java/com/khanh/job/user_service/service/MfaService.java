@@ -53,6 +53,31 @@ public class MfaService {
                 .build();
     }
 
+    public MfaSetupResponse getMfaSetup() {
+        String email = CurrentUser.getLoginUser().email();
+        if (email == null) throw new RuntimeException("Invalid email");
+
+        UserEntity user = userQueryService.findByEmailOrElseThrow(email);
+
+        String encryptedSecret = user.getMfaSecret();
+
+        if (encryptedSecret == null) {
+            throw new RuntimeException("MFA secret not set for user");
+        }
+
+        String rawSecret = encryptionService.decrypt(encryptedSecret);
+
+        String otpAuthUri = totpUtil.buildOtpAuthUri(user.getEmail(), rawSecret);
+
+        String qrCode = totpUtil.generateQRCodeBase64(otpAuthUri);
+
+        return MfaSetupResponse.builder()
+                .secret(rawSecret)
+                .qrCodeUri(otpAuthUri)
+                .qrCodeImage(qrCode)
+                .build();
+    }
+
     @Transactional
     public boolean confirmMfa(MfaConfirmRequest confirmRequest) {
         String email = CurrentUser.getLoginUser().email();
@@ -76,6 +101,32 @@ public class MfaService {
         }
 
         user.setMfaEnabled(true);
+        return true;
+    }
+
+    @Transactional
+    public boolean disableMfa(MfaConfirmRequest confirmRequest) {
+        String email = CurrentUser.getLoginUser().email();
+
+        if (email == null) throw new RuntimeException("Invalid email");
+
+        UserEntity user = userQueryService.findByEmailOrElseThrow(email);
+
+        if (!user.isMfaEnabled()) {
+            throw new RuntimeException("MFA is currently disabled for user");
+        }
+
+        if (user.getMfaSecret() == null) {
+            throw new RuntimeException("MFA secret not set for user");
+        }
+
+        String decryptedSecret = encryptionService.decrypt(user.getMfaSecret());
+
+        if (!totpUtil.verifyCode(decryptedSecret, confirmRequest.getMfaCode())) {
+            throw new RuntimeException("Invalid MFA code");
+        }
+
+        user.setMfaEnabled(false);
         return true;
     }
 }

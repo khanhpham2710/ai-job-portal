@@ -15,10 +15,7 @@ import javax.crypto.IllegalBlockSizeException;
 import javax.crypto.NoSuchPaddingException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/mfa")
@@ -35,6 +32,12 @@ public class MfaController extends BaseController {
         return createSuccessResponse(response);
     }
 
+    @GetMapping("/get-setup")
+    public ApiResponse<MfaSetupResponse> getSetupMFA() {
+        MfaSetupResponse response = mfaService.getMfaSetup();
+        return createSuccessResponse(response);
+    }
+
     @PostMapping("/confirm")
     public ApiResponse<String> confirmMfa(@Valid @RequestBody MfaRequest.MfaConfirmRequest confirmRequest) {
         boolean confirmed = mfaService.confirmMfa(confirmRequest);
@@ -46,5 +49,16 @@ public class MfaController extends BaseController {
         authService.logoutAll();
 
         return createSuccessResponse("MFA confirmed successfully");
+    }
+
+    @PostMapping("/disable")
+    public ApiResponse<String> disableMfa(@Valid @RequestBody MfaRequest.MfaConfirmRequest confirmRequest) {
+        boolean confirmed = mfaService.disableMfa(confirmRequest);
+
+        if (!confirmed) {
+            return createSuccessResponse("Invalid MFA Code", HttpStatus.UNAUTHORIZED);
+        }
+
+        return createSuccessResponse("MFA disabled successfully");
     }
 }
