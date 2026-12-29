@@ -42,6 +42,10 @@ spring:
             logger-level: basic
   transaction:
     default-timeout: 10s      # default max duration of a transaction
+  cache:
+    type: redis
+    redis:
+      time-to-live: 10m
 
 resilience4j:
   circuitbreaker:

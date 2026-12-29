@@ -1,7 +1,7 @@
 package com.khanh.job.user_service.scheduler;
 
 import com.khanh.job.user_service.repository.RefreshTokenRepository;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.javacrumbs.shedlock.core.LockAssert;
@@ -17,13 +17,13 @@ public class TokenCleanupScheduler {
 
     private final RefreshTokenRepository refreshTokenRepository;
 
-    @Scheduled(cron = "0 0 2 * * *")
+    @Scheduled(cron = "0 */1 * * * *", zone = "UTC")
     @SchedulerLock(name = "cleanExpiredTokens")
     @Transactional
     public void cleanExpiredTokens() {
         LockAssert.assertLocked();
         log.info("Running scheduled cleanup of expired/revoked refresh tokens...");
-        refreshTokenRepository.deleteExpiredAndRevokedTokens(LocalDateTime.now());
+        refreshTokenRepository.deleteExpiredAndRevokedTokens(Instant.now());
         log.info("Token cleanup complete.");
     }
 }

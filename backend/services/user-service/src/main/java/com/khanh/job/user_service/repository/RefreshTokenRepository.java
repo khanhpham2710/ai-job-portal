@@ -4,7 +4,7 @@ import com.khanh.job.user_service.entity.RefreshToken;
 import com.khanh.job.user_service.entity.UserEntity;
 import jakarta.persistence.LockModeType;
 import jakarta.persistence.QueryHint;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.*;
@@ -22,6 +22,6 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshToken, UUID
     void revokeAllUserTokens(UserEntity user);
 
     @Modifying
-    @Query("DELETE FROM RefreshToken rt WHERE rt.revokedAt < :now")
-    void deleteExpiredAndRevokedTokens(LocalDateTime now);
+    @Query("DELETE FROM RefreshToken rt WHERE rt.revokedAt < :now or rt.expiredAt < :now")
+    void deleteExpiredAndRevokedTokens(Instant now);
 }
