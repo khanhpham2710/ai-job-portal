@@ -24,6 +24,7 @@ application:
         - /auth/forgot-password
         - /auth/resend-otp
         - /auth/verify-email
+        - /auth/verify/mfa
         - /home/**
         - /swagger-ui.html
         - /swagger-ui/**
@@ -33,6 +34,7 @@ application:
     otp:
       expiry-minutes: 10
       length: 6
+    mfaTokenExpiration: 300000
 
 app:
   api:

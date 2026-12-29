@@ -3,10 +3,10 @@ package com.khanh.job.user_service.controller;
 import com.khanh.job.common.BaseController;
 import com.khanh.job.dto.response.ApiResponse;
 import com.khanh.job.user_service.dto.request.AuthRequests.*;
+import com.khanh.job.user_service.dto.request.MfaRequest;
 import com.khanh.job.user_service.dto.response.AuthResponse;
 import com.khanh.job.user_service.dto.response.LoginResponse;
 import com.khanh.job.user_service.service.AuthService;
-import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -27,11 +27,8 @@ public class AuthController extends BaseController {
     }
 
     @PostMapping("/login")
-    public ApiResponse<LoginResponse> login(@RequestBody @Valid LoginRequest req, HttpServletRequest request) {
-        String deviceInfo = request.getHeader("User-Agent");
-        String ipAddress = request.getRemoteAddr();
-
-        return createSuccessResponse(authService.login(req, deviceInfo, ipAddress));
+    public ApiResponse<LoginResponse> login(@RequestBody @Valid LoginRequest req) {
+        return createSuccessResponse(authService.login(req));
     }
 
     @PostMapping("/refresh")
@@ -69,5 +66,12 @@ public class AuthController extends BaseController {
     @PostMapping("/reset-password")
     public ApiResponse<String> resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
         return createSuccessResponse(authService.resetPassword(request));
+    }
+
+    @PostMapping("/verify/mfa")
+    public ApiResponse<LoginResponse> verifyMfa(
+            @Valid @RequestBody MfaRequest.VerificationMfaRequest verificationRequest) {
+        LoginResponse response = authService.verifyMfa(verificationRequest);
+        return createSuccessResponse(response);
     }
 }

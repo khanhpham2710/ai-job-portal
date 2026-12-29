@@ -1,6 +1,7 @@
 package com.khanh.job.user_service.service;
 
 import com.khanh.job.user_service.dto.request.AuthRequests.*;
+import com.khanh.job.user_service.dto.request.MfaRequest;
 import com.khanh.job.user_service.dto.response.AuthResponse;
 import com.khanh.job.user_service.dto.response.LoginResponse;
 import jakarta.validation.Valid;
@@ -10,7 +11,7 @@ import org.springframework.security.oauth2.core.user.OAuth2User;
 public interface AuthService {
     AuthResponse signup(SignupRequest req);
 
-    LoginResponse login(LoginRequest req, String deviceInfo, String ipAddress);
+    LoginResponse login(LoginRequest req);
 
     LoginResponse refresh(@NonNull String refreshToken);
 
@@ -26,9 +27,11 @@ public interface AuthService {
 
     String resetPassword(@Valid ResetPasswordRequest request);
 
-    LoginResponse loginOAuth2(String provider, OAuth2User principal, String deviceInfo, String ipAddress);
+    LoginResponse loginOAuth2(String provider, OAuth2User principal);
 
     LoginResponse exchangeOAuth2(String code);
 
     String getOAuth2RedisKey(String code);
+
+    LoginResponse verifyMfa(MfaRequest.VerificationMfaRequest request);
 }

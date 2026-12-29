@@ -1,0 +1,25 @@
+databaseChangeLog:
+- changeSet:
+    id: 1798554312650-1
+    author: MSI (generated)
+    changes:
+    - addColumn:
+        columns:
+        - column:
+            constraints:
+              nullable: false
+            defaultValueBoolean: false
+            name: mfa_enabled
+            type: BOOLEAN
+        tableName: users
+- changeSet:
+    id: 1798554312650-2
+    author: MSI (generated)
+    changes:
+    - addColumn:
+        columns:
+        - column:
+            name: mfa_secret
+            type: VARCHAR(255)
+        tableName: users
+

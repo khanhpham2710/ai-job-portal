@@ -9,6 +9,8 @@ import org.jspecify.annotations.NonNull;
 public interface UserQueryService {
     Optional<UserEntity> findByEmail(String email);
 
+    UserEntity findByEmailOrElseThrow(String email);
+
     boolean existsByEmail(String email);
 
     Optional<UserEntity> findById(UUID id);

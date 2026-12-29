@@ -6,9 +6,9 @@ import com.khanh.job.domain.enums.user.OAuthProvider;
 import com.khanh.job.domain.enums.user.UserRole;
 import com.khanh.job.domain.enums.user.UserStatus;
 import com.khanh.job.exception.HttpException;
-import com.khanh.job.exception.NotFoundException;
 import com.khanh.job.exception.ValidationException;
 import com.khanh.job.user_service.dto.request.AuthRequests.*;
+import com.khanh.job.user_service.dto.request.MfaRequest;
 import com.khanh.job.user_service.dto.response.AuthResponse;
 import com.khanh.job.user_service.dto.response.LoginResponse;
 import com.khanh.job.user_service.entity.*;
@@ -23,6 +23,7 @@ import com.khanh.job.utils.CurrentUser;
 import com.khanh.job.utils.UUIDGenerator;
 import com.khanh.job.utils.service.RedisService;
 import com.khanh.job.utils.service.SessionService;
+import jakarta.servlet.http.HttpServletRequest;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -61,6 +62,9 @@ public class AuthServiceImpl implements AuthService {
 
     private final UserMapper userMapper;
 
+    private final EncryptionService encryptionService;
+    private final TotpUtil totpUtil;
+
     private final UserSessionRepository userSessionRepository;
     private final RefreshTokenRepository refreshTokenRepository;
     private final UserOAuthAccountRepository userOAuthAccountRepository;
@@ -72,11 +76,16 @@ public class AuthServiceImpl implements AuthService {
     private final EmailService emailService;
     private final RedisService redisService;
 
+    private final HttpServletRequest request;
+
     @Value("${application.security.max-login-attempts:5}")
     private int maxLoginAttempts;
 
     @Value("${application.security.lockout-duration-minutes:30}")
     private int lockoutDurationMinutes;
+
+    @Value("${application.security.mfaTokenExpiration}")
+    private long mfaTokenExpiration;
 
     private final ObjectMapper objectMapper;
 
@@ -128,7 +137,7 @@ public class AuthServiceImpl implements AuthService {
      */
     @Override
     @Transactional(noRollbackFor = BadCredentialsException.class)
-    public LoginResponse login(LoginRequest req, String deviceInfo, String ipAddress) {
+    public LoginResponse login(LoginRequest req) {
 
         UserEntity user = userQueryService
                 .findByEmailWithRoles(req.getEmail())
@@ -147,7 +156,7 @@ public class AuthServiceImpl implements AuthService {
             throw new BadCredentialsException(MessageConstant.ERROR_AUTH_INVALID_CREDENTIALS);
         }
 
-        return handleLoginUser(user, deviceInfo, ipAddress);
+        return handleLoginUser(user);
     }
 
     @Override
@@ -241,9 +250,7 @@ public class AuthServiceImpl implements AuthService {
             throw new BadCredentialsException("Invalid or expired OTP");
         }
 
-        UserEntity user = userQueryService
-                .findByEmail(request.getEmail())
-                .orElseThrow(() -> new NotFoundException(MessageConstant.ERROR_USER_NOT_FOUND));
+        UserEntity user = userQueryService.findByEmailOrElseThrow(request.getEmail());
 
         user.setEmailVerified(true);
 
@@ -254,9 +261,7 @@ public class AuthServiceImpl implements AuthService {
 
     @Transactional
     public String resendOtp(ResendOtpRequest request) {
-        UserEntity user = userQueryService
-                .findByEmail(request.getEmail())
-                .orElseThrow(() -> new NotFoundException("User not found."));
+        UserEntity user = userQueryService.findByEmailOrElseThrow(request.getEmail());
 
         if (user.isEmailVerified()) {
             throw new HttpException(HttpStatus.CONFLICT, "Email is already verified");
@@ -286,9 +291,7 @@ public class AuthServiceImpl implements AuthService {
             throw new BadCredentialsException("Invalid or expired OTP");
         }
 
-        UserEntity user = userQueryService
-                .findByEmail(request.getEmail())
-                .orElseThrow(() -> new NotFoundException(MessageConstant.ERROR_USER_NOT_FOUND));
+        UserEntity user = userQueryService.findByEmailOrElseThrow(request.getEmail());
 
         String encodedPassword = Objects.requireNonNull(
                 passwordEncoder.encode(request.getNewPassword()), "Encoded password must not be null");
@@ -301,7 +304,7 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     @Transactional
-    public LoginResponse loginOAuth2(String provider, OAuth2User principal, String deviceInfo, String ipAddress) {
+    public LoginResponse loginOAuth2(String provider, OAuth2User principal) {
         OAuthProvider providerEnum = OAuthProvider.getProvider(provider);
 
         String providerUserId = OAuthProvider.getProviderUserId(providerEnum, principal);
@@ -356,7 +359,7 @@ public class AuthServiceImpl implements AuthService {
             userOAuthAccountRepository.add(newOAuthAccount);
         }
 
-        return handleLoginUser(user, deviceInfo, ipAddress);
+        return handleLoginUser(user);
     }
 
     public LoginResponse exchangeOAuth2(String code) {
@@ -380,6 +383,31 @@ public class AuthServiceImpl implements AuthService {
     @Override
     public String getOAuth2RedisKey(String code) {
         return OAUTH_CODE_PREFIX + code;
+    }
+
+    @Override
+    public LoginResponse verifyMfa(MfaRequest.VerificationMfaRequest request) {
+        String email = redisService.getString(request.getMfaToken());
+
+        if (email == null) throw new BadCredentialsException(MessageConstant.ERROR_AUTH_INVALID_CREDENTIALS);
+
+        UserEntity user = userQueryService.findByEmailOrElseThrow(email);
+
+        if (!user.isMfaEnabled()) {
+            throw new RuntimeException("MFA is not enabled for user: " + email);
+        }
+
+        if (user.getMfaSecret() == null) {
+            throw new RuntimeException("MFA secret is not set for user: " + email);
+        }
+
+        String decryptedSecret = encryptionService.decrypt(user.getMfaSecret());
+        // secret, code
+        if (!totpUtil.verifyCode(decryptedSecret, request.getCode())) {
+            throw new RuntimeException("Invalid MFA code for user: " + email);
+        }
+
+        return handleLoginUser(user, true);
     }
 
     private record IssuedRefreshToken(String raw, RefreshToken entity) {}
@@ -439,7 +467,7 @@ public class AuthServiceImpl implements AuthService {
         userRepository.update(user);
     }
 
-    private LoginResponse handleLoginUser(UserEntity user, String deviceInfo, String ipAddress) {
+    private LoginResponse handleLoginUser(UserEntity user, boolean isVerifyMfa) {
         if (UserStatus.LOCKED.equals(user.getStatus())) {
             throw new HttpException(HttpStatus.LOCKED, "User is locked");
         }
@@ -452,6 +480,20 @@ public class AuthServiceImpl implements AuthService {
             throw new BadCredentialsException("User is not active");
         }
 
+        if (user.isMfaEnabled() && !isVerifyMfa) {
+            // 1. Generate UUID
+            String mfaToken = UUID.randomUUID().toString();
+
+            // 2. Store it to redis cache
+            redisService.setStringWithTTL(mfaToken, user.getEmail(), Duration.ofSeconds(mfaTokenExpiration));
+            // 3. Response
+            return LoginResponse.builder()
+                    .mfaRequired(true)
+                    .mfaVerified(false)
+                    .mfaToken(mfaToken)
+                    .build();
+        }
+
         var authorizedDTO = UserEntity.getAuthorities(user.getRoles());
         UserDetails userDetails = user.toUserDetail(authorizedDTO.allAuthorities());
 
@@ -460,6 +502,9 @@ public class AuthServiceImpl implements AuthService {
         SecurityContextHolder.getContext().setAuthentication(authentication);
 
         Instant now = Instant.now();
+
+        String deviceInfo = request.getHeader("User-Agent");
+        String ipAddress = request.getRemoteAddr();
 
         UserSession userSession = userSessionRepository.save(UserSession.builder()
                 .user(user)
@@ -481,5 +526,9 @@ public class AuthServiceImpl implements AuthService {
         userRepository.update(user);
 
         return buildLoginResponse(user, accessToken, refresh.raw());
+    }
+
+    private LoginResponse handleLoginUser(UserEntity user) {
+        return handleLoginUser(user, false);
     }
 }

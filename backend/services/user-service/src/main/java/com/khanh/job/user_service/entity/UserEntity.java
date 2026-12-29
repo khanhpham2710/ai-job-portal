@@ -78,6 +78,12 @@ public class UserEntity extends BaseEntity {
     @JdbcTypeCode(SqlTypes.TIMESTAMP)
     private @Nullable LocalDateTime lockExpiresAt;
 
+    @ColumnDefault("false")
+    @Builder.Default
+    private boolean mfaEnabled = false;
+
+    private @Nullable String mfaSecret;
+
     public UserDetails toUserDetail(Collection<GrantedAuthority> authorities) {
         return User.withUsername(email)
                 .password(password)

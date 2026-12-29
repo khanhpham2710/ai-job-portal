@@ -50,12 +50,9 @@ public class CustomOAuthSuccessHandler implements AuthenticationSuccessHandler {
         OAuth2User oauth2User = (OAuth2User) authentication.getPrincipal();
         OAuth2User principal = Objects.requireNonNull(oauth2User, "OAuth2 principal must not be null");
 
-        String deviceInfo = request.getHeader("User-Agent");
-        String ipAddress = request.getRemoteAddr();
-
         String provider = oauthToken.getAuthorizedClientRegistrationId();
 
-        LoginResponse loginResponse = authService.loginOAuth2(provider, principal, deviceInfo, ipAddress);
+        LoginResponse loginResponse = authService.loginOAuth2(provider, principal);
 
         String callbackUrl = (String) request.getSession().getAttribute(OAuthCallback.CALLBACK_ATTRIBUTE);
 

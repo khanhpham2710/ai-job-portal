@@ -3,6 +3,8 @@ package com.khanh.job.user_service.service.impl;
 import com.khanh.job.common.AppUserPrincipal;
 import com.khanh.job.common.MessageConstant;
 import com.khanh.job.domain.BaseEntity_;
+import com.khanh.job.domain.enums.user.UserStatus;
+import com.khanh.job.exception.HttpException;
 import com.khanh.job.exception.NotFoundException;
 import com.khanh.job.user_service.entity.Permission;
 import com.khanh.job.user_service.entity.Role;
@@ -20,6 +22,8 @@ import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.NonNull;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,6 +35,25 @@ public class UserQueryServiceImpl implements UserQueryService {
 
     public Optional<UserEntity> findByEmail(String email) {
         return userRepository.findOneActive(UserSpecification.hasEmail(email));
+    }
+
+    public UserEntity findByEmailOrElseThrow(String email) {
+        UserEntity user = findByEmailWithRoles(email)
+                .orElseThrow(() -> new NotFoundException(MessageConstant.ERROR_USER_NOT_FOUND));
+
+        if (UserStatus.LOCKED.equals(user.getStatus())) {
+            throw new HttpException(HttpStatus.LOCKED, "User is locked");
+        }
+
+        if (!user.isEmailVerified()) {
+            throw new BadCredentialsException("Please verify your email before logging in.");
+        }
+
+        if (UserStatus.INACTIVE.equals(user.getStatus())) {
+            throw new BadCredentialsException("User is not active");
+        }
+
+        return user;
     }
 
     public boolean existsByEmail(String email) {
