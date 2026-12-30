@@ -8,12 +8,15 @@ import com.khanh.job.user_service.dto.response.AuthResponse;
 import com.khanh.job.user_service.dto.response.LoginResponse;
 import com.khanh.job.user_service.service.AuthService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.Size;
+import java.util.List;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/auth")
@@ -73,5 +76,11 @@ public class AuthController extends BaseController {
             @Valid @RequestBody MfaRequest.VerificationMfaRequest verificationRequest) {
         LoginResponse response = authService.verifyMfa(verificationRequest);
         return createSuccessResponse(response);
+    }
+
+    @GetMapping("/check-emails-exist")
+    public ApiResponse<Map<String, Boolean>> checkEmailsExist(
+            @RequestParam @NotEmpty @Size(max = 5) List<@NotBlank @Email String> emails) {
+        return createSuccessResponse(authService.checkEmailsExist(emails));
     }
 }

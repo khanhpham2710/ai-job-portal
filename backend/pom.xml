@@ -46,6 +46,7 @@
         <openapi.version>3.2.1</openapi.version>
         <redis.version>4.2.0</redis.version>
         <gemini.version>2.11.0</gemini.version>
+        <guava.version>33.6.0-jre</guava.version>
 
         <!-- Liquibase diff: module con có thể ghi đè -->
         <entity.package>com.khanh.job</entity.package>
@@ -143,6 +144,12 @@
                 <version>7.1.0</version>
             </dependency>
 
+            <dependency>
+                <groupId>com.google.guava</groupId>
+                <artifactId>guava</artifactId>
+                <version>${guava.version}</version>
+            </dependency>
+
         </dependencies>
     </dependencyManagement>
 
@@ -155,6 +162,10 @@
         <dependency>
             <groupId>org.jspecify</groupId>
             <artifactId>jspecify</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.google.guava</groupId>
+            <artifactId>guava</artifactId>
         </dependency>
     </dependencies>
 

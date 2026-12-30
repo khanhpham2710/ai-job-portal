@@ -5,6 +5,8 @@ import com.khanh.job.user_service.dto.request.MfaRequest;
 import com.khanh.job.user_service.dto.response.AuthResponse;
 import com.khanh.job.user_service.dto.response.LoginResponse;
 import jakarta.validation.Valid;
+import java.util.List;
+import java.util.Map;
 import org.jspecify.annotations.NonNull;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 
@@ -34,4 +36,6 @@ public interface AuthService {
     String getOAuth2RedisKey(String code);
 
     LoginResponse verifyMfa(MfaRequest.VerificationMfaRequest request);
+
+    Map<String, Boolean> checkEmailsExist(List<String> emails);
 }

@@ -4,6 +4,7 @@ import com.khanh.job.user_service.entity.UserEntity;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Stream;
 import org.jspecify.annotations.NonNull;
 
 public interface UserQueryService {
@@ -20,4 +21,6 @@ public interface UserQueryService {
     List<UserEntity> findByIds(@NonNull List<UUID> ids);
 
     Optional<UserEntity> findByEmailWithRoles(String email);
+
+    Stream<String> streamAllEmails();
 }

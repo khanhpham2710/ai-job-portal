@@ -20,8 +20,11 @@ import jakarta.persistence.criteria.Predicate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.NonNull;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.data.repository.query.FluentQuery;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.stereotype.Service;
@@ -100,5 +103,14 @@ public class UserQueryServiceImpl implements UserQueryService {
                 }),
                 "roles",
                 "roles.permissions");
+    }
+
+    @Override
+    public Stream<String> streamAllEmails() {
+        Specification<UserEntity> all = Specification.unrestricted();
+
+        return userRepository
+                .findBy(all, FluentQuery.FetchableFluentQuery::stream)
+                .map(UserEntity::getEmail);
     }
 }

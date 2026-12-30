@@ -59,6 +59,7 @@ public class AuthServiceImpl implements AuthService {
     private final UserQueryService userQueryService;
     private final RoleQueryService roleQueryService;
     private final UserOAuthAccountQueryService userOAuthAccountQueryService;
+    private final UserEmailBloomFilter userEmailBloomFilter;
 
     private final UserMapper userMapper;
 
@@ -94,7 +95,7 @@ public class AuthServiceImpl implements AuthService {
     @Override
     @Transactional
     public AuthResponse signup(SignupRequest req) {
-        if (userQueryService.existsByEmail(req.getEmail())) {
+        if (userEmailBloomFilter.existsByEmail(req.getEmail())) {
             throw new IllegalArgumentException(MessageConstant.EMAIL_EXISTS);
         }
 
@@ -123,6 +124,13 @@ public class AuthServiceImpl implements AuthService {
 
         UserEntity savedUser = userRepository.add(user);
 
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                userEmailBloomFilter.addEmail(savedUser.getEmail());
+            }
+        });
+
         String otp = otpService.generateAndStoreOtp(user.getEmail(), OTPService.OtpType.EMAIL_VERIFICATION);
         emailService.sendOtpEmail(
                 user.getEmail(), user.getFullName(), otp, "Please use the code below to verify your email address.");
@@ -138,7 +146,6 @@ public class AuthServiceImpl implements AuthService {
     @Override
     @Transactional(noRollbackFor = BadCredentialsException.class)
     public LoginResponse login(LoginRequest req) {
-
         UserEntity user = userQueryService
                 .findByEmailWithRoles(req.getEmail())
                 .orElseThrow(() -> new BadCredentialsException(MessageConstant.ERROR_AUTH_INVALID_CREDENTIALS));
@@ -408,6 +415,16 @@ public class AuthServiceImpl implements AuthService {
         }
 
         return handleLoginUser(user, true);
+    }
+
+    public Map<String, Boolean> checkEmailsExist(List<String> emails) {
+        Map<String, Boolean> results = new HashMap<>();
+
+        emails.forEach(email -> {
+            results.computeIfAbsent(email, userEmailBloomFilter::existsByEmail);
+        });
+
+        return results;
     }
 
     private record IssuedRefreshToken(String raw, RefreshToken entity) {}
