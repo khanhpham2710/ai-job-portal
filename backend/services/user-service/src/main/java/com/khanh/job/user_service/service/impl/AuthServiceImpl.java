@@ -317,7 +317,12 @@ public class AuthServiceImpl implements AuthService {
         String providerUserId = OAuthProvider.getProviderUserId(providerEnum, principal);
 
         String email = principal.getAttribute("email");
-        String fullName = principal.getAttribute("name");
+        String fullName = Optional.ofNullable(principal.getAttribute("name"))
+                .map(Object::toString)
+                .filter(name -> !name.isBlank())
+                .orElseGet(() -> Optional.ofNullable(principal.getAttribute("login"))
+                        .map(Object::toString)
+                        .orElse("Unknown"));
 
         if (providerUserId == null || providerUserId.isBlank()) {
             throw new ValidationException("Missing OAuth provider user ID");
@@ -344,7 +349,7 @@ public class AuthServiceImpl implements AuthService {
 
             if (existingUser.isEmpty()) {
                 UserEntity newUser = UserEntity.builder()
-                        .fullName(fullName != null ? fullName : "")
+                        .fullName(fullName)
                         .email(email)
                         .password("")
                         .lastLogin(Instant.now())

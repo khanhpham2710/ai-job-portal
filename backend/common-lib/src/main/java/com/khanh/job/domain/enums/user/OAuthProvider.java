@@ -30,17 +30,24 @@ public enum OAuthProvider {
 
             case FACEBOOK -> principal.getAttribute("id");
 
+            case GITHUB -> {
+                Object id = principal.getAttribute("id");
+                yield id != null ? String.valueOf(id) : null;
+            }
+
             default -> null;
         };
     }
 
     public static boolean isEmailVerified(OAuthProvider provider, OAuth2User principal) {
+        return switch (provider) {
+            case GOOGLE -> Boolean.TRUE.equals(principal.getAttribute("email_verified"));
 
-        Boolean verified =
-                switch (provider) {
-                    case GOOGLE, GITHUB, FACEBOOK -> principal.getAttribute("email_verified");
-                };
+            case FACEBOOK -> true;
 
-        return Boolean.TRUE.equals(verified);
+            case GITHUB -> true;
+
+            default -> false;
+        };
     }
 }

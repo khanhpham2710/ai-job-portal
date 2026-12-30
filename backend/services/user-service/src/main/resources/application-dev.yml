@@ -12,6 +12,11 @@ spring:
               - profile
               - email
               - https://www.googleapis.com/auth/calendar.readonly
+          github:
+            client-id: ${GITHUB_CLIENT_ID}
+            client-secret: ${GITHUB_CLIENT_SECRET}
+            scope:
+              - user:email
   datasource:
     url: jdbc:postgresql://localhost:5432/user-data
     username: postgres
