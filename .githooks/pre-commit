@@ -1,26 +1,42 @@
 #!/bin/sh
-# pre-commit: bắt buộc toàn bộ system đã format (spotless:check)
+# pre-commit: kiểm tra format backend (spotless) và frontend (prettier, lint-staged)
 # Bỏ qua khi cần: git commit --no-verify
 
-ROOT=$(git rev-parse --show-toplevel)
+ROOT=$(git rev-parse --show-toplevel) || exit 1
+STAGED=$(git diff --cached --name-only --diff-filter=ACMR)
 
-STAGED=$(git diff --cached --name-only --diff-filter=ACM | grep -E '\.java$')
-[ -z "$STAGED" ] && exit 0
+fail() {
+  echo ""
+  echo "[git hook] $1 Commit bị huỷ."
+  exit 1
+}
 
-if command -v mvn > /dev/null 2>&1; then
-  MVN="mvn"
-else
-  MVN="./mvnw"
+if echo "$STAGED" | grep -qE '^backend/.*\.java$'; then
+  (
+    cd "$ROOT/backend" || exit 1
+    # ưu tiên wrapper để cả team dùng cùng version Maven
+    if [ -x ./mvnw ]; then MVN=./mvnw; else MVN=mvn; fi
+
+    echo "[git hook] chạy spotless:check ..."
+    if ! $MVN -q spotless:check; then
+      $MVN -q spotless:apply
+      exit 1
+    fi
+  ) || fail "Backend chưa đạt. Kiểm tra lại rồi git add."
 fi
 
-echo "[git hook] chạy spotless:check (toàn bộ system) ..."
-cd "$ROOT/backend" || exit 1
-if ! $MVN -q spotless:check; then
-  echo ""
-  echo "[git hook] Code chưa được format, commit bị huỷ."
-  $MVN -q spotless:apply;
-  exit 1
+if echo "$STAGED" | grep -q '^frontend/'; then
+  (
+    cd "$ROOT/frontend" || exit 1
+
+    echo "[git hook] chạy prettier --check ..."
+    if ! yarn prettier --check .; then
+      yarn prettier --write .
+      exit 1
+    fi
+
+    yarn lint-staged
+  ) || fail "Frontend chưa đạt. Kiểm tra lại rồi git add."
 fi
 
 echo "[git pre-commit] OK"
-exit 0
