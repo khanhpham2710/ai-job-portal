@@ -1,4 +1,4 @@
-const USER = "/api/user";
+const USER = "/api/users";
 
 export const endpoints = {
   login: `${USER}/auth/login`,

@@ -1,6 +1,7 @@
-import { endpoints } from "../endpoint";
-import { apiClient } from "../apiClient";
+import type { TLoginResponse } from "@/entities/auth";
+import type { TLoginSchema } from "@/views/Auth/authSchemas";
 
-export const login = apiClient(endpoints.login, {
-  method: "POST",
-});
+import { REQUEST } from "../apiClient";
+import { endpoints } from "../endpoint";
+
+export const useLogin = REQUEST.trigger<TLoginResponse, TLoginSchema>(endpoints.login, "POST");

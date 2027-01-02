@@ -18,11 +18,12 @@ const Profile = () => {
     fullName: "John Doe",
     profileImage: "https://i.pravatar.cc/150?img=12",
     email: "john.doe@example.com",
-    role: "Admin",
+    role: ["ROLE_EMPLOYER"],
     createdAt: "2025-01-15T08:30:00Z",
     lastLogin: "2027-01-02T09:15:00Z",
     status: "active",
     phone: "",
+    id: "",
   };
 
   const [form, setForm] = React.useState(user);

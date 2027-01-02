@@ -6,6 +6,8 @@ import { useForm } from "react-hook-form";
 import { Mail, Lock, ArrowRight } from "lucide-react";
 import { zodResolver } from "@hookform/resolvers/zod";
 
+import { useLogin } from "@/api/mutation/auth";
+
 import { Form } from "@/components/rhf/form";
 import { Label } from "@/components/ui/label";
 import { Field } from "@/components/rhf/field";
@@ -27,11 +29,18 @@ const Login = () => {
     formState: { errors, isSubmitting },
   } = methods;
 
-  const onSubmit = async (data: TLoginSchema) => {
-    // eslint-disable-next-line no-console
-    console.log("login form data", data);
+  const { mutateAsync } = useLogin();
 
-    // TODO: dispatch(loginUser(data));
+  const onSubmit = async (data: TLoginSchema) => {
+    const res = await mutateAsync(data);
+
+    if (res.status === "success") {
+      // eslint-disable-next-line no-console
+      console.log(res.data.result.user);
+    } else {
+      // eslint-disable-next-line no-console
+      console.log(res.data.message);
+    }
   };
 
   return (
