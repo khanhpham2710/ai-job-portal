@@ -6,6 +6,7 @@ import com.khanh.job.domain.enums.user.OAuthProvider;
 import com.khanh.job.domain.enums.user.UserRole;
 import com.khanh.job.domain.enums.user.UserStatus;
 import com.khanh.job.exception.HttpException;
+import com.khanh.job.exception.NotFoundException;
 import com.khanh.job.exception.ValidationException;
 import com.khanh.job.user_service.dto.request.AuthRequests.*;
 import com.khanh.job.user_service.dto.request.MfaRequest;
@@ -148,7 +149,7 @@ public class AuthServiceImpl implements AuthService {
     public LoginResponse login(LoginRequest req) {
         UserEntity user = userQueryService
                 .findByEmailWithRoles(req.getEmail())
-                .orElseThrow(() -> new BadCredentialsException(MessageConstant.ERROR_AUTH_INVALID_CREDENTIALS));
+                .orElseThrow(() -> new NotFoundException(MessageConstant.ERROR_USER_NOT_FOUND));
 
         String userPassword = user.getPassword();
 
