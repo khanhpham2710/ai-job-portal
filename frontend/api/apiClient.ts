@@ -1,14 +1,18 @@
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
 /* eslint-disable @typescript-eslint/no-unsafe-argument */
-/* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable @typescript-eslint/no-unsafe-member-access */
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
+"use client";
+
 import type { TFilterCondition } from "./query-builder";
+import type { UseQueryOptions, UseMutationOptions } from "@tanstack/react-query";
 import type {
   TResponse,
   TErrorResponse,
   TSuccessResponse,
   PaginationResponse,
 } from "@/entities/common";
+
+import { useQuery, useMutation, keepPreviousData } from "@tanstack/react-query";
 
 import QueryBuilder from "./query-builder";
 
@@ -25,6 +29,20 @@ type RequestOptions = {
   headers?: HeadersInit;
   extendUrl?: string;
 };
+
+type TUrlParams<TFilter extends string> = {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  params?: Record<string, any>;
+  filterConditions?: TFilterCondition<TFilter>[];
+};
+
+type TQueryParams<TData, TFilter extends string> = TUrlParams<TFilter> & {
+  shouldFetch?: boolean;
+  extendUrl?: string;
+  config?: Omit<UseQueryOptions<TData, ApiError>, "queryKey" | "queryFn" | "enabled">;
+};
+
+type TMutationArg<TReq> = TReq & { extendUrl?: string };
 
 export class ApiError extends Error {
   constructor(
@@ -91,6 +109,11 @@ export const normalizeUrl = (url: string, extendUrl: string) => {
 
 const buildUrl = (endpoint: string, extendUrl?: string): string =>
   extendUrl ? normalizeUrl(endpoint, extendUrl) : endpoint;
+
+const buildQueryUrl = <TFilter extends string>(
+  baseUrl: string,
+  { params = {}, filterConditions = [] }: TUrlParams<TFilter>
+) => QueryBuilder.buildQuery({ baseUrl, params, filterConditions });
 
 async function handleResponse<T>(response: Response): Promise<T> {
   if (response.status === 204) {
@@ -186,14 +209,7 @@ function refreshAccessToken(): Promise<boolean> {
   return refreshPromise;
 }
 
-// ==========================================
-// CLIENT
-// ==========================================
-
-async function send<T>(
-  endpoint: string,
-  options: RequestOptions = {}
-): Promise<TSuccessResponse<T>> {
+async function fetchWithAuth(endpoint: string, options: RequestOptions = {}): Promise<Response> {
   if (!BASE_URL) {
     throw new Error("NEXT_PUBLIC_API_URL is not configured");
   }
@@ -227,25 +243,23 @@ async function send<T>(
 
   const isAuthEndpoint = AUTH_ENDPOINTS.some((path) => endpoint.includes(path));
 
-  let response = await request();
+  const response = await request();
 
-  if (response.status === 401 && !isAuthEndpoint) {
-    const refreshed = await refreshAccessToken();
+  if (response.status !== 401 || isAuthEndpoint) return response;
 
-    if (!refreshed) {
-      tokenStorage.clear();
+  if (await refreshAccessToken()) return request();
 
-      if (typeof window !== "undefined") {
-        window.location.href = "/login";
-      }
+  tokenStorage.clear();
 
-      throw new ApiError(401, "Session expired");
-    }
-
-    response = await request();
+  if (typeof window !== "undefined") {
+    window.location.href = "/login";
   }
 
-  return handleResponse<TSuccessResponse<T>>(response);
+  throw new ApiError(401, "Session expired");
+}
+
+async function send<T>(endpoint: string, options?: RequestOptions) {
+  return handleResponse<TSuccessResponse<T>>(await fetchWithAuth(endpoint, options));
 }
 
 async function sendAndUnwrap<T>(endpoint: string): Promise<T> {
@@ -256,6 +270,14 @@ async function sendAndUnwrap<T>(endpoint: string): Promise<T> {
   }
 
   return response as T;
+}
+
+async function sendBlob(endpoint: string, options?: RequestOptions): Promise<Blob> {
+  const response = await fetchWithAuth(endpoint, options);
+
+  if (!response.ok) await handleResponse(response);
+
+  return response.blob();
 }
 
 // Không throw, trả về TResponse<T>
@@ -275,28 +297,69 @@ export async function apiClient<T>(
   }
 }
 
-export class REQUEST {
-  static get<T>(endpoint: string) {
-    return sendAndUnwrap<TSuccessResponse<T>>(endpoint);
-  }
+function useRequestQuery<TData, TFilter extends string>(
+  baseUrl: string,
+  { shouldFetch = true, extendUrl, config, ...urlParams }: TQueryParams<TData, TFilter>
+) {
+  const url = buildUrl(buildQueryUrl(baseUrl, urlParams), extendUrl);
 
-  static getList<T>(
-    endpoint: string,
-    config?: {
-      params: Record<string, any>;
-      filterConditions: TFilterCondition<string>[];
-    }
-  ) {
-    const url = QueryBuilder.buildQuery({
-      baseUrl: endpoint,
-      params: config?.params ?? {},
-      filterConditions: config?.filterConditions ?? [],
-    });
-
-    return sendAndUnwrap<PaginationResponse<T>>(url);
-  }
-
-  static trigger<TReq = unknown, TRes = unknown>(endpoint: string, method: HttpMethod) {
-    return (body: TReq) => apiClient<TRes>(endpoint, { method, body });
-  }
+  return useQuery<TData, ApiError>({
+    ...config,
+    queryKey: [baseUrl, url],
+    queryFn: () => sendAndUnwrap<TData>(url),
+    enabled: shouldFetch,
+  });
 }
+
+function get<TRes, TFilter extends string = string>(baseUrl: string) {
+  return function useGet(options: TQueryParams<TRes, TFilter> = {}) {
+    return useRequestQuery<TRes, TFilter>(baseUrl, options);
+  };
+}
+
+function getList<TRes, TFilter extends string = string>(baseUrl: string) {
+  return function useGetList(options: TQueryParams<PaginationResponse<TRes>, TFilter> = {}) {
+    return useRequestQuery<PaginationResponse<TRes>, TFilter>(baseUrl, {
+      ...options,
+      // Giữ data trang cũ khi chuyển trang
+      config: { placeholderData: keepPreviousData, ...options.config },
+    });
+  };
+}
+
+function trigger<TRes, TReq = unknown, TFilter extends string = string>(
+  baseUrl: string,
+  method: HttpMethod
+) {
+  return function useTrigger({
+    config,
+    ...urlParams
+  }: TUrlParams<TFilter> & {
+    config?: UseMutationOptions<TResponse<TRes>, Error, TMutationArg<TReq>>;
+  } = {}) {
+    return useMutation<TResponse<TRes>, Error, TMutationArg<TReq>>({
+      ...config,
+      mutationFn: ({ extendUrl, ...rest }) =>
+        apiClient<TRes>(buildQueryUrl(baseUrl, urlParams), { method, body: rest, extendUrl }),
+    });
+  };
+}
+
+function triggerGetBlob<TReq = unknown, TFilter extends string = string>(
+  baseUrl: string,
+  method: HttpMethod = "GET"
+) {
+  return function usePostGetBlob(urlParams: TUrlParams<TFilter> = {}) {
+    return useMutation<Blob, Error, TMutationArg<TReq>>({
+      mutationFn: ({ extendUrl, ...rest }) =>
+        sendBlob(buildQueryUrl(baseUrl, urlParams), { method, body: rest, extendUrl }),
+    });
+  };
+}
+
+export const REQUEST = {
+  get,
+  getList,
+  trigger,
+  triggerGetBlob,
+};

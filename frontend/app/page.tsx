@@ -1,22 +1,17 @@
 /* eslint-disable no-console */
 "use client";
 
-import type { TResponse } from "@/entities/common";
-
 import Image from "next/image";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 
 import useFilter from "@/hooks/useFilters";
-import { updateHome } from "@/api/mutation/home";
-import { getHome, getPagination } from "@/api/get/home";
+import { useUpdateHome } from "@/api/mutation/home";
+import { useGetHome, useGetPaginationHome } from "@/api/get/home";
 
 import { Button } from "@/components/ui/button";
 
 export default function Home() {
-  const { data } = useQuery({
-    queryKey: ["home"],
-    queryFn: getHome,
-  });
+  const { data } = useGetHome();
 
   const { filters, pagination } = useFilter({
     defaultValue: {
@@ -24,23 +19,20 @@ export default function Home() {
     },
   });
 
-  const { data: paginationData } = useQuery({
-    queryKey: ["home", "pagination"],
-    queryFn: () =>
-      getPagination({
-        ...filters,
-        ...pagination,
-      }),
+  const { data: paginationData } = useGetPaginationHome({
+    params: {
+      ...filters,
+      ...pagination,
+    },
   });
 
   const queryClient = useQueryClient();
 
-  const mutation = useMutation<TResponse<string>, Error, { field: string }>({
-    mutationFn: updateHome,
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({
-        queryKey: ["home"],
-      });
+  const mutation = useUpdateHome({
+    config: {
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: ["home"] });
+      },
     },
   });
 
