@@ -25,7 +25,7 @@ type AuthLaoutProps = PropsWithChildren<{
   footerLinkText?: string;
 }>;
 
-const AuthLaout = ({
+const AuthLayout = ({
   title,
   description,
   children,
@@ -121,4 +121,4 @@ const AuthLaout = ({
   );
 };
 
-export default AuthLaout;
+export default AuthLayout;

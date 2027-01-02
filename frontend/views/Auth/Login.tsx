@@ -2,31 +2,20 @@
 
 import type { TLoginSchema } from "./authSchemas";
 
-import { cn } from "cn";
-import React from "react";
-import { Mail } from "lucide-react";
-import { Lock } from "lucide-react";
-import { ArrowRight } from "lucide-react";
 import { useForm } from "react-hook-form";
-import { useRouter } from "next/navigation";
+import { Mail, Lock, ArrowRight } from "lucide-react";
 import { zodResolver } from "@hookform/resolvers/zod";
 
-import { Input } from "@/components/ui/input";
+import { Form } from "@/components/rhf/form";
 import { Label } from "@/components/ui/label";
+import { Field } from "@/components/rhf/field";
 import { Button } from "@/components/ui/button";
 
-import AuthLaout from "./AuthLayout";
+import AuthLayout from "./AuthLayout";
 import { loginSchema } from "./authSchemas";
 
 const Login = () => {
-  //   const dispatch = useAppDispatch();
-  const _router = useRouter();
-  //   const { isAuthenticated, user } = useAppSelector((state) => state.auth);
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm({
+  const methods = useForm<TLoginSchema>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
       email: "",
@@ -34,76 +23,71 @@ const Login = () => {
     },
   });
 
+  const {
+    formState: { errors, isSubmitting },
+  } = methods;
+
   const onSubmit = async (data: TLoginSchema) => {
     // eslint-disable-next-line no-console
     console.log("login form data", data);
 
-    // dispatch(loginUser(data));
+    // TODO: dispatch(loginUser(data));
   };
 
-  //   useEffect(() => {
-  //     // console.log("")
-  //     if (isAuthenticated && user) {
-  //       router.push("/");
-  //     }
-  //   }, [isAuthenticated, router, user]);
   return (
-    <AuthLaout
-      title={"Welcome back"}
-      description={"Sign in to continue your job search journey"}
-      footerText={"Don't have an account? "}
-      footerLinkText={"Create account"}
-      footerLink={"/register"}
+    <AuthLayout
+      title="Welcome back"
+      description="Sign in to continue your job search journey"
+      footerText="Don't have an account? "
+      footerLinkText="Create account"
+      footerLink="/register"
     >
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+      <Form methods={methods} onSubmit={onSubmit} className="space-y-5">
         <div className="space-y-2">
-          <Label>Email Address</Label>
+          <Label htmlFor="email">Email Address</Label>
 
           <div className="relative group">
             <div className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary transition-colors">
               <Mail className="h-4 w-4" />
             </div>
-            <Input
+
+            <Field.TextField
               id="email"
-              type={"email"}
-              placeholder="email"
-              {...register("email")}
-              className={cn(
-                "pl-10 h-11 transition-all",
-                errors.email
-                  ? "border-red-300 focus-visible:ring-red-500"
-                  : "focus-visible:ring-primary focus-visible:border-primary"
-              )}
+              name="email"
+              type="email"
+              placeholder="Email"
+              displayError={false}
             />
           </div>
+
+          {errors.email && <p className="text-sm text-red-500">{errors.email.message}</p>}
         </div>
         <div className="space-y-2">
-          <Label>Password</Label>
+          <Label htmlFor="password">Password</Label>
 
           <div className="relative group">
             <div className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary transition-colors">
               <Lock className="h-4 w-4" />
             </div>
-            <Input
+
+            <Field.TextField
               id="password"
-              type={"password"}
-              placeholder="provide your password"
-              {...register("password")}
-              className={cn(
-                "pl-10 h-11 transition-all",
-                errors.password
-                  ? "border-red-300 focus-visible:ring-red-500"
-                  : "focus-visible:ring-primary focus-visible:border-primary"
-              )}
+              name="password"
+              type="password"
+              placeholder="Provide your password"
+              displayError={false}
             />
           </div>
+
+          {errors.password && <p className="text-sm text-red-500">{errors.password.message}</p>}
         </div>
-        <Button type="submit" className="w-full  shadow-md hover:shadow-lg">
-          Sign In
-          <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-0.5 transition-transform" />
+
+        <Button type="submit" disabled={isSubmitting} className="w-full shadow-md hover:shadow-lg">
+          {isSubmitting ? "Signing in..." : "Sign In"}
+          <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-0.5" />
         </Button>
-      </form>
-    </AuthLaout>
+      </Form>
+    </AuthLayout>
   );
 };
 
