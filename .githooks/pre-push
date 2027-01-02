@@ -1,16 +1,40 @@
 #!/bin/sh
+# pre-push: build/test backend (verify) và type check frontend (tscheck)
+# Bỏ qua khi cần: git push --no-verify
 
-ROOT=$(git rev-parse --show-toplevel)
-cd "$ROOT/backend" || exit 1
+ROOT=$(git rev-parse --show-toplevel) || exit 1
+BASE=$(git rev-parse -q --verify '@{upstream}' || git merge-base HEAD origin/main)
 
-MVN=mvn
-[ -x ./mvnw ] && MVN=./mvnw
-
-echo "pre-push: chạy $MVN verify (toàn bộ system) ..."
-if ! $MVN -B -ntp verify; then
-  echo "pre-push: build/test lỗi, push bị huỷ."
-  exit 1
+if [ -n "$BASE" ]; then
+  CHANGED=$(git diff --name-only --no-renames "$BASE...HEAD")
+else
+  # không xác định được mốc so sánh thì kiểm tra tất cả
+  CHANGED=$(git ls-files --full-name "$ROOT")
 fi
 
-echo "pre-push: OK"
-exit 0
+fail() {
+  echo ""
+  echo "[git hook] $1 Push bị huỷ."
+  exit 1
+}
+
+if echo "$CHANGED" | grep -q '^backend/'; then
+  (
+    cd "$ROOT/backend" || exit 1
+    if [ -x ./mvnw ]; then MVN=./mvnw; else MVN=mvn; fi
+
+    echo "[git hook] chạy $MVN verify (toàn bộ backend) ..."
+    $MVN -B -ntp verify
+  ) || fail "Backend build/test lỗi."
+fi
+
+if echo "$CHANGED" | grep -q '^frontend/'; then
+  (
+    cd "$ROOT/frontend" || exit 1
+
+    echo "[git hook] chạy yarn tscheck ..."
+    yarn tscheck
+  ) || fail "Frontend type check lỗi."
+fi
+
+echo "[git pre-push] OK"

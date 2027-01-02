@@ -3,7 +3,7 @@
 # Bỏ qua khi cần: git commit --no-verify
 
 ROOT=$(git rev-parse --show-toplevel) || exit 1
-STAGED=$(git diff --cached --name-only --diff-filter=ACMR)
+CHANGED=$(git diff --cached --name-only --no-renames)
 
 fail() {
   echo ""
@@ -11,10 +11,9 @@ fail() {
   exit 1
 }
 
-if echo "$STAGED" | grep -qE '^backend/.*\.java$'; then
+if echo "$CHANGED" | grep -q '^backend/'; then
   (
     cd "$ROOT/backend" || exit 1
-    # ưu tiên wrapper để cả team dùng cùng version Maven
     if [ -x ./mvnw ]; then MVN=./mvnw; else MVN=mvn; fi
 
     echo "[git hook] chạy spotless:check ..."
@@ -25,7 +24,7 @@ if echo "$STAGED" | grep -qE '^backend/.*\.java$'; then
   ) || fail "Backend chưa đạt. Kiểm tra lại rồi git add."
 fi
 
-if echo "$STAGED" | grep -q '^frontend/'; then
+if echo "$CHANGED" | grep -q '^frontend/'; then
   (
     cd "$ROOT/frontend" || exit 1
 
