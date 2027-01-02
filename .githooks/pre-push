@@ -32,8 +32,8 @@ if echo "$CHANGED" | grep -q '^frontend/'; then
   (
     cd "$ROOT/frontend" || exit 1
 
-    echo "[git hook] chạy yarn tscheck ..."
-    yarn tscheck
+    echo "[git hook] chạy yarn validate ..."
+    yarn validate
   ) || fail "Frontend type check lỗi."
 fi
 
