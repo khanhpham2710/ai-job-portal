@@ -1,10 +1,70 @@
-import { Button } from "@/components/ui/button";
+/* eslint-disable no-console */
+"use client";
+
+import type { TResponse } from "@/entities/common";
+
 import Image from "next/image";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+
+import useFilter from "@/hooks/useFilters";
+import { updateHome } from "@/api/mutation/home";
+import { getHome, getPagination } from "@/api/get/home";
+
+import { Button } from "@/components/ui/button";
 
 export default function Home() {
+  const { data } = useQuery({
+    queryKey: ["home"],
+    queryFn: getHome,
+  });
+
+  const { filters, pagination } = useFilter({
+    defaultValue: {
+      field: "home",
+    },
+  });
+
+  const { data: paginationData } = useQuery({
+    queryKey: ["home", "pagination"],
+    queryFn: () =>
+      getPagination({
+        ...filters,
+        ...pagination,
+      }),
+  });
+
+  const queryClient = useQueryClient();
+
+  const mutation = useMutation<TResponse<string>, Error, { field: string }>({
+    mutationFn: updateHome,
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: ["home"],
+      });
+    },
+  });
+
+  console.log(data);
+  console.log(paginationData?.data);
+
   return (
     <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
       <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
+        <button
+          onClick={async () => {
+            const res = await mutation.mutateAsync({
+              field: "default",
+            });
+
+            if (res.status === "success") {
+              console.log(res.data.result);
+            } else {
+              console.log(res.data.message);
+            }
+          }}
+        >
+          Mutate
+        </button>
         <Image
           className="dark:invert h-5 w-[100px]"
           src="/next.svg"
