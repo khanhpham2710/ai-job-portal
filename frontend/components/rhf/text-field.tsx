@@ -26,6 +26,9 @@ export function RHFTextField({
       defaultValue={defaultValue}
       render={({ field, fieldState: { error } }) => {
         const value = String(field.value ?? "");
+        const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+          field.onChange(e.target.value);
+        };
 
         return (
           <>
@@ -33,7 +36,7 @@ export function RHFTextField({
               {...props}
               {...field}
               value={value}
-              onChange={field.onChange}
+              onChange={handleChange}
               aria-invalid={!!error}
               className={
                 className ??
